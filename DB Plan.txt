@@ -1,0 +1,2036 @@
+
+للتوضيح 
+عدد التيم هوا 6 و ترتيبهم حسب المستوي هوا :
+mostafa (team leader) 
+Yousef 
+monzer 
+ebrahim 
+rovan 
+febronia 
+
+و ال deadline للمشروع هوا اسبوع واحد بس
+
+احنا اول مره نعمل مشروع زي دا علشان كدا عايزين نعمل خطه واضحه و مفصله و احترافيه للمشروع بحيث يطلع بأحسن شكل 
+
+محتاج منك تعتمد تقسيمه الاعضاء و عدد الايام دي
+تمام. هنثبت من دلوقتي إن المشروع هيتنفذ بواسطة 6 أعضاء خلال 7 أيام فقط، وهنبني الخطة على إن دي أول تجربة للفريق في مشروع Oracle Database وPL/SQL بالحجم ده.
+
+عايز أوضح إن تقليل الفريق من 7 إلى 6 وتقليل الوقت لأسبوع مش معناه إننا هنقسم المهام بالتساوي وخلاص. لازم نوزع المسؤوليات بطريقة تقلل الـ Dependencies، وتسمح لأكبر عدد من الأعضاء يشتغلوا بالتوازي، مع ضمان إن مفيش جزء يتأخر ويعطل المشروع كله.
+
+1. Project Constraints — القرارات المعتمدة
+العنصر	القرار
+Project	Warehouse Inventory System
+Database	Oracle Database
+Team Size	6 Members
+Duration	7 Days
+Team Leader	Mostafa
+Experience	أول مشروع للفريق من النوع ده
+Main Language	SQL & PL/SQL
+Development Environment	Oracle SQL Developer
+Project Management	Mostafa
+Testing	مسؤولية مشتركة + Mostafa يقود الاختبارات النهائية
+Documentation	مسؤولية مشتركة مع تحديد Owner
+هنعتمد يوميًا على 3–4 ساعات عمل فعلية لكل عضو، مع إمكانية زيادة الوقت في يوم الدمج والاختبارات لو احتجنا.
+
+2. توزيع أعضاء الفريق
+أنا مش هوزع المهام بشكل عشوائي. هراعي 3 عوامل:
+
+ترتيب مستويات الأعضاء اللي حددته.
+صعوبة كل Task.
+اعتماد كل Task على المهام الأخرى.
+التقسيمة المعتمدة
+Member	Role	Main Responsibility
+Mostafa	Team Leader & Integration Engineer	إدارة المشروع، Architecture، Integration، Code Review، Testing
+Yousef	Database Security Engineer	Users, Roles, Privileges, Data Dictionary
+Monzer	Database Design & SQL Engineer	Tables, Constraints, Sequences, Sample Data
+Ebrahim	PL/SQL Developer	Stored Procedure & Business Logic
+Rovan	SQL & PL/SQL Developer	Functions & Views
+Febronia	Reporting & Database Testing Engineer	Reporting Block, Additional Query, Testing Evidence & Documentation
+ليه اخترت التقسيمة دي؟
+Mostafa:
+
+بما إنك Team Leader، مش عايزك تنشغل بكتابة كل أجزاء المشروع بنفسك.
+
+مسؤوليتك الأساسية إنك تكون فاهم كل جزء، تراجع شغل الأعضاء، تضمن توافقه، وتدمج المشروع.
+
+وهتكون مسؤولًا عن الاختبارات النهائية، خصوصًا Blocking وDeadlock.
+
+Yousef:
+
+هيتولى Security؛ لأن الجزء ده مستقل نسبيًا عن الـ Business Logic، وبالتالي يقدر يبدأ من أول يوم.
+
+Monzer:
+
+هيتولى Database Design وSQL Implementation؛ لأنه الجزء اللي باقي المشروع هيعتمد عليه.
+
+Ebrahim:
+
+هيتولى Stored Procedure؛ لأنها أهم نقطة في الـ Business Logic، وبتحتاج فهمًا جيدًا للـ Transactions والـ Exceptions.
+
+Rovan:
+
+هيتولى Functions وViews. فيه ترابط منطقي بينهم، وكلهم بيعتمدوا على الـ Database Schema.
+
+Febronia:
+
+هتتولى Reporting وAdditional Query وتجهيز Test Evidence والـ Documentation.
+
+وده تقسيم مبدئي للمسؤوليات، مش منع لأي عضو من مساعدة عضو تاني.
+
+3. توزيع المسؤوليات بالتفصيل
+عايز كل شخص يكون عارف بالضبط إيه المطلوب منه وإيه الـ Deliverables اللي لازم يسلمها.
+
+Member	Tasks	Deliverables
+Mostafa	Project Setup, Architecture, Integration, Review, Blocking, Deadlock	Final Integrated Project
+Yousef	Manager, Custom Role, User 1, User 2, Grants, Data Dictionary, ALTER USER	Security Script + Evidence
+Monzer	ERD, Items, Suppliers, Shipments, Sequences, Log Table, Constraints, Reference Data	Database Schema + Seed Data
+Ebrahim	REGISTER_SHIPMENT + Exception Handling + Transaction Testing	Procedure Script + Test Cases
+Rovan	3 Functions + 2 Views	Functions & Views Scripts
+Febronia	Cursor Reporting Block + Additional Query + Documentation + Evidence	Reporting Script + Documentation
+ملاحظة مهمة: User 2 لازم هو اللي يدخل الشحنات التاريخية، وبالتالي Monzer يجهز بيانات الإدخال، وYousef يجهز الصلاحيات، وMostafa ينسق عملية إدخال البيانات بواسطة User 2.
+
+4. خطة التنفيذ خلال 7 أيام
+دي الخطة اللي هعتمدها للمشروع.
+
+هنشتغل بنظام Daily Milestones.
+
+يعني كل يوم لازم يكون ليه ناتج ملموس، مش مجرد إن كل شخص يقول إنه ذاكر أو اشتغل.
+
+Day 1 — Understanding & Environment Setup
+الهدف: توحيد فهم الفريق وتجهيز بيئة العمل.
+
+Member	Tasks
+Mostafa	شرح المشروع، تحديد Architecture، إنشاء GitHub Repository، تحديد Naming Convention
+Yousef	فهم Oracle Users, Roles, System & Object Privileges
+Monzer	دراسة Database Design وتجهيز ERD
+Ebrahim	دراسة PL/SQL Fundamentals وStored Procedures
+Rovan	دراسة SQL Joins, Aggregation, Functions
+Febronia	دراسة Cursors, PL/SQL Blocks, Views
+المهام المشتركة
+كل فرد يفهم فكرة المشروع.
+توحيد أسماء الجداول والأعمدة.
+تحديد Data Types.
+تحديد Constraints.
+تجهيز Oracle Environment.
+التأكد إن كل عضو يقدر يتصل بقاعدة البيانات المطلوبة.
+Deliverables
+Approved ERD.
+Database Naming Convention.
+GitHub Repository.
+Oracle Environment Ready.
+Task Breakdown.
+شرط الانتقال لليوم الثاني:
+
+لازم كل أعضاء الفريق يكونوا فاهمين الجداول الثلاثة والعلاقات بينها.
+
+Day 2 — Database Foundation & Security
+الهدف: بناء قاعدة البيانات وتجهيز صلاحيات المستخدمين.
+
+Member	Tasks
+Mostafa	مراجعة التصميم ومتابعة التنفيذ
+Yousef	DBA Setup, Manager, Role, User 1, User 2, Grants
+Monzer	Create Tables, Constraints, Sequences, Log Table
+Ebrahim	تجهيز Procedure Logic وFlowchart
+Rovan	تجهيز Function Queries وView Queries
+Febronia	تجهيز Reporting Query وتصميم التقرير
+Monzer
+لازم ينتهي من:
+
+Items.
+Suppliers.
+Shipments.
+Primary Keys.
+Foreign Keys.
+CHECK Constraints.
+Sequences.
+Log Table.
+Yousef
+لازم ينتهي من:
+
+Manager.
+Custom Role.
+User 1.
+User 2.
+System Privileges.
+Object Privileges.
+ADMIN OPTION.
+GRANT OPTION.
+Deliverables
+Database Schema Script.
+Security Script.
+ERD Final Version.
+Initial PL/SQL Design.
+Day 3 — Data Loading & SQL Development
+الهدف: تجهيز البيانات وبدء تنفيذ الـ Database Objects.
+
+Member	Tasks
+Mostafa	Integration Review
+Yousef	مراجعة Grants واختبار User 2
+Monzer	Insert Reference Data + Sequences Testing
+Ebrahim	بدء تنفيذ REGISTER_SHIPMENT
+Rovan	تنفيذ Functions الثلاثة
+Febronia	تنفيذ Reporting Block وAdditional Query
+Monzer
+يدخل:
+
+5 Items على الأقل.
+5 Suppliers على الأقل.
+وبالتنسيق مع Yousef، يتم إدخال 5 Shipments على الأقل باستخدام User 2.
+
+وبعد إدخال الشحنات التاريخية، يتم تحديث أحد المنتجات إلى Discontinued.
+
+Rovan
+يبدأ تنفيذ:
+
+Average Shipment Cost.
+Supplier Total Cost.
+Most Shipped Item.
+Febronia
+تبدأ في:
+
+Cursor FOR LOOP.
+JOIN بين الجداول.
+IF / ELSIF.
+Additional Query.
+Deliverables
+Reference Data.
+Historical Shipments.
+Three Functions.
+Initial Reporting Block.
+Additional SQL Query.
+Day 4 — Business Logic & Database Objects
+الهدف: إنهاء الوظائف الأساسية.
+
+Member	Tasks
+Mostafa	Integration + Code Review
+Yousef	ALTER USER + Session Information
+Monzer	Database Integrity Testing
+Ebrahim	Complete REGISTER_SHIPMENT
+Rovan	Complete Functions + Views
+Febronia	Complete Reporting + Documentation
+Ebrahim
+ينتهي من:
+
+REGISTER_SHIPMENT
+
+ويختبر:
+
+Successful Call.
+Discontinued Item.
+Invalid Item.
+Invalid Supplier.
+Zero Quantity.
+Negative Quantity.
+Rovan
+ينتهي من:
+
+3 Functions.
+V_Shipments_DETAILS.
+V_Shipments_SUMMARY.
+Yousef
+ينفذ:
+
+ALTER USER.
+عرض Username.
+عرض SID.
+عرض SERIAL#.
+Deliverables
+كل الـ Database Objects الأساسية جاهزة.
+
+Day 5 — Integration & Functional Testing
+الهدف: ربط كل الأجزاء واختبار النظام بالكامل.
+
+Member	Tasks
+Mostafa	Lead Integration & Functional Testing
+Yousef	Security Testing
+Monzer	Database Constraints Testing
+Ebrahim	Procedure Testing
+Rovan	Functions & Views Testing
+Febronia	Reporting Testing & Documentation
+الاختبارات المطلوبة
+Database:
+
+هل الـ Foreign Keys تعمل؟
+هل الـ CHECK Constraints تعمل؟
+هل الـ Sequences تعمل؟
+Security:
+
+هل User 2 يقدر يعمل INSERT؟
+هل يقدر يعمل UPDATE؟
+هل الصلاحيات الإضافية صحيحة؟
+Functions:
+
+هل النتائج الحسابية صحيحة؟
+هل Most Shipped Item صحيح؟
+Procedure:
+
+هل الشحنة بتتسجل؟
+هل المخزون بيزيد؟
+هل Discontinued بيرجع ORA-20001؟
+Views & Reporting:
+
+هل الـ JOIN صحيح؟
+هل التقرير بيعرض الحالات الثلاث؟
+Deliverable
+نسخة متكاملة من المشروع تعمل بشكل صحيح.
+
+Day 6 — Advanced Testing & Final Evidence
+الهدف: تنفيذ أصعب جزئين في المشروع وتجهيز أدلة التنفيذ.
+
+Member	Tasks
+Mostafa	Blocking & Deadlock Demonstration
+Yousef	Session Monitoring & Privileges Evidence
+Monzer	Database Final Validation
+Ebrahim	Final Procedure Validation
+Rovan	Final Functions & Views Validation
+Febronia	Screenshots + Documentation + Evidence
+أهم جزئين:
+Blocking:
+
+3 Sessions:
+
+User 1.
+User 2.
+Manager أو مستخدم مراقبة مناسب.
+إثبات إن User 2 منتظر User 1.
+
+Deadlock:
+
+2 Sessions:
+
+Session 1: Shipments ثم Items.
+Session 2: Items ثم Shipments.
+إظهار ORA-00060.
+
+لازم الاختبار يتم على Records محددة وموجودة بالفعل، مع التأكد من عدم وجود معاملات قديمة مفتوحة.
+
+Deliverables
+Blocking Evidence.
+Deadlock Evidence.
+Session Information.
+Privileges Evidence.
+Final Test Results.
+Day 7 — Final Review & Submission
+الهدف: التأكد إن المشروع كامل وجاهز للتسليم.
+
+اليوم ده مش يوم تطوير Features جديدة.
+
+ده يوم مراجعة وإغلاق المشروع.
+
+Member	Tasks
+Mostafa	Final Audit & Submission
+Yousef	Security Review
+Monzer	Schema Review
+Ebrahim	Procedure Review
+Rovan	Functions & Views Review
+Febronia	Documentation & Presentation Review
+Final Deliverables
+ERD.
+Database Creation Script.
+Security Script.
+Sample Data Script.
+Functions Script.
+Procedure Script.
+Reporting Script.
+Views Script.
+Additional Query.
+Blocking Evidence.
+Deadlock Evidence.
+Final Documentation.
+5. نظام إدارة العمل بين أعضاء الفريق
+عايز نعتمد نظام ثابت من أول يوم.
+
+GitHub Repository
+نعمل Repository واحدة للمشروع.
+
+والـ Structure المقترح:
+
+warehouse-inventory-system/
+│
+├── docs/
+│   ├── REQUIREMENTS.md
+│   ├── ERD.png
+│   ├── DATABASE_DESIGN.md
+│   ├── TEST_CASES.md
+│   └── USER_GUIDE.md
+│
+├── sql/
+│   ├── 01_security/
+│   │   └── security_setup.sql
+│   │
+│   ├── 02_schema/
+│   │   └── create_tables.sql
+│   │
+│   ├── 03_sequences/
+│   │   └── create_sequences.sql
+│   │
+│   ├── 04_data/
+│   │   └── seed_data.sql
+│   │
+│   ├── 05_functions/
+│   │   └── functions.sql
+│   │
+│   ├── 06_procedures/
+│   │   └── register_shipment.sql
+│   │
+│   ├── 07_views/
+│   │   └── views.sql
+│   │
+│   ├── 08_reports/
+│   │   └── reporting.sql
+│   │
+│   ├── 09_testing/
+│   │   ├── functional_tests.sql
+│   │   ├── blocking_test.sql
+│   │   └── deadlock_test.sql
+│   │
+│   └── run_all.sql
+│
+└── README.md
+قواعد العمل
+كل عضو مسؤول عن الملفات الخاصة به.
+ممنوع تغيير أسماء الجداول أو الأعمدة بدون موافقة Mostafa وMonzer.
+ممنوع تعديل ملفات عضو آخر مباشرة بدون تنسيق.
+كل عضو يختبر الكود قبل رفعه.
+Mostafa يراجع التعديلات قبل دمجها.
+أي مشكلة يتم تسجيلها فورًا، مش نستنى نهاية الأسبوع.
+6. نظام المتابعة اليومي
+هنعمل اجتماع يومي مدته 15 دقيقة.
+
+كل عضو يجاوب عن 3 أسئلة:
+
+إيه اللي خلصته امبارح؟
+إيه اللي هتخلصه النهارده؟
+إيه المشكلة اللي موقفاك؟
+وفي نهاية كل يوم Mostafa يعمل مراجعة للـ Deliverables.
+
+مش عايزين Progress شكلي.
+
+مثلاً:
+
+❌ Monzer: خلصت الجداول تقريبًا.
+
+✅ Monzer: أنشأت Items وSuppliers وShipments، واختبرت Primary Keys وForeign Keys وCHECK Constraints، ورفعت Script قابل للتنفيذ.
+
+7. أهم تعديل أنصح به في الخطة
+فيه نقطة إدارية مهمة جدًا.
+
+مش عايزنا ننتظر لليوم الخامس علشان نكتشف إن أجزاء المشروع مش متوافقة.
+
+علشان كده هنطبق قاعدة:
+
+Every task must be integrated as soon as its dependencies are ready.
+
+مثلاً:
+
+أول ما Monzer ينتهي من Items وSuppliers، Ebrahim يقدر يبدأ يختبر Procedure على بيانات فعلية.
+أول ما Shipments تكون جاهزة، Rovan يقدر يختبر Functions.
+أول ما البيانات تكون موجودة، Febronia تقدر تختبر Reporting.
+أول ما Yousef ينتهي من Grants، نختبر إدخال البيانات بواسطة User 2.
+ده هيقلل جدًا احتمالية تأخر المشروع.
+
+8. القرارات النهائية المعتمدة
+هعتبر الآتي هو الـ Baseline الرسمي للمشروع:
+
+Decision	Approved
+Team Size	6
+Duration	7 Days
+Team Leader	Mostafa
+Security Owner	Yousef
+Database Owner	Monzer
+Procedure Owner	Ebrahim
+Functions & Views Owner	Rovan
+Reporting & Documentation Owner	Febronia
+Integration Owner	Mostafa
+Final Testing	Entire Team
+Daily Follow-up	15 Minutes
+Version Control	GitHub
+لكن فيه شرط مهم قبل ما نعتبر الخطة جاهزة للتنفيذ 100%:
+
+لازم نراجع General Rules Sections 2, 3, 4, 5 اللي المشروع بيشير ليها. لأن تفاصيل الصلاحيات والـ Constraints والـ Functions والـ Blocking والـ Deadlock ممكن تفرض تعديلات على بعض المهام.
+
+تقييمي كـ Project Manager
+أسبوع واحد وقت ضيق، لكنه قابل للتنفيذ لو التزمنا بالـ Scope الحالي، واشتغلنا بالتوازي، ومنعنا التأجيل في الـ Integration.
+
+وأهم قرار إداري بالنسبة لي:
+
+مش هنسمح لأي عضو يشتغل على Task لمدة يومين أو ثلاثة من غير ما يكون فيه Deliverable قابل للمراجعة.
+
+عايزين في نهاية اليوم الثاني يكون عندنا Database Foundation وSecurity شغالين، وفي اليوم الرابع تكون الوظائف الأساسية مكتملة، علشان الأيام الثلاثة الأخيرة تكون للدمج والاختبار والتوثيق، مش لمحاولة إنقاذ المشروع في آخر لحظة.
+
+دلوقتي فهمت الخطه و المشروع كويس و بشكل عام
+عايز منك دلوقتي ندخل في تفاصيل اكتر و اعمق جدا بحيث يتوفر لكل شخص في التيم الأتي :
+1-ايه ال work flow الكامل الكااااامل  بالظبط اللي هيمشي عليه بخطوات واضحه و مرتبه , هيبدأ ب ايه ثم ايه لحد ما يخلص التاسك بتاعته و ايه اللي المفروض يسلمه و ازاي يتأكد ان الشغل اللي عمله كويس 
+2-يفهم هوا ال work flow للمشروع عموما مش بس للتاسك بتاعته بحيث يبقي عارف هوا معتمد علي مين و معتمد عليه ف ايه و مين من التيم معتمدين عليه 
+3-يبقي عارف هوا لازم يبقي فاهم ايه قبل ما يبدأ التاسك بتاعته علشان يتمها ب احسن شكل ممكن 
+-يبقي عارف امتا يقدر يشتغل parallel و امتا يبقي متوقف علي حد و متوقف عليه ف ايه و ان الشغل هنا sequential 
+
+من الاخر انا عايزك كل عضو يبقي ليه تاسكاته الواضحه و لكل تاسك فيه كل التفاصيل اللي تخليه يتم التاسك ب احسن شكل ممكن حتي لو هوا مبتدأ و اول مره يعمل مشروع زي دا
+تمام. إحنا كده هننقل المشروع من مرحلة تقسيم المهام لمرحلة أهم: إن كل عضو يبقى عنده دليل تنفيذ واضح يقدر يمشي عليه من أول ما يستلم التاسك لحد ما يسلّمها، حتى لو أول مرة يتعامل مع Oracle أو PL/SQL.
+
+هتعامل مع الموضوع كأننا بنجهّز Technical Execution Playbook للفريق كله.
+
+مش هكتفي بإنّي أقول لعضو: «اعمل Function» أو «أنشئ الجداول». كل مهمة هتكون متقسمة إلى:
+
+الهدف من المهمة.
+المعلومات اللي لازم يفهمها قبل ما يبدأ.
+خطوات التنفيذ بالترتيب.
+الملفات أو الـ Scripts اللي لازم ينتجها.
+إزاي يختبر شغله ويتأكد إنه صحيح.
+مين محتاج منه إيه؟
+هو محتاج إيه من مين؟
+إيه اللي يقدر يعمله Parallel؟
+إيه اللي لازم يستنى فيه حد تاني؟
+ملاحظة مهمة قبل ما نبدأ: لسه ما وصلنيش محتوى General Rules Sections 2–5. بالتالي هفصّل الـ Workflow بناءً على متطلبات المشروع A–J اللي عندنا، لكن تفاصيل الصلاحيات والـ Constraints وأي شروط إضافية في General Rules لازم نراجعها قبل اعتماد الـ SQL النهائي.
+
+1. أولًا: افهموا المشروع كفريق واحد
+قبل توزيع الـ Workflows الفردية، لازم كل عضو يفهم المشروع بيمشي إزاي من البداية للنهاية.
+
+1.1 فكرة النظام
+إحنا بنبني Warehouse Inventory System باستخدام Oracle Database.
+
+النظام مسؤول عن:
+
+تخزين بيانات المنتجات.
+تخزين بيانات الموردين.
+تسجيل الشحنات الواردة من الموردين.
+تحديث كمية المخزون عند وصول شحنة.
+حساب تكاليف الشحنات.
+منع تسجيل شحنة لمنتج تم إيقافه.
+استخراج تقارير عن الشحنات والمخزون.
+التحكم في المستخدمين والصلاحيات.
+اختبار التعامل مع الـ Concurrent Transactions والـ Deadlocks.
+1.2 الجداول الأساسية والعلاقات
+عندنا 3 جداول أساسية:
+
+Items
+
+يمثل المنتجات الموجودة في المخزن.
+
+أهم الأعمدة:
+
+ItemID
+Name
+Category
+UnitCost
+StockQuantity
+IsDiscontinued
+Suppliers
+
+يمثل الموردين.
+
+أهم الأعمدة:
+
+SupplierID
+Name
+Phone
+Shipments
+
+يمثل الشحنات الواردة للمخزن.
+
+أهم الأعمدة:
+
+ShipmentID
+ItemID
+SupplierID
+ShipDate
+Quantity
+TotalCost
+العلاقات:
+
+كل Item ممكن يكون له شحنات كتير.
+كل Supplier ممكن يكون له شحنات كتير.
+كل Shipment لازم يكون مرتبط بمنتج واحد ومورد واحد.
+بالتالي:
+
+             ITEMS
+               |
+               | 1
+               |
+               | M
+           SHIPMENTS
+               |
+               | M
+               |
+               | 1
+           SUPPLIERS
+1.3 مثال عملي يربط كل أجزاء المشروع
+افترض عندنا:
+
+Item:
+
+ItemID = 101
+Name = Laptop
+Category = Electronics
+UnitCost = 20000
+StockQuantity = 10
+IsDiscontinued = 0
+Supplier:
+
+SupplierID = 201
+Name = Tech Supplier
+وصلت شحنة:
+
+Quantity = 5
+النظام المفروض يسجل:
+
+ShipmentID = 1
+ItemID = 101
+SupplierID = 201
+Quantity = 5
+TotalCost = 100000
+ShipDate = SYSDATE
+وفي نفس الوقت يحدث المخزون:
+
+Old StockQuantity = 10
+New StockQuantity = 15
+لكن لو المنتج:
+
+IsDiscontinued = 1
+لازم نمنع تسجيل الشحنة الجديدة ونرفع الخطأ المطلوب.
+
+المثال ده مهم لأنه بيوضح العلاقة بين:
+
+Database Design.
+Constraints.
+Stored Procedure.
+Functions.
+Views.
+Reports.
+Transactions.
+كل عضو هيشتغل على جزء من نفس الـ Workflow، مش على نظام منفصل.
+
+2. الـ Workflow العام للمشروع بالكامل
+دي أهم نقطة لازم كل عضو يفهمها؛ لأنها بتحدد مين يبدأ، ومين يستنى، ومين شغله بيعتمد على شغل غيره.
+
+المرحلة الأولى: Database Environment & Security
+المسؤول الأساسي: Yousef
+
+الخطوات:
+
+DBA
+ |
+ | Creates Manager
+ | Creates Custom Role
+ v
+Manager
+ |
+ | Creates User 1
+ | Creates User 2
+ | Grants Required Privileges
+ v
+User 1 + User 2
+النتيجة:
+
+عندنا حساب مسؤول عن إدارة المشروع.
+عندنا User 1 مسؤول عن امتلاك وإنشاء جداول المشروع.
+عندنا User 2 مسؤول عن إدخال بيانات الشحنات.
+الصلاحيات المطلوبة متوزعة حسب General Rules.
+ليه دي أول مرحلة؟
+
+لأن User 1 هو اللي المفروض ينشئ الجداول، وUser 2 هو اللي المفروض يدخل الشحنات.
+
+مينفعش نبدأ تنفيذ المشروع ونكتشف بعد كده إن الحسابات أو الصلاحيات غلط.
+
+المرحلة الثانية: Database Design & Creation
+المسؤول الأساسي: Monzer
+
+الخطوات:
+
+Approved Requirements
+       |
+       v
+     ERD
+       |
+       v
+  Table Design
+       |
+       v
+ Constraints
+       |
+       v
+   Sequences
+       |
+       v
+    Log Table
+       |
+       v
+ Tables Created
+النتيجة: الـ Database Schema جاهز.
+
+مهم: Monzer مسؤول عن كتابة ومراجعة الـ DDL، لكن إنشاء الجداول فعليًا لازم يتم باستخدام User 1، حسب متطلبات المشروع.
+
+المرحلة الثالثة: Data Preparation
+المسؤول الأساسي: Monzer بالتنسيق مع Yousef.
+
+الخطوات:
+
+Create Tables
+     |
+     v
+Insert Items
+     |
+     v
+Insert Suppliers
+     |
+     v
+User 2 Inserts Historical Shipments
+     |
+     v
+Validate Historical Data
+     |
+     v
+Mark At Least One Item Discontinued
+ليه الترتيب ده مهم؟
+
+لأن الشحنات بتعتمد على وجود Items وSuppliers.
+
+وكمان لازم ندخل الشحنات التاريخية قبل ما نحول أحد المنتجات إلى Discontinued؛ لأن المنتج بعد إيقافه المفروض ما يستقبلش شحنات جديدة.
+
+المرحلة الرابعة: Database Logic
+هنا الشغل بيتقسم بين شخصين:
+
+Ebrahim:
+
+Stored Procedure.
+Business Logic.
+Exception Handling.
+Stock Updates.
+Rovan:
+
+Functions.
+Views.
+الـ Parallel Work هنا ممكن بدرجة كبيرة، بشرط الاتفاق على أسماء الجداول والأعمدة والـ Data Types.
+
+المرحلة الخامسة: Reporting
+المسؤول: Febronia
+
+هتشتغل على:
+
+Cursor FOR LOOP.
+Joins.
+IF / ELSIF.
+Stock Status.
+Additional SQL Query.
+تعتمد على وجود الجداول والبيانات، لكنها تقدر تبدأ كتابة الـ Query والـ Logic باستخدام بيانات تجريبية متفق عليها قبل اكتمال كل الـ Functions والـ Procedure.
+
+المرحلة السادسة: Integration & Testing
+المسؤول الأساسي: Mostafa
+
+هنا بنجمع كل الأجزاء:
+
+Security
+   |
+   v
+Tables
+   |
+   v
+Data
+   |
+   +------ Functions
+   |
+   +------ Procedure
+   |
+   +------ Views
+   |
+   +------ Reports
+   |
+   v
+Integration Testing
+   |
+   v
+Blocking Test
+   |
+   v
+Deadlock Test
+   |
+   v
+Final Submission
+3. تفاصيل Workflow كل عضو
+Member 1 — Mostafa
+Role: Team Leader & Integration Engineer
+دورك مش مجرد متابعة أعضاء الفريق.
+
+أنت مسؤول عن التأكد إن كل الأجزاء اللي بيعملها الفريق بتشتغل مع بعضها بشكل صحيح، وإن المشروع النهائي بيحقق كل المتطلبات.
+
+Task 1: Project Architecture & Repository Setup
+الهدف: تجهيز بيئة منظمة تسمح لكل عضو يشتغل بدون تعارض.
+
+قبل ما تبدأ لازم تفهم:
+فكرة المشروع.
+الجداول الأساسية والعلاقات.
+المتطلبات A–J.
+تقسيم الأدوار.
+Dependency Management.
+Git Basics.
+خطوات التنفيذ
+Step 1: إنشاء GitHub Repository
+
+اسم مقترح:
+
+warehouse-inventory-system
+Step 2: إنشاء Folder Structure
+
+warehouse-inventory-system/
+│
+├── docs/
+│   ├── REQUIREMENTS.md
+│   ├── ERD.png
+│   ├── DATABASE_DESIGN.md
+│   ├── TEST_CASES.md
+│   └── USER_GUIDE.md
+│
+├── sql/
+│   │
+│   ├── 01_security/
+│   │   └── security_setup.sql
+│   │
+│   ├── 02_schema/
+│   │   ├── create_tables.sql
+│   │   └── create_log_table.sql
+│   │
+│   ├── 03_sequences/
+│   │   └── create_sequences.sql
+│   │
+│   ├── 04_data/
+│   │   └── seed_data.sql
+│   │
+│   ├── 05_functions/
+│   │   └── functions.sql
+│   │
+│   ├── 06_procedures/
+│   │   └── register_shipment.sql
+│   │
+│   ├── 07_views/
+│   │   └── views.sql
+│   │
+│   ├── 08_reports/
+│   │   ├── reporting.sql
+│   │   └── additional_queries.sql
+│   │
+│   └── 09_testing/
+│       ├── functional_tests.sql
+│       ├── blocking_test.sql
+│       └── deadlock_test.sql
+│
+├── README.md
+└── run_all.sql
+Step 3: تحديد Naming Convention
+
+مثلاً:
+
+Tables: ITEMS, SUPPLIERS, SHIPMENTS.
+Primary Keys: PK_ITEMS.
+Foreign Keys: FK_SHIPMENTS_ITEMS.
+Sequences: SEQ_ITEMS, SEQ_SUPPLIERS, SEQ_SHIPMENTS.
+Functions: أسماء واضحة مثل GET_AVG_SHIPMENT_COST.
+Procedures: REGISTER_SHIPMENT.
+Views: الأسماء المطلوبة حرفيًا في التكليف.
+لازم الفريق كله يلتزم بنفس الأسماء.
+
+Step 4: إنشاء Git Workflow
+
+كل عضو يشتغل على ملفات مسؤوليته.
+
+مقترح:
+
+main
+  |
+  +-- feature/security
+  |
+  +-- feature/schema
+  |
+  +-- feature/procedure
+  |
+  +-- feature/functions
+  |
+  +-- feature/reporting
+كل عضو يعمل Pull Request، ويتم مراجعة التغييرات قبل دمجها.
+
+Deliverables
+GitHub Repository.
+Folder Structure.
+Naming Convention.
+README أولي.
+Task Assignment Document.
+Quality Check
+هل كل عضو عارف الملف المسؤول عنه؟
+هل أسماء الجداول والأعمدة متفق عليها؟
+هل في ملفين بيتم تعديلهم من شخصين بدون تنسيق؟
+هل كل عضو قادر يرفع شغله ويعمل Commit؟
+Task 2: Database Integration
+الهدف: التأكد إن جميع الـ SQL Objects متوافقة مع بعض.
+
+خطوات التنفيذ
+Step 1: استلام create_tables.sql من Monzer.
+
+راجع:
+
+أسماء الجداول.
+أسماء الأعمدة.
+Data Types.
+Primary Keys.
+Foreign Keys.
+Constraints.
+Step 2: استلام Security Scripts من Yousef.
+
+راجع:
+
+الحسابات المطلوبة.
+الصلاحيات.
+Roles.
+Object Privileges.
+System Privileges.
+خيارات منح الصلاحيات.
+Step 3: استلام Functions وViews من Rovan.
+
+تأكد إنها بتستخدم أسماء الأعمدة والجداول الصحيحة.
+
+Step 4: استلام Procedure من Ebrahim.
+
+تأكد إن:
+
+الـ Parameters صحيحة.
+الـ Insert بيتم في الجدول الصحيح.
+تحديث المخزون صحيح.
+التعامل مع Discontinued صحيح.
+Step 5: استلام Reporting من Febronia.
+
+تأكد إن الـ Queries بتعرض البيانات الصحيحة.
+
+Step 6: تشغيل المشروع من البداية.
+
+لا تعتمد على إن كل عضو شغّل ملفه بنجاح على جهازه.
+
+لازم تتأكد إن الملفات بتشتغل مع بعض على قاعدة البيانات المستهدفة.
+
+Deliverable
+Integrated Database Project.
+
+Quality Check
+لازم تقدر:
+
+تدخل على الحسابات المطلوبة.
+تشوف الجداول.
+تدخل بيانات.
+تشغل الـ Functions.
+تشغل الـ Procedure.
+تعرض الـ Views.
+تشغل الـ Report.
+تنفذ اختبارات الـ Concurrency.
+Task 3: Blocking & Deadlock
+دي مسؤولية أساسية عندك، بالتنسيق مع Yousef.
+
+Blocking Workflow
+هتحتاج 3 Sessions منفصلة:
+
+Session 1: User 1
+Session 2: User 2
+Session 3: Monitoring Session
+Step 1: اختار Shipment موجود.
+
+Step 2: في Session 1 نفّذ UPDATE على الـ Shipment بدون COMMIT.
+
+Step 3: في Session 2 حاول تعمل UPDATE لنفس الـ Row.
+
+المفروض Session 2 تنتظر.
+
+Step 4: في Session 3 استعلم عن الجلسات والـ Blocking Information.
+
+المطلوب إثبات:
+
+SID.
+SERIAL#.
+Blocking Session.
+Waiting Session.
+Step 5: بعد توثيق النتيجة، اعمل COMMIT أو ROLLBACK من Session 1.
+
+وتأكد إن Session 2 كملت.
+
+Deadlock Workflow
+هنحتاج Session 1 وSession 2.
+
+الفكرة:
+
+Session 1:
+Locks SHIPMENTS
+       |
+       v
+Tries to Lock ITEMS
+
+
+Session 2:
+Locks ITEMS
+       |
+       v
+Tries to Lock SHIPMENTS
+كل Session مستنية الثانية.
+
+Oracle المفروض يكتشف الـ Deadlock ويرفع:
+
+ORA-00060
+مهم: لازم تنفيذ السيناريو بتوقيت متناسق بين الجلستين؛ لأن تنفيذ الخطوات بترتيب خاطئ ممكن يمنع حدوث الـ Deadlock.
+
+Deliverables
+blocking_test.sql أو خطوات تشغيل موثقة لكل Session.
+deadlock_test.sql أو خطوات تشغيل موثقة.
+Screenshots.
+شرح مختصر للنتيجة.
+Quality Check
+لازم الإثبات يوضح إن Blocking حصل فعلًا، وإن Oracle اكتشف Deadlock فعلًا، مش مجرد إنكم كتبتوا Queries بتفترض حدوثهم.
+
+Member 2 — Yousef
+Role: Database Security Engineer
+أنت مسؤول عن تجهيز حسابات المشروع والصلاحيات المطلوبة.
+
+وده معناه إن شغلك من أهم الـ Dependencies في المشروع؛ لأن User 1 وUser 2 هيشتغلوا من خلال الحسابات اللي هتجهزها.
+
+Task 1: Understand Oracle Users, Roles & Privileges
+قبل التنفيذ لازم تفهم المفاهيم دي:
+
+Concept	معناه
+User	حساب داخل Oracle Database
+Role	مجموعة من الصلاحيات
+System Privilege	صلاحية لتنفيذ عملية على مستوى قاعدة البيانات
+Object Privilege	صلاحية على Object معين مثل Table
+ADMIN OPTION	إمكانية منح System Privilege لغيرك
+GRANT OPTION	إمكانية منح Object Privilege لغيرك
+Data Dictionary	Views تحتوي معلومات عن المستخدمين والصلاحيات
+لازم تفرق خصوصًا بين:
+
+WITH ADMIN OPTION
+
+و:
+
+WITH GRANT OPTION
+
+مش نفس الحاجة، ومينفعش تستخدم واحدة بدل الثانية.
+
+Task 2: Create Users & Roles
+الهدف: تنفيذ متطلبات A الخاصة بالصلاحيات.
+
+خطوات التنفيذ
+Step 1: الدخول باستخدام DBA Account.
+
+Step 2: إنشاء Manager.
+
+Step 3: إنشاء Custom Role.
+
+Step 4: منح Manager الصلاحيات المطلوبة.
+
+هنا لازم ترجع إلى General Rules Section 2 لتحديد الصلاحيات الدقيقة.
+
+Step 5: تسجيل الدخول باستخدام Manager.
+
+Step 6: إنشاء User 1.
+
+Step 7: إنشاء User 2.
+
+Step 8: منح كل User الصلاحيات المطلوبة حسب General Rules.
+
+Step 9: التأكد إن User 1 قادر على إنشاء Objects المطلوبة.
+
+Step 10: التأكد إن User 2 قادر على إدخال وتعديل البيانات المطلوبة.
+
+لا تعتمد على نجاح أوامر GRANT فقط؛ لازم تختبر الصلاحيات فعليًا.
+
+Task 3: Verify Privileges Through Data Dictionary
+المطلوب مش مجرد إنشاء Users.
+
+لازم تثبت الصلاحيات.
+
+هتحتاج تعرف الفرق بين الـ Views اللي بتعرض:
+
+System Privileges.
+Object Privileges.
+Role Privileges.
+Privileges Granted With ADMIN OPTION.
+Privileges Granted With GRANT OPTION.
+راجع General Rules لتحديد الـ Views والاستعلامات المطلوبة تحديدًا.
+
+اعمل ملف:
+
+sql/01_security/privilege_verification.sql
+وحط فيه Queries الإثبات.
+
+Task 4: ALTER USER & Session Information
+دي مرتبطة بالجزء C.
+
+Workflow
+الدخول باستخدام Manager.
+تنفيذ ALTER USER على User 2 حسب المطلوب.
+تسجيل الدخول باستخدام User 2.
+عرض بيانات الـ Current Session.
+استخراج:
+Username.
+SID.
+SERIAL#.
+لازم تكون فاهم إن SID وSERIAL# مرتبطين بالـ Session، مش مجرد بيانات ثابتة للمستخدم.
+
+Task 5: Coordinate Shipment Insertion
+دي نقطة مهمة جدًا.
+
+User 2 هو المطلوب منه إدخال 5 Shipments صالحة على الأقل.
+
+وبالتالي:
+
+Monzer يجهز الجداول والبيانات الأساسية.
+أنت تجهز الصلاحيات.
+بعد اكتمال الاثنين، User 2 يبدأ إدخال الشحنات.
+لا تجعل Monzer يدخل الشحنات باستخدام User 1 بدل User 2؛ لأن كده ممكن نفقد إثبات متطلب الصلاحيات.
+
+Deliverables
+sql/01_security/
+│
+├── security_setup.sql
+├── create_users.sql
+├── grant_privileges.sql
+├── alter_user.sql
+└── privilege_verification.sql
+بالإضافة إلى:
+
+Screenshots لإثبات الحسابات والصلاحيات.
+Session Information.
+إثبات نجاح User 2 في إدخال الشحنات.
+Quality Checklist
+قبل تسليم شغلك:
+
+DBA أنشأ Manager وCustom Role.
+Manager أنشأ User 1 وUser 2.
+الصلاحيات مطابقة للـ General Rules.
+User 1 قادر على إنشاء الجداول المطلوبة.
+User 2 قادر على إدخال Shipments.
+User 2 لديه UPDATE المطلوب على Items وShipments.
+تم إثبات System Privileges.
+تم إثبات Object Privileges.
+تم إثبات ADMIN OPTION.
+تم إثبات GRANT OPTION.
+تم تنفيذ ALTER USER.
+تم استخراج Username وSID وSERIAL#.
+Member 3 — Monzer
+Role: Database Design & SQL Engineer
+أنت مسؤول عن الأساس اللي كل المشروع هيشتغل فوقه.
+
+لو تصميم الجداول غلط، هتلاقي Functions وProcedures وReports كلها بتواجه مشاكل.
+
+Task 1: Understand Relational Database Design
+قبل ما تبدأ لازم تفهم:
+
+Table.
+Row.
+Column.
+Primary Key.
+Foreign Key.
+Constraints.
+Relationships.
+Data Types.
+Sequences.
+Referential Integrity.
+كمان لازم تفهم ليه بنفصل Items عن Suppliers وعن Shipments بدل ما نحط كل البيانات في جدول واحد.
+
+Task 2: Design ERD
+ابدأ برسم العلاقات.
+
+المطلوب:
+
+ITEMS
+-----
+ItemID (PK)
+Name
+Category
+UnitCost
+StockQuantity
+IsDiscontinued
+
+
+SUPPLIERS
+---------
+SupplierID (PK)
+Name
+Phone
+
+
+SHIPMENTS
+---------
+ShipmentID (PK)
+ItemID (FK)
+SupplierID (FK)
+ShipDate
+Quantity
+TotalCost
+حدد:
+
+Primary Keys.
+Foreign Keys.
+Cardinality.
+Mandatory / Optional Relationships حسب التصميم المطلوب.
+راجع الرسم مع Mostafa قبل كتابة DDL.
+
+Task 3: Create Tables
+بعد اعتماد التصميم:
+
+Step 1: اكتب CREATE TABLE الخاصة بـ Items.
+
+Step 2: اكتب CREATE TABLE الخاصة بـ Suppliers.
+
+Step 3: اكتب CREATE TABLE الخاصة بـ Shipments.
+
+الترتيب مهم؛ لأن Shipments تعتمد على Items وSuppliers.
+
+Step 4: أضف Constraints.
+
+أمثلة منطقية بناءً على المتطلبات:
+
+CHECK (UnitCost >= 0)
+CHECK (StockQuantity >= 0)
+CHECK (IsDiscontinued IN (0, 1))
+CHECK (Quantity > 0)
+لكن راجع General Rules Section 3 قبل اعتماد الـ Constraints النهائية.
+
+ملاحظة مهمة: لا تقدر تعمل CHECK Constraint عادي على TotalCost في جدول Shipments يعتمد على UnitCost الموجود في جدول Items. دي قاعدة تصميم مهمة؛ لأن الـ CHECK Constraint لا يسمح بالتحقق المباشر من قيمة موجودة في جدول آخر.
+
+حساب TotalCost لازم يتم بطريقة مناسبة في الـ Procedure أو آلية أخرى متوافقة مع المطلوب.
+
+Task 4: Create Sequences
+المطلوب إنشاء Sequences لتوليد IDs.
+
+مثلاً:
+
+SEQ_ITEMS
+SEQ_SUPPLIERS
+SEQ_SHIPMENTS
+لازم تتأكد من:
+
+اسم كل Sequence.
+Start Value.
+Increment.
+عدم تكرار IDs.
+توافق استخدامها مع Scripts الإدخال.
+راجع شروط التكليف لو محدد قيمًا معينة.
+
+Task 5: Create Log Table
+المطلوب وجود Log Table.
+
+لكن محتوى الـ Log Table وطريقة استخدامه مش واضحين من المتطلبات المتاحة حاليًا.
+
+قبل التنفيذ، راجع General Rules Section 3.
+
+لو مفيش تفاصيل إضافية، اتفق مع Mostafa على الحد الأدنى المطلوب بدل ما تضيف تصميمًا من عندك قد لا يكون مطلوبًا.
+
+Task 6: Prepare Sample Data
+المطلوب 5 Items و5 Suppliers على الأقل.
+
+لكن متعملش بيانات عشوائية.
+
+لازم البيانات تخدم كل أجزاء المشروع.
+
+اقترح مثلًا:
+
+Items:
+
+ItemID	Name	Category	UnitCost	StockQuantity	IsDiscontinued
+101	Laptop	Electronics	20000	10	0
+102	Mouse	Electronics	300	15	0
+103	Desk	Furniture	2500	5	0
+104	Chair	Furniture	1500	30	0
+105	Old Printer	Electronics	4000	8	0
+Suppliers:
+
+SupplierID	Name
+201	Tech Supplier
+202	Office Supplier
+203	Global Trading
+204	Smart Supply
+205	Modern Company
+الأرقام والأسماء دي بيانات تجريبية للتوضيح، مش قيم إلزامية.
+
+لازم البيانات تسمح باختبار:
+
+أكثر من Category.
+أكثر من Supplier.
+أكثر من Shipment لكل Item.
+أكثر من Shipment لكل Supplier.
+إجمالي Quantity مختلف بين المنتجات.
+Discontinued Item.
+Task 7: Coordinate Historical Shipments
+بعد إنشاء الجداول وتحميل Items وSuppliers:
+
+تأكد إن User 2 جاهز.
+اتفق مع Yousef على الصلاحيات.
+جهز بيانات 5 Shipments صالحة على الأقل.
+خلّي User 2 ينفذ INSERT باستخدام حسابه.
+تأكد من تسجيل البيانات.
+بعد إدخال الشحنات التاريخية، اعمل UPDATE للمنتج المختار ليصبح Discontinued.
+الترتيب ده مهم جدًا.
+
+Deliverables
+sql/02_schema/
+├── create_tables.sql
+└── create_log_table.sql
+
+sql/03_sequences/
+└── create_sequences.sql
+
+sql/04_data/
+└── seed_data.sql
+
+docs/
+└── ERD.png
+Quality Checklist
+ERD معتمد.
+Items تم إنشاؤه.
+Suppliers تم إنشاؤه.
+Shipments تم إنشاؤه.
+PKs صحيحة.
+FKs صحيحة.
+Constraints صحيحة.
+Sequences تعمل.
+Log Table موجود وفق المطلوب.
+5 Items على الأقل.
+5 Suppliers على الأقل.
+5 Shipments على الأقل تم إدخالها بواسطة User 2.
+Discontinued Item موجود.
+البيانات مناسبة لاختبار Functions وReports.
+Member 4 — Ebrahim
+Role: PL/SQL Developer
+أنت مسؤول عن أهم Business Logic في المشروع: REGISTER_SHIPMENT.
+
+لازم تفهم إنك مش بتكتب مجرد INSERT Statement.
+
+أنت بتنفذ عملية Business كاملة تتكون من عدة خطوات لازم تنجح مع بعضها.
+
+Task 1: Understand PL/SQL
+قبل التنفيذ لازم تفهم:
+
+PL/SQL Block.
+Variables.
+SELECT INTO.
+IF / ELSE.
+INSERT.
+UPDATE.
+Exceptions.
+Stored Procedures.
+Parameters.
+Transactions.
+COMMIT / ROLLBACK.
+RAISE_APPLICATION_ERROR.
+SELECT ... FOR UPDATE.
+Task 2: Understand Business Logic
+الـ Procedure هتستقبل:
+
+REGISTER_SHIPMENT(
+    p_item_id,
+    p_supplier_id,
+    p_quantity
+)
+وتنفذ الآتي:
+
+Start
+  |
+  v
+Receive Parameters
+  |
+  v
+Validate Quantity
+  |
+  v
+Check Item Exists
+  |
+  v
+Check Supplier Exists
+  |
+  v
+Check Item Status
+  |
+  +---- Discontinued?
+  |          |
+  |          Yes
+  |           |
+  |           v
+  |       Raise -20001
+  |
+  No
+  |
+  v
+Get Item UnitCost
+  |
+  v
+Calculate TotalCost
+  |
+  v
+Insert Shipment
+  |
+  v
+Update StockQuantity
+  |
+  v
+Success
+المتطلبات الأساسية:
+
+لو المنتج Discontinued، ارفع -20001.
+لو المنتج متاح، أضف Shipment بتاريخ SYSDATE.
+احسب TotalCost = Quantity × UnitCost.
+زوّد StockQuantity بمقدار Quantity.
+Task 3: Implement Procedure
+ابدأ بكتابة الهيكل العام للـ Procedure.
+
+ثم نفّذ كل جزء على حدة:
+
+Step 1: استقبال Parameters.
+
+Step 2: التحقق من Quantity.
+
+لا تسمح بكمية صفر أو سالبة.
+
+Step 3: التأكد من وجود Item.
+
+Step 4: التأكد من وجود Supplier.
+
+Step 5: قراءة بيانات المنتج والتحقق من IsDiscontinued.
+
+Step 6: حساب TotalCost.
+
+Step 7: إدخال Shipment.
+
+Step 8: تحديث المخزون.
+
+Step 9: معالجة الأخطاء.
+
+Step 10: التأكد إن عملية تسجيل الشحنة وتحديث المخزون تتم كوحدة واحدة.
+
+نقطة مهمة جدًا: Transactions
+افترض إن INSERT نجح لكن UPDATE فشل.
+
+مش عايزين النظام يفضل فيه Shipment اتسجلت والمخزون ما اتحدثش.
+
+لازم تتعامل مع العملية كوحدة واحدة متكاملة.
+
+كمان مهم تفهم إن COMMIT داخل الـ Procedure مش قرار تلقائي؛ لأن الـ Transaction ممكن تكون جزءًا من عملية أكبر يديرها المستخدم المستدعي.
+
+اتفق مع Mostafa على سياسة الـ Transaction قبل الدمج.
+
+نقطة إضافية: Concurrency
+استخدام SELECT ... FOR UPDATE ممكن يكون مناسبًا لقفل صف المنتج أثناء تنفيذ العملية، ومنع تحديثات متزامنة تؤدي إلى مشاكل في المخزون.
+
+لكن لازم تنسق مع Mostafa؛ لأن المشروع فيه جزء منفصل لاختبار Blocking وDeadlock.
+
+Task 4: Test Procedure
+لازم تختبر الحالات دي:
+
+Test	Input	Expected Result
+Valid Shipment	Existing Item + Supplier + Positive Quantity	Success
+Discontinued Item	Item Is Discontinued	ORA-20001
+Invalid Item	Non-existing ItemID	Controlled Error
+Invalid Supplier	Non-existing SupplierID	Controlled Error
+Zero Quantity	Quantity = 0	Rejected
+Negative Quantity	Quantity < 0	Rejected
+اختبار النجاح مش مجرد إن رسالة Success ظهرت.
+
+لازم تعمل Query وتتأكد من:
+
+وجود Shipment جديد.
+صحة ItemID.
+صحة SupplierID.
+صحة ShipDate.
+صحة Quantity.
+صحة TotalCost.
+زيادة StockQuantity بالقيمة الصحيحة.
+Deliverables
+sql/06_procedures/
+└── register_shipment.sql
+
+sql/09_testing/
+└── procedure_tests.sql
+Quality Checklist
+Procedure تم إنشاؤها بدون Compilation Errors.
+Parameters صحيحة.
+Discontinued Item بيرفع -20001.
+Shipment بيتسجل بتاريخ SYSDATE.
+TotalCost صحيح.
+StockQuantity بيتحدث.
+الأخطاء متعالجة.
+لا توجد Partial Updates عند فشل العملية.
+حالات الاختبار الأساسية كلها نجحت.
+Member 5 — Rovan
+Role: SQL & PL/SQL Developer
+أنت مسؤول عن 3 Functions و2 Views.
+
+شغلك يعتمد على فهم العلاقات بين الجداول وكتابة SQL Queries صحيحة.
+
+Task 1: Understand SQL Aggregations & Joins
+قبل التنفيذ لازم تفهم:
+
+SELECT.
+WHERE.
+JOIN.
+GROUP BY.
+ORDER BY.
+AVG.
+SUM.
+COUNT.
+MAX.
+MIN.
+NVL.
+Subqueries.
+PL/SQL Functions.
+السبب إن معظم شغلك هيعتمد على تجميع البيانات.
+
+Task 2: Function 1 — Average Shipment TotalCost by Category
+المطلوب: حساب متوسط تكلفة الشحنات الخاصة بفئة معينة.
+
+الـ Function تستقبل Category.
+
+مثال:
+
+Category = Electronics
+وتحسب:
+
+AVG(TotalCost)
+من الشحنات المرتبطة بمنتجات الفئة دي.
+
+Workflow
+ابدأ بكتابة SQL Query عادية.
+اعمل JOIN بين Items وShipments.
+استخدم WHERE لتحديد Category.
+استخدم AVG.
+اختبر الـ Query.
+حوّلها إلى Function.
+اختبر Function بقيم مختلفة.
+مهم: لازم تتفق مع Mostafa على السلوك المطلوب لو Category مفيهاش Shipments، وراجع General Rules لو محدد نتيجة معينة.
+
+Task 3: Function 2 — Total Shipment Cost by Supplier
+المطلوب: حساب إجمالي تكلفة الشحنات الخاصة بمورد معين.
+
+المعادلة:
+
+SUM(TotalCost)
+
+Workflow
+ابدأ بكتابة Query.
+استخرج الشحنات الخاصة بالمورد.
+احسب SUM.
+حوّل Query إلى Function.
+اختبر مورد عنده شحنات.
+اختبر مورد مفيش عنده شحنات.
+استخدام NVL ممكن يخلي النتيجة صفر بدل NULL، حسب السلوك المطلوب في التكليف.
+
+Task 4: Function 3 — Most Shipped Item
+المطلوب: إرجاع اسم المنتج صاحب أكبر إجمالي Quantity تم شحنها.
+
+مثال:
+
+Item	Total Quantity
+Laptop	15
+Mouse	50
+Chair	20
+النتيجة:
+
+Mouse
+Workflow
+JOIN Items مع Shipments.
+GROUP BY Item.
+SUM(Quantity).
+ORDER BY الإجمالي تنازليًا.
+استخرج أول نتيجة.
+حوّل الاستعلام إلى Function.
+اختبر وجود Tie بين منتجين.
+اختبر قاعدة بيانات بدون Shipments.
+لازم تحدد سلوك واضح في حالة التعادل؛ مثل استخدام ItemID كـ Tie-breaker، بعد مراجعة المطلوب.
+
+Task 5: Create Views
+View 1: V_Shipments_DETAILS
+المطلوب عرض تفاصيل الشحنات مع:
+
+Item Name.
+Category.
+Supplier Name.
+بيانات الشحنة المطلوبة.
+الـ Workflow:
+
+اكتب SELECT عادي.
+اعمل JOIN بين Shipments وItems وSuppliers.
+تأكد إن كل Shipment بتظهر مع المنتج والمورد الصحيحين.
+أنشئ View بالاسم المطلوب حرفيًا.
+اختبرها بـ SELECT.
+View 2: V_Shipments_SUMMARY
+المطلوب عرض:
+
+Category.
+Shipment Count.
+Total Quantity.
+Total TotalCost.
+الـ Workflow:
+
+JOIN بين Items وShipments.
+GROUP BY Category.
+COUNT للشحنات.
+SUM للـ Quantity.
+SUM للـ TotalCost.
+إنشاء View.
+اختبار النتائج يدويًا باستخدام Query مستقلة.
+Deliverables
+sql/05_functions/
+└── functions.sql
+
+sql/07_views/
+└── views.sql
+
+sql/09_testing/
+└── function_view_tests.sql
+Quality Checklist
+Function 1 صحيحة.
+Function 2 صحيحة.
+Function 3 صحيحة.
+الحالات الفارغة متعالجة.
+حالات التعادل متعالجة بشكل محدد.
+View 1 تعرض التفاصيل الصحيحة.
+View 2 تعرض الـ Summary الصحيح.
+لا يوجد Duplicate ناتج عن JOIN خاطئ.
+جميع Objects تعمل بعد إعادة إنشائها من Scripts.
+Member 6 — Febronia
+Role: Reporting & Database Testing Engineer
+أنت مسؤولة عن استخراج المعلومات من قاعدة البيانات وعرضها بطريقة تحقق المطلوب.
+
+مهم تفهمي إن الـ Report مش مجرد SELECT Query.
+
+المطلوب فيه Cursor وLoop وConditional Logic.
+
+Task 1: Understand SQL Reporting
+قبل التنفيذ لازم تفهمي:
+
+SELECT.
+JOIN.
+Cursor.
+Cursor FOR LOOP.
+IF.
+ELSIF.
+ELSE.
+DBMS_OUTPUT.PUT_LINE.
+SQL Aggregation.
+Task 2: Build Reporting Query
+المطلوب عرض كل Shipment مع:
+
+Item Name.
+Category.
+Supplier Name.
+Ship Date.
+Quantity.
+Total Cost.
+Workflow
+Step 1: اكتبي SELECT عادية.
+
+Step 2: اعملي JOIN بين:
+
+SHIPMENTS
+ITEMS
+SUPPLIERS
+Step 3: اختبري النتائج.
+
+لا تنتقلي إلى Cursor قبل التأكد إن الـ Query نفسها صحيحة.
+
+Step 4: حوّلي الاستعلام إلى Cursor FOR LOOP.
+
+Step 5: أضيفي IF / ELSIF / ELSE.
+
+المطلوب:
+
+IF IsDiscontinued = 1
+    DISCONTINUED ITEM
+
+ELSIF StockQuantity < 20
+    LOW STOCK
+
+ELSE
+    IN STOCK
+Step 6: استخدمي DBMS_OUTPUT لعرض التقرير.
+
+Step 7: اختبري الحالات الثلاث.
+
+نقطة لازم تنتبهي لها
+حالة المنتج هنا مبنية على قيمة IsDiscontinued الحالية في جدول Items، مش بالضرورة حالته وقت تسجيل الشحنة تاريخيًا.
+
+كمان لازم تكوني فاهمة إن المنتج ممكن يكون Discontinued وفي نفس الوقت مخزونه منخفض؛ لكن شرط Discontinued له الأولوية في ترتيب الـ IF المطلوب.
+
+Task 3: Additional SQL Query
+المطلوب Query مفيدة تنضم جدولين على الأقل، ولا تكرر View 1.
+
+اقتراح مناسب:
+
+تقرير الموردين مع:
+
+Supplier Name.
+Number of Shipments.
+Total Quantity.
+Total Cost.
+ممكن استخدام LEFT JOIN علشان يظهر المورد حتى لو ملوش شحنات.
+
+Workflow
+حددي السؤال اللي التقرير بيجاوب عليه.
+حددي الجداول المطلوبة.
+اكتبي JOIN.
+استخدمي Aggregation.
+اختبري النتائج.
+قارني النتائج يدويًا مع بيانات الجداول.
+احفظي الاستعلام في ملف منفصل.
+Task 4: Testing Evidence & Documentation
+اعملي مستند يوضح:
+
+كل Requirement.
+الـ SQL Script المسؤول عنه.
+طريقة تشغيله.
+النتيجة المتوقعة.
+النتيجة الفعلية.
+Screenshot للإثبات.
+مثلاً:
+
+Requirement	Evidence
+Cursor Report	Screenshot للنتائج
+Discontinued Status	Screenshot يوضح الحالة
+Low Stock	Screenshot يوضح الحالة
+In Stock	Screenshot يوضح الحالة
+Additional Query	Screenshot للنتيجة
+Deliverables
+sql/08_reports/
+├── reporting.sql
+└── additional_queries.sql
+
+docs/
+└── TEST_CASES.md
+بالإضافة إلى Screenshots ونتائج الاختبارات.
+
+Quality Checklist
+SELECT Query صحيحة.
+JOIN بين الجداول صحيح.
+Cursor FOR LOOP مستخدم.
+IF / ELSIF مستخدم.
+DISCONTINUED ITEM يظهر بشكل صحيح.
+LOW STOCK يظهر بشكل صحيح.
+IN STOCK يظهر بشكل صحيح.
+Additional Query مفيدة.
+Additional Query لا تكرر View 1.
+النتائج موثقة.
+4. مين معتمد على مين؟ Dependency Matrix
+دي أهم خريطة تشغيل للفريق.
+
+Task	Owner	Depends On	Who Depends On It?
+Project Architecture	Mostafa	Requirements	All Members
+Security Setup	Yousef	General Rules 2	Monzer, User 1, User 2, Testing
+ERD	Monzer	Requirements	All Members
+Table Creation	Monzer	ERD + General Rules 3	Everyone
+Sequences	Monzer	Table Design	Data Insertion
+Sample Items/Suppliers	Monzer	Tables + Sequences	All Developers
+Historical Shipments	User 2 / Yousef coordination	Tables + Privileges + Reference Data	All Developers
+Discontinued Update	User 1 / Monzer coordination	Historical Data	Procedure & Report Testing
+Functions	Rovan	Tables + Data	Integration
+Procedure	Ebrahim	Tables + Data Model	Integration
+Views	Rovan	Tables + Relationships	Integration
+Report	Febronia	Tables + Data	Integration
+Additional Query	Febronia	Tables + Data	Integration
+Blocking	Mostafa + Yousef	Users + Privileges + Data	Final Evidence
+Deadlock	Mostafa	Tables + Sessions + Locking Knowledge	Final Evidence
+Final Integration	Mostafa	All Components	Submission
+لاحظ إن فيه فرق بين:
+
+الشخص المسؤول عن كتابة Script.
+الشخص المسؤول عن تشغيله بحساب معين.
+الشخص المسؤول عن مراجعة نتيجته.
+مثلاً Monzer يكتب Script إنشاء الجداول، لكن User 1 هو اللي ينفذها؛ لأن ده جزء من متطلبات المشروع.
+
+5. إمتى نشتغل Parallel وإمتى Sequential؟
+دي خريطة مهمة جدًا؛ لأننا عندنا 6 أشخاص و7 أيام فقط.
+
+Parallel Work
+يعني أكتر من عضو يشتغل في نفس الوقت على مهام مختلفة بدون انتظار اكتمال بعض.
+
+Work	Can Start Parallel?	Notes
+Yousef: Security Design	Yes	يبدأ فورًا
+Monzer: ERD	Yes	يبدأ فورًا
+Ebrahim: Procedure Design	Yes	يستخدم Data Model المتفق عليه
+Rovan: Function Queries	Yes	يكتب Queries أولية
+Febronia: Report Design	Yes	تجهز SELECT أولية
+Mostafa: Repository Setup	Yes	يبدأ فورًا
+بمعنى إن أول يوم مش مطلوب فيه إن كل الناس تستنى Monzer يخلص الجداول.
+
+كل شخص يقدر يبدأ بجزء من شغله.
+
+Sequential Work
+دي المهام اللي لازم تتم بترتيب معين.
+
+Sequence 1: Security
+DBA Creates Manager
+       |
+       v
+Manager Creates User 1 & User 2
+       |
+       v
+Grant Privileges
+       |
+       v
+User 1 Can Create Tables
+       |
+       v
+User 2 Can Insert Shipments
+Sequence 2: Database Foundation
+ERD
+ |
+ v
+Create Items & Suppliers
+ |
+ v
+Create Shipments
+ |
+ v
+Create Sequences
+ |
+ v
+Insert Reference Data
+ |
+ v
+Insert Historical Shipments
+ |
+ v
+Mark Discontinued Item
+Sequence 3: Procedure Testing
+Tables Created
+      |
+      v
+Data Available
+      |
+      v
+Procedure Compiled
+      |
+      v
+Procedure Tested
+Sequence 4: Final Integration
+All Scripts Ready
+      |
+      v
+Run in Correct Order
+      |
+      v
+Functional Testing
+      |
+      v
+Concurrency Testing
+      |
+      v
+Final Submission
+أهم قاعدة للفريق
+مش لازم تنتظر اكتمال Dependency علشان تبدأ التفكير أو كتابة الجزء المستقل من التاسك.
+
+لكن لازم تنتظرها قبل تنفيذ واختبار الجزء اللي بيعتمد عليها.
+
+مثلاً:
+
+Ebrahim يقدر يكتب Procedure Skeleton قبل إنشاء الجداول.
+لكنه مش هيقدر يعمل Integration Test حقيقي قبل وجود الجداول والبيانات.
+Rovan يقدر يكتب Queries مبدئية قبل وجود البيانات.
+لكنه مش هيقدر يتأكد من النتائج النهائية قبل تحميل البيانات.
+6. خطة التنفيذ اليومية لكل عضو
+بما إن معانا 7 أيام فقط، فده التوزيع العملي اللي أنصح الفريق يمشي عليه.
+
+Day 1 — Understanding & Preparation
+Member	Main Tasks	End-of-Day Deliverable
+Mostafa	Repo + Architecture + Naming Convention	Project Structure
+Yousef	Study Users, Roles, Privileges	Security Plan
+Monzer	ERD + Table Design	Approved ERD
+Ebrahim	Study PL/SQL + Procedure Flow	Procedure Design
+Rovan	Study Functions + Aggregations	Function Queries
+Febronia	Study Cursor + Reporting	Report Query Design
+Gate: لا يبدأ تنفيذ DDL النهائي قبل مراجعة ERD، ولا يبدأ Security النهائي قبل مراجعة General Rules.
+
+Day 2 — Foundation
+Member	Main Tasks	End-of-Day Deliverable
+Mostafa	Review + Integration Setup	Reviewed Design
+Yousef	Users + Roles + Grants	Security Scripts
+Monzer	Tables + Constraints + Sequences	Schema Scripts
+Ebrahim	Procedure Skeleton	Initial Procedure
+Rovan	Function Implementations	Initial Functions
+Febronia	Reporting Query + Cursor Skeleton	Initial Report
+Gate: إنشاء الجداول والحسابات لازم يكونوا جاهزين لاختبار بقية الأجزاء.
+
+Day 3 — Data & Development
+Member	Main Tasks	End-of-Day Deliverable
+Mostafa	Review Dependencies	Integration Notes
+Yousef	Verify Grants + User 2	Security Evidence
+Monzer	Insert Items/Suppliers + Coordinate Shipments	Sample Data
+Ebrahim	Complete Procedure Logic	Working Procedure
+Rovan	Complete Functions	Tested Functions
+Febronia	Complete Report + Additional Query	Working Report
+Gate: User 2 لازم يدخل الشحنات المطلوبة قبل إيقاف المنتج.
+
+Day 4 — Database Objects Completion
+Member	Main Tasks	End-of-Day Deliverable
+Mostafa	First Full Integration	Integrated Build
+Yousef	ALTER USER + Session Info	Requirement C Evidence
+Monzer	Integrity Tests + Schema Review	Validated Schema
+Ebrahim	Procedure Testing	Procedure Evidence
+Rovan	Views + Function Testing	Completed Objects
+Febronia	Reporting Tests + Documentation	Report Evidence
+Gate: كل متطلب من B إلى H يكون له Script قابل للتشغيل.
+
+Day 5 — Integration Testing
+كل عضو يراجع شغله، وMostafa يدمج كل الأجزاء.
+
+Member	Main Tasks
+Mostafa	Full Integration
+Yousef	Privilege Testing
+Monzer	Database Integrity
+Ebrahim	Business Logic Testing
+Rovan	Functions & Views Testing
+Febronia	Reports & Query Testing
+Gate: المشروع كله يشتغل بدون أخطاء Compilation أو أخطاء تشغيل غير متوقعة.
+
+Day 6 — Advanced Testing
+Member	Main Tasks
+Mostafa	Blocking & Deadlock
+Yousef	Session Monitoring
+Monzer	Data Validation
+Ebrahim	Procedure Edge Cases
+Rovan	Aggregation Validation
+Febronia	Final Evidence & Documentation
+Gate: متطلبات I وJ مثبتة فعليًا.
+
+Day 7 — Final Review & Submission
+اليوم ده مش يوم إضافة Features جديدة.
+
+كل عضو:
+
+يراجع ملفات مسؤوليته.
+يتأكد من وجود Scripts.
+يتأكد من عدم وجود أخطاء.
+يتأكد من وجود Evidence.
+يتأكد من إمكانية إعادة تشغيل المطلوب.
+وأنت مسؤول عن مراجعة المشروع بالكامل.
+
+7. قواعد تسليم التاسكات بين أعضاء الفريق
+دي قواعد لازم تطبقوها من أول يوم.
+
+القاعدة الأولى: مفيش Task تتسلم بمجرد إن الكود اتكتب
+كل Task لازم يكون لها:
+
+SQL Script.
+Successful Execution.
+Test Cases.
+Expected Results.
+Actual Results.
+Screenshots عند الحاجة.
+شرح مختصر لطريقة التشغيل.
+القاعدة الثانية: كل عضو مسؤول عن اختبار شغله
+مش منطقي إن Ebrahim يكتب Procedure ويقول لـ Mostafa اختبرها.
+
+Ebrahim لازم يثبت إنها شغالة قبل التسليم.
+
+ودور Mostafa هو Integration Testing، مش اكتشاف كل الأخطاء الأساسية بدلًا من أصحاب التاسكات.
+
+القاعدة الثالثة: ممنوع تغيير أسماء الأعمدة والجداول بدون موافقة
+لو Monzer قرر يغير اسم عمود، ده ممكن يكسر:
+
+Procedure.
+Functions.
+Views.
+Reports.
+بالتالي أي تغيير في الـ Schema لازم يتم إبلاغ الفريق كله.
+
+القاعدة الرابعة: كل عضو يبلغ عن الـ Blockers فورًا
+لو Ebrahim محتاج اسم عمود مش موجود أو Rovan اكتشف إن Data Type مش مناسب، يبلغ Monzer وMostafa فورًا.
+
+مينفعش يضيع يوم كامل في حل مشكلة سببها اختلاف التصميم.
+
+القاعدة الخامسة: ممنوع تأجيل الـ Integration لليوم الخامس
+كل جزء يكتمل لازم يتجرب مع بقية الأجزاء في أقرب وقت.
+
+8. أهم نقطة: إيه اللي لازم كل عضو يفهمه قبل ما يبدأ؟
+دي خريطة المعرفة المطلوبة لكل شخص.
+
+Member	لازم يكون فاهم إيه؟	المستوى المطلوب
+Mostafa	Database Architecture, Dependencies, SQL Basics, Transactions, Locking, Testing, Git	يفهم النظام بالكامل ويقدر يراجع شغل الآخرين
+Yousef	Oracle Users, Roles, DCL, GRANT, REVOKE, Data Dictionary, Sessions	يفهم إدارة الصلاحيات ويقدر يثبتها
+Monzer	Relational Design, ERD, DDL, Constraints, PK/FK, Sequences, DML	يقدر يصمم Schema سليمة
+Ebrahim	SQL, PL/SQL, Procedures, Parameters, IF, Exceptions, Transactions	يقدر يبني Business Logic متكاملة
+Rovan	SQL Joins, Aggregations, Grouping, Functions, Views	يقدر يستخرج نتائج صحيحة من البيانات
+Febronia	SQL Joins, Cursor FOR LOOP, IF/ELSIF, DBMS_OUTPUT, Reporting	تقدر تنفذ Report وتختبر الحالات المختلفة
+مش مطلوب من كل شخص يكون خبير في كل حاجة.
+
+لكن مطلوب منه:
+
+يفهم الجزء اللي مسؤول عنه.
+يفهم ارتباطه ببقية الأجزاء.
+يعرف يختبر النتيجة.
+يعرف يشرح هو عمل إيه وليه.
+9. نظام متابعة يومي كـ Project Manager
+أنصحك تعملوا Daily Checkpoint مدته 15 دقيقة.
+
+كل عضو يجاوب على 4 أسئلة:
+
+إيه اللي خلصته من آخر اجتماع؟
+إيه الـ Deliverable اللي هتسلمه النهارده؟
+هل أنت محتاج حاجة من عضو تاني؟
+هل في مشكلة ممكن تأخر تسليمك؟
+واستخدموا Board بالشكل ده:
+
+BACKLOG
+   |
+   v
+READY
+   |
+   v
+IN PROGRESS
+   |
+   v
+IN REVIEW
+   |
+   v
+TESTING
+   |
+   v
+DONE
+كل Card لازم تحتوي:
+
+Task Description.
+Assigned Member.
+Prerequisites.
+Steps.
+Deliverables.
+Acceptance Criteria.
+Dependencies.
+Deadline.
+تعريف DONE عندنا:
+
+التاسك مش Done لمجرد إن العضو خلص كتابة الكود.
+
+هي Done لما:
+
+الكود موجود في Repository.
+اتنفذ بنجاح.
+اتعمل له Testing.
+النتيجة مطابقة للمطلوب.
+اتعمل Review.
+مفيش Dependency ناقصة تمنع دمجه.
+10. نقاط لازم نحسمها قبل اعتماد الـ Execution Playbook نهائيًا
+فيه شوية تفاصيل مش هينفع نخمنها؛ لأنها ممكن تغير خطوات التنفيذ أو طريقة إثبات بعض المتطلبات.
+
+النقطة	ليه محتاجين نحسمها؟
+General Rules Section 2	لتحديد صلاحيات DBA وManager وUser 1 وUser 2 بدقة
+General Rules Section 3	لتحديد تفاصيل الجداول والـ Constraints والـ Log Table
+General Rules Section 4	لمعرفة شروط Functions وProcedure المطلوبة
+General Rules Section 5	لمعرفة شروط التقارير والاختبارات أو أي متطلبات إضافية
+Oracle Version / Environment	لتحديد طريقة التنفيذ والـ Views المتاحة لمراقبة Sessions
+Log Table Requirements	لتحديد الأعمدة والاستخدام المطلوب بدل افتراض تصميم
+توصية إدارية مهمة
+أنا شايف إن أكبر Risk في المشروع مش صعوبة كتابة الـ SQL، لكنه اختلاف فهم أعضاء الفريق لنفس الـ Database Design.
+
+عشان كده عايزك تعتمد 3 مستندات أساسية قبل ما الفريق يدخل في التنفيذ المكثف:
+
+DATABASE CONTRACT: مستند يحدد أسماء الجداول والأعمدة والـ Data Types والعلاقات والـ Constraints. Monzer يجهزه وأنت تراجعه.
+TASK EXECUTION SHEETS: لكل عضو خطوات التنفيذ والـ Deliverables والـ Acceptance Criteria، وده اللي بنبنيه هنا.
+INTEGRATION CHECKLIST: مستند يحدد ترتيب تشغيل كل Script والاختبارات المطلوبة قبل التسليم.
+الخطوة التالية
+ابعتلي ملف المشروع الأصلي أو صور/نص General Rules Sections 2, 3, 4, 5.
+
+بعد مراجعتها، نقدر نحول الخطة دي من Workflow عام مبني على المتطلبات المتاحة إلى دليل تنفيذ نهائي لكل عضو، يتضمن أوامر SQL المطلوبة، ترتيب تشغيل الملفات، حالات الاختبار الدقيقة، والـ Acceptance Criteria لكل Task، بحيث كل شخص يقدر ينفذ مسؤوليته خطوة بخطوة من غير ما يضطر يخمّن الخطوة التالية.
+
+
+
+
+

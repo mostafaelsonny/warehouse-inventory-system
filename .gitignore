@@ -1,0 +1,37 @@
+# Git Ignore for Oracle Database Project
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.DS_Store
+
+# IDE & Editors
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Database Logs & Spool Output files
+*.log
+*.spool
+logs/*.log
+!logs/.gitkeep
+
+# Temporary & Swap files
+*.swp
+*.bak
+*~
+*.tmp
+
+# Oracle trace and dump files
+*.trc
+*.trm
+*.dmp
+
+# Environment / Sensitive files
+.env
+*.secrets
