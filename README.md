@@ -44,7 +44,8 @@ warehouse-inventory-system/
 ├── run_all.sql                     # Master deployment script (Automated Pipeline)
 ├── docs/                           # Documentation & Specifications
 │   ├── specs/                      # Academic specifications and Section lab manuals
-│   ├── erd/                        # Entity Relationship Diagram & Schema maps
+│   ├── ERD.png                     # Entity Relationship Diagram (DB-03)
+│   ├── DATABASE_DESIGN.md          # Canonical data dictionary & table contracts
 │   ├── reports/                    # Sprint logs, testing matrices, and meeting minutes
 │   └── screenshots/                # Visual verification evidence (Parts a-j)
 ├── sql/                            # Modular SQL & PL/SQL Source Scripts

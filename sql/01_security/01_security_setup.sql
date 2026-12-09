@@ -44,7 +44,9 @@ ALTER USER manager_user DEFAULT ROLE ALL;
 
 -- Step 2: Switch session to MANAGER_USER to create USER1 & USER2 (General Rules §2)
 PROMPT [01_SECURITY] Step 2: Connecting as MANAGER_USER to create USER1 and USER2...
+SET ECHO OFF;
 CONNECT manager_user/Mgr_Pass1234@localhost:1521/FREEPDB1
+SET ECHO ON;
 
 CREATE USER user1 IDENTIFIED BY User1_Pass1234
     DEFAULT TABLESPACE USERS
@@ -66,7 +68,9 @@ CREATE USER user2 IDENTIFIED BY User2_Pass1234
 
 -- Step 3: Switch session to USER1 and grant CREATE SESSION to USER2 (using ADMIN OPTION)
 PROMPT [01_SECURITY] Step 3: Connecting as USER1 to grant CREATE SESSION to USER2...
+SET ECHO OFF;
 CONNECT user1/User1_Pass1234@localhost:1521/FREEPDB1
+SET ECHO ON;
 
 GRANT CREATE SESSION TO user2;
 
