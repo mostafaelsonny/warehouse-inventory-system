@@ -38,6 +38,7 @@ The **Warehouse Inventory System** is an end-to-end enterprise relational databa
 ```text
 warehouse-inventory-system/
 ├── .gitignore
+├── .github/                        # PR template and repository code owners
 ├── CONTRIBUTING.md                 # Branching rules, PR review process, and team workflow
 ├── README.md                       # Comprehensive project documentation
 ├── run_all.sql                     # Master deployment script (Automated Pipeline)
@@ -86,11 +87,12 @@ warehouse-inventory-system/
 
 ## 🔒 Branch Protection & Workflow Rules
 
-- **`main`:** Production-only branch. Direct pushes are disabled. Only the Team Lead (`mostafaelsonny`) can merge into `main`.
-- **`develop`:** Primary integration branch. All team members branch from and merge PRs into `develop`.
-- **Feature Branches:** Named by task scope (`feature/<topic>`), created by individual contributors.
+- **`main`:** Release branch. A release PR comes from `develop`; only Mostafa (`mostafaelsonny`) may merge it.
+- **`develop`:** Integration branch. Each task owner works on their assigned feature branch and opens a PR to `develop`. Mostafa reviews and merges every PR.
+- **Feature branches:** Use the canonical owner-to-branch map in [CONTRIBUTING.md](CONTRIBUTING.md).
+- **GitHub settings:** The branch rules must be enabled in repository settings. See [Branch protection setup](docs/branch-protection.md) for the required controls and current verification status.
 
-For detailed instructions on Git commands and commit standards, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Do not assume that `main` or `develop` is protected until GitHub reports the rules as active. For Git commands and the PR checklist, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

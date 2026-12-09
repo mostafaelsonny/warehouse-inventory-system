@@ -2,9 +2,10 @@
 -- File: sql/02_schema/02_create_log_table_and_trigger.sql
 -- Project: Warehouse Inventory System (Project 14)
 -- Assigned Member: Monzer (Database Design & SQL Engineer)
+-- Branch: feature/schema-tables
 -- Trello Task: DB-09
--- Description: Creates SHIPMENTS_LOG auditing table and the row-level trigger
---              TRG_SHIPMENTS_LOG firing AFTER INSERT OR UPDATE on SHIPMENTS (Part b).
+-- Description: Creates SHIPMENTS_LOG auditing table and row-level trigger
+--              TRG_SHIPMENTS_LOG firing AFTER INSERT OR UPDATE on SHIPMENTS (Part k).
 -- ==============================================================================
 
 PROMPT [02_SCHEMA] Creating Audit Table and Trigger...
@@ -20,15 +21,14 @@ END;
 
 CREATE SEQUENCE seq_shipments_log START WITH 1 INCREMENT BY 1 NOCACHE;
 
--- Audit Table
+-- Audit Table (Matches General Rules Section 4)
 CREATE TABLE shipments_log (
     logid           NUMBER(10)          NOT NULL,
     shipmentid      NUMBER(10)          NOT NULL,
     actiontype      VARCHAR2(10)        NOT NULL,
     actiontime      TIMESTAMP           DEFAULT SYSTIMESTAMP NOT NULL,
-    performed_by    VARCHAR2(50)        DEFAULT USER NOT NULL,
     CONSTRAINT pk_shipments_log PRIMARY KEY (logid),
-    CONSTRAINT chk_log_action CHECK (actiontype IN ('INSERT', 'UPDATE', 'DELETE'))
+    CONSTRAINT chk_log_action CHECK (actiontype IN ('INSERT', 'UPDATE'))
 );
 
 -- Row-Level Trigger on SHIPMENTS
@@ -44,8 +44,8 @@ BEGIN
         v_action := 'UPDATE';
     END IF;
 
-    INSERT INTO shipments_log (logid, shipmentid, actiontype, actiontime, performed_by)
-    VALUES (seq_shipments_log.NEXTVAL, :NEW.shipmentid, v_action, SYSTIMESTAMP, USER);
+    INSERT INTO shipments_log (logid, shipmentid, actiontype, actiontime)
+    VALUES (seq_shipments_log.NEXTVAL, :NEW.shipmentid, v_action, SYSTIMESTAMP);
 END trg_shipments_log;
 /
 

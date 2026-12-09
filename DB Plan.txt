@@ -343,49 +343,48 @@ Final Documentation.
 GitHub Repository
 نعمل Repository واحدة للمشروع.
 
-والـ Structure المقترح:
+والـ Structure المعتمد (مطابق للـ Repository الفعلي):
 
 warehouse-inventory-system/
 │
+├── .github/
+│   ├── CODEOWNERS
+│   └── PULL_REQUEST_TEMPLATE.md
+│
 ├── docs/
-│   ├── REQUIREMENTS.md
-│   ├── ERD.png
-│   ├── DATABASE_DESIGN.md
-│   ├── TEST_CASES.md
-│   └── USER_GUIDE.md
+│   ├── specs/
+│   ├── erd/
+│   ├── reports/
+│   ├── screenshots/
+│   └── branch-protection.md
 │
 ├── sql/
 │   ├── 01_security/
-│   │   └── security_setup.sql
-│   │
+│   │   └── 01_security_setup.sql
 │   ├── 02_schema/
-│   │   └── create_tables.sql
-│   │
-│   ├── 03_sequences/
-│   │   └── create_sequences.sql
-│   │
-│   ├── 04_data/
-│   │   └── seed_data.sql
-│   │
-│   ├── 05_functions/
-│   │   └── functions.sql
-│   │
-│   ├── 06_procedures/
-│   │   └── register_shipment.sql
-│   │
-│   ├── 07_views/
-│   │   └── views.sql
-│   │
-│   ├── 08_reports/
-│   │   └── reporting.sql
-│   │
-│   ├── 09_testing/
-│   │   ├── functional_tests.sql
-│   │   ├── blocking_test.sql
-│   │   └── deadlock_test.sql
-│   │
-│   └── run_all.sql
+│   │   ├── 01_create_tables.sql
+│   │   └── 02_create_log_table_and_trigger.sql
+│   ├── 03_data/
+│   │   └── 01_seed_reference_data.sql
+│   ├── 04_functions/
+│   │   └── 01_analytical_functions.sql
+│   ├── 05_procedures/
+│   │   └── 01_register_shipment.sql
+│   ├── 06_views/
+│   │   └── 01_relational_views.sql
+│   ├── 07_reporting/
+│   │   └── 01_inventory_cursor_report.sql
+│   ├── 08_concurrency/
+│   │   ├── 01_row_level_blocking_demo.sql
+│   │   └── 02_deadlock_simulation.sql
+│   ├── 09_admin_audit/
+│   └── 10_tests/
+│       └── 01_automated_test_suite.sql
 │
+├── scripts/
+├── logs/
+├── CONTRIBUTING.md
+├── run_all.sql
 └── README.md
 قواعد العمل
 كل عضو مسؤول عن الملفات الخاصة به.
@@ -773,79 +772,80 @@ Step 2: إنشاء Folder Structure
 
 warehouse-inventory-system/
 │
+├── .github/
+│   ├── CODEOWNERS
+│   └── PULL_REQUEST_TEMPLATE.md
+│
 ├── docs/
-│   ├── REQUIREMENTS.md
-│   ├── ERD.png
-│   ├── DATABASE_DESIGN.md
-│   ├── TEST_CASES.md
-│   └── USER_GUIDE.md
+│   ├── specs/
+│   ├── erd/
+│   ├── reports/
+│   ├── screenshots/
+│   └── branch-protection.md
 │
 ├── sql/
-│   │
 │   ├── 01_security/
-│   │   └── security_setup.sql
+│   │   └── 01_security_setup.sql
 │   │
 │   ├── 02_schema/
-│   │   ├── create_tables.sql
-│   │   └── create_log_table.sql
+│   │   ├── 01_create_tables.sql
+│   │   └── 02_create_log_table_and_trigger.sql
 │   │
-│   ├── 03_sequences/
-│   │   └── create_sequences.sql
+│   ├── 03_data/
+│   │   └── 01_seed_reference_data.sql
 │   │
-│   ├── 04_data/
-│   │   └── seed_data.sql
+│   ├── 04_functions/
+│   │   └── 01_analytical_functions.sql
 │   │
-│   ├── 05_functions/
-│   │   └── functions.sql
+│   ├── 05_procedures/
+│   │   └── 01_register_shipment.sql
 │   │
-│   ├── 06_procedures/
-│   │   └── register_shipment.sql
+│   ├── 06_views/
+│   │   └── 01_relational_views.sql
 │   │
-│   ├── 07_views/
-│   │   └── views.sql
+│   ├── 07_reporting/
+│   │   └── 01_inventory_cursor_report.sql
 │   │
-│   ├── 08_reports/
-│   │   ├── reporting.sql
-│   │   └── additional_queries.sql
+│   ├── 08_concurrency/
+│   │   ├── 01_row_level_blocking_demo.sql
+│   │   └── 02_deadlock_simulation.sql
 │   │
-│   └── 09_testing/
-│       ├── functional_tests.sql
-│       ├── blocking_test.sql
-│       └── deadlock_test.sql
+│   ├── 09_admin_audit/
+│   │   ├── alter_user_audit.sql
+│   │   └── session_profiling.sql
+│   │
+│   └── 10_tests/
+│       └── 01_automated_test_suite.sql
 │
+├── scripts/
+├── logs/
+├── CONTRIBUTING.md
 ├── README.md
 └── run_all.sql
 Step 3: تحديد Naming Convention
 
 مثلاً:
 
-Tables: ITEMS, SUPPLIERS, SHIPMENTS.
-Primary Keys: PK_ITEMS.
-Foreign Keys: FK_SHIPMENTS_ITEMS.
-Sequences: SEQ_ITEMS, SEQ_SUPPLIERS, SEQ_SHIPMENTS.
-Functions: أسماء واضحة مثل GET_AVG_SHIPMENT_COST.
+Tables: ITEMS, SUPPLIERS, SHIPMENTS, SHIPMENTS_LOG.
+Primary Keys: PK_ITEMS, PK_SUPPLIERS, PK_SHIPMENTS, PK_SHIPMENTS_LOG.
+Foreign Keys: FK_SHIPMENTS_ITEM, FK_SHIPMENTS_SUPPLIER.
+Sequences: SEQ_ITEMS, SEQ_SUPPLIERS, SEQ_SHIPMENTS, SEQ_SHIPMENTS_LOG.
+Functions: FN_AVG_SHIPMENT_COST_BY_CATEGORY, FN_TOTAL_SHIPMENT_COST_BY_SUPPLIER, FN_MOST_SHIPPED_ITEM.
 Procedures: REGISTER_SHIPMENT.
-Views: الأسماء المطلوبة حرفيًا في التكليف.
+Views: V_SHIPMENTS_DETAILS, V_SHIPMENTS_SUMMARY.
 لازم الفريق كله يلتزم بنفس الأسماء.
 
 Step 4: إنشاء Git Workflow
 
 كل عضو يشتغل على ملفات مسؤوليته.
 
-مقترح:
+الـ workflow المعتمد:
 
-main
-  |
-  +-- feature/security
-  |
-  +-- feature/schema
-  |
-  +-- feature/procedure
-  |
-  +-- feature/functions
-  |
-  +-- feature/reporting
-كل عضو يعمل Pull Request، ويتم مراجعة التغييرات قبل دمجها.
+main <- develop <- feature/<owner-task>
+
+كل عضو يبدأ من أحدث develop، ويعمل على فرعه المحدد في CONTRIBUTING.md، ثم يفتح Pull Request إلى develop. Mostafa وحده يراجع ويدمج Pull Requests إلى develop. وبعد اعتماد المشروع، يفتح عضو آخر Pull Request من develop إلى main حتى يتمكن Mostafa من تسجيل المراجعة المطلوبة ودمج الإصدار. ممنوع الدمج المباشر أو الـ force-push على main أو develop.
+
+أسماء الفروع ومالكوها موحدة في CONTRIBUTING.md، وهو المرجع المعتمد عند وجود أي رسم أو اسم قديم داخل هذه الخطة.
 
 Deliverables
 GitHub Repository.
@@ -972,8 +972,8 @@ ORA-00060
 مهم: لازم تنفيذ السيناريو بتوقيت متناسق بين الجلستين؛ لأن تنفيذ الخطوات بترتيب خاطئ ممكن يمنع حدوث الـ Deadlock.
 
 Deliverables
-blocking_test.sql أو خطوات تشغيل موثقة لكل Session.
-deadlock_test.sql أو خطوات تشغيل موثقة.
+sql/08_concurrency/01_row_level_blocking_demo.sql أو خطوات تشغيل موثقة لكل Session.
+sql/08_concurrency/02_deadlock_simulation.sql أو خطوات تشغيل موثقة.
 Screenshots.
 شرح مختصر للنتيجة.
 Quality Check
@@ -1082,11 +1082,12 @@ Monzer يجهز الجداول والبيانات الأساسية.
 Deliverables
 sql/01_security/
 │
-├── security_setup.sql
-├── create_users.sql
-├── grant_privileges.sql
-├── alter_user.sql
+├── 01_security_setup.sql
 └── privilege_verification.sql
+
+sql/09_admin_audit/
+├── alter_user_audit.sql
+└── session_profiling.sql
 بالإضافة إلى:
 
 Screenshots لإثبات الحسابات والصلاحيات.
@@ -1265,16 +1266,13 @@ Task 7: Coordinate Historical Shipments
 
 Deliverables
 sql/02_schema/
-├── create_tables.sql
-└── create_log_table.sql
+├── 01_create_tables.sql
+└── 02_create_log_table_and_trigger.sql
 
-sql/03_sequences/
-└── create_sequences.sql
+sql/03_data/
+└── 01_seed_reference_data.sql
 
-sql/04_data/
-└── seed_data.sql
-
-docs/
+docs/erd/
 └── ERD.png
 Quality Checklist
 ERD معتمد.
@@ -1436,11 +1434,11 @@ Negative Quantity	Quantity < 0	Rejected
 صحة TotalCost.
 زيادة StockQuantity بالقيمة الصحيحة.
 Deliverables
-sql/06_procedures/
-└── register_shipment.sql
+sql/05_procedures/
+└── 01_register_shipment.sql
 
-sql/09_testing/
-└── procedure_tests.sql
+sql/10_tests/
+└── 01_automated_test_suite.sql (أو test_suite_exceptions.sql)
 Quality Checklist
 Procedure تم إنشاؤها بدون Compilation Errors.
 Parameters صحيحة.
@@ -1569,14 +1567,14 @@ SUM للـ TotalCost.
 إنشاء View.
 اختبار النتائج يدويًا باستخدام Query مستقلة.
 Deliverables
-sql/05_functions/
-└── functions.sql
+sql/04_functions/
+└── 01_analytical_functions.sql
 
-sql/07_views/
-└── views.sql
+sql/06_views/
+└── 01_relational_views.sql
 
-sql/09_testing/
-└── function_view_tests.sql
+sql/10_tests/
+└── 01_automated_test_suite.sql
 Quality Checklist
 Function 1 صحيحة.
 Function 2 صحيحة.
@@ -1690,12 +1688,12 @@ Low Stock	Screenshot يوضح الحالة
 In Stock	Screenshot يوضح الحالة
 Additional Query	Screenshot للنتيجة
 Deliverables
-sql/08_reports/
-├── reporting.sql
-└── additional_queries.sql
+sql/07_reporting/
+├── 01_inventory_cursor_report.sql
+└── 02_analytical_queries.sql
 
-docs/
-└── TEST_CASES.md
+docs/reports/
+└── functional_test_matrix.md
 بالإضافة إلى Screenshots ونتائج الاختبارات.
 
 Quality Checklist
@@ -1969,22 +1967,22 @@ Febronia	SQL Joins, Cursor FOR LOOP, IF/ELSIF, DBMS_OUTPUT, Reporting	تقدر �
 هل في مشكلة ممكن تأخر تسليمك؟
 واستخدموا Board بالشكل ده:
 
-BACKLOG
+Backlog
    |
    v
-READY
+Sprint 1 - To Do
    |
    v
-IN PROGRESS
+In Progress
    |
    v
-IN REVIEW
+In Review
    |
    v
-TESTING
+Testing
    |
    v
-DONE
+Done
 كل Card لازم تحتوي:
 
 Task Description.

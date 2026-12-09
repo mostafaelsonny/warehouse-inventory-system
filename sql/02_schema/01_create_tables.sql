@@ -2,14 +2,16 @@
 -- File: sql/02_schema/01_create_tables.sql
 -- Project: Warehouse Inventory System (Project 14)
 -- Assigned Member: Monzer (Database Design & SQL Engineer)
+-- Branch: feature/schema-tables
 -- Trello Task: DB-08
 -- Description: DDL script creating ITEMS, SUPPLIERS, and SHIPMENTS tables with
---              complete primary, foreign, and check constraints per project specifications.
+--              exact column names, constraints, sequences, and indexes per
+--              General Rules Section 3 and Project 14 specifications.
 -- ==============================================================================
 
 PROMPT [02_SCHEMA] Creating Relational Schema Tables...
 
--- Drop tables if already exist
+-- Drop tables/sequences safely if already exist
 BEGIN
     EXECUTE IMMEDIATE 'DROP TABLE shipments CASCADE CONSTRAINTS';
     EXECUTE IMMEDIATE 'DROP TABLE items CASCADE CONSTRAINTS';
@@ -35,7 +37,6 @@ CREATE TABLE items (
     unitcost        NUMBER(10,2)        DEFAULT 0.00 NOT NULL,
     stockquantity   NUMBER(10)          DEFAULT 0 NOT NULL,
     isdiscontinued  NUMBER(1)           DEFAULT 0 NOT NULL,
-    created_at      TIMESTAMP           DEFAULT SYSTIMESTAMP NOT NULL,
     CONSTRAINT pk_items PRIMARY KEY (itemid),
     CONSTRAINT chk_items_cost CHECK (unitcost >= 0),
     CONSTRAINT chk_items_stock CHECK (stockquantity >= 0),
@@ -46,20 +47,17 @@ CREATE TABLE items (
 CREATE TABLE suppliers (
     supplierid      NUMBER(10)          NOT NULL,
     name            VARCHAR2(100)       NOT NULL,
-    contactnumber   VARCHAR2(25)        NOT NULL,
-    email           VARCHAR2(100),
-    address         VARCHAR2(200),
-    created_at      TIMESTAMP           DEFAULT SYSTIMESTAMP NOT NULL,
+    phone           VARCHAR2(25)        NOT NULL,
     CONSTRAINT pk_suppliers PRIMARY KEY (supplierid),
-    CONSTRAINT uq_suppliers_contact UNIQUE (contactnumber)
+    CONSTRAINT uq_suppliers_phone UNIQUE (phone)
 );
 
--- 3. SHIPMENTS Table (Transactional Table)
+-- 3. SHIPMENTS Table (Transaction Table)
 CREATE TABLE shipments (
     shipmentid      NUMBER(10)          NOT NULL,
     itemid          NUMBER(10)          NOT NULL,
     supplierid      NUMBER(10)          NOT NULL,
-    shipmentdate    DATE                DEFAULT SYSDATE NOT NULL,
+    shipdate        DATE                DEFAULT SYSDATE NOT NULL,
     quantity        NUMBER(10)          NOT NULL,
     totalcost       NUMBER(12,2)        NOT NULL,
     CONSTRAINT pk_shipments PRIMARY KEY (shipmentid),
@@ -72,7 +70,7 @@ CREATE TABLE shipments (
 -- Performance B-Tree Indexes on Foreign Keys and Search Columns
 CREATE INDEX idx_shipments_itemid ON shipments (itemid);
 CREATE INDEX idx_shipments_supplierid ON shipments (supplierid);
-CREATE INDEX idx_shipments_date ON shipments (shipmentdate);
+CREATE INDEX idx_shipments_date ON shipments (shipdate);
 CREATE INDEX idx_items_category ON items (category);
 
 PROMPT [02_SCHEMA] Tables, sequences, and indexes created successfully!
