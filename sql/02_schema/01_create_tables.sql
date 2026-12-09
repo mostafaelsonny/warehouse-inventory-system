@@ -59,7 +59,7 @@ CREATE TABLE shipments (
     supplierid      NUMBER(10)          NOT NULL,
     shipdate        DATE                DEFAULT SYSDATE NOT NULL,
     quantity        NUMBER(10)          NOT NULL,
-    totalcost       NUMBER(12,2)        NOT NULL,
+    totalcost       NUMBER(10,2)        NOT NULL,
     CONSTRAINT pk_shipments PRIMARY KEY (shipmentid),
     CONSTRAINT fk_shipments_item FOREIGN KEY (itemid) REFERENCES items (itemid),
     CONSTRAINT fk_shipments_supplier FOREIGN KEY (supplierid) REFERENCES suppliers (supplierid),
