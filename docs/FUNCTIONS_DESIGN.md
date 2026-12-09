@@ -25,13 +25,13 @@ All designs strictly follow **General Rules Section 4** and **PL/SQL Section 5**
 
 ## 2. Schema Contract & Dependencies
 
-This design aligns with the canonical relational schema in `sql/02_schema/01_create_tables.sql` and Monzer's `DB-03` specification (`docs/DATABASE_DESIGN.md` in PR `#1`):
+This design aligns with the canonical relational schema in `sql/02_schema/01_create_tables.sql` and Monzer's `DB-03` specification (`docs/DATABASE_DESIGN.md`, merged in PR `#1`):
 
 | Table | Role | Columns Used by Part `(d)` | Oracle Data Type | Constraints / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | `ITEMS` | Reference | `ITEMID` (PK), `NAME`, `CATEGORY`, `ISDISCONTINUED` | `NUMBER(10)`, `VARCHAR2(100)`, `VARCHAR2(50)`, `NUMBER(1)` | `CATEGORY` indexed (`idx_items_category`). Historical shipments of discontinued items remain valid in aggregations. |
 | `SUPPLIERS` | Reference | `SUPPLIERID` (PK), `NAME` | `NUMBER(10)`, `VARCHAR2(100)` | Referenced by `SHIPMENTS.SUPPLIERID`. |
-| `SHIPMENTS` | Transaction | `SHIPMENTID` (PK), `ITEMID` (FK), `SUPPLIERID` (FK), `QUANTITY`, `TOTALCOST` | `NUMBER(10)`, `NUMBER(10)`, `NUMBER(10)`, `NUMBER(10)`, `NUMBER(12,2)` | `QUANTITY > 0`, `TOTALCOST >= 0`. No `Status` column exists in Project 14, so all shipment rows are included. |
+| `SHIPMENTS` | Transaction | `SHIPMENTID` (PK), `ITEMID` (FK), `SUPPLIERID` (FK), `QUANTITY`, `TOTALCOST` | `NUMBER(10)`, `NUMBER(10)`, `NUMBER(10)`, `NUMBER(10)`, `NUMBER(10,2)` | `QUANTITY > 0`, `TOTALCOST >= 0`. No `Status` column exists in Project 14, so all shipment rows are included. |
 
 ### Dependencies
 - **Upstream (Depends On):**
@@ -216,17 +216,17 @@ Using the approved seed/historical dataset in `sql/03_data/01_seed_reference_dat
 
 ## 6. Alignment Notes for `DB-12` (For Team Leader Review)
 
-During repository inspection, the following naming differences were found between the **DB-05** Trello specification and the existing starter templates (`sql/04_functions/01_analytical_functions.sql` and `sql/10_tests/01_automated_test_suite.sql`):
+During repository inspection, the following naming differences were found between the **DB-05** Trello specification and the existing starter templates (`sql/04_functions/01_analytical_functions.sql` and `sql/10_tests/01_automated_test_suite.sql`), while the **DB-12** Trello card already uses the starter-template names:
 
-| Item | DB-05 Card Specification | Existing Starter Template (`01_analytical_functions.sql` & `01_automated_test_suite.sql`) |
+| Item | DB-05 Card Specification | DB-12 Card & Starter Templates (`01_analytical_functions.sql` & `01_automated_test_suite.sql`) |
 | :--- | :--- | :--- |
 | Function 1 Name | `FN_AVG_SHIPMENT_COST_BY_CAT` | `fn_avg_shipment_cost_by_category` |
 | Function 2 Name | `FN_SUPPLIER_TOTAL_COST` | `fn_total_shipment_cost_by_supplier` |
 | Function 3 Name | `FN_MOST_SHIPPED_ITEM` | `fn_most_shipped_item` |
 | Empty Table Return | `'NO SHIPMENTS'` | `'NO_SHIPMENTS_FOUND'` |
-| Rounding | Raw `NUMBER` (`AVG`/`SUM`) | `ROUND(..., 2)` |
+| Local Variable Type / Rounding | Raw `NUMBER` (`AVG`/`SUM`) | `shipments.totalcost%TYPE` / `NUMBER(14,2)` with `ROUND(..., 2)` |
 
-**Recommendation for Lead Approval:** Confirm whether `DB-12` should adopt the exact `DB-05` identifiers (`FN_AVG_SHIPMENT_COST_BY_CAT`, `FN_SUPPLIER_TOTAL_COST`, `'NO SHIPMENTS'`) and update `sql/10_tests/01_automated_test_suite.sql` accordingly, or retain the longer template identifiers from `sql/04_functions/01_analytical_functions.sql` to preserve compatibility with the test suite. No `.sql` files were modified in `DB-05` to keep this PR strictly scoped to design documentation.
+**Recommendation for Lead Approval:** Since **DB-12** and `sql/10_tests/01_automated_test_suite.sql` both use `fn_avg_shipment_cost_by_category`, `fn_total_shipment_cost_by_supplier`, and `fn_most_shipped_item`, adopting those canonical names (with anchored `shipments.totalcost%TYPE` for `NUMBER(10,2)` compatibility) avoids breaking integration tests. Confirm the preferred empty-table fallback string (`'NO SHIPMENTS'` vs `'NO_SHIPMENTS_FOUND'`) before `DB-12`. No `.sql` files were modified in `DB-05` to keep this PR strictly scoped to design documentation and conflict-free.
 
 ---
 
