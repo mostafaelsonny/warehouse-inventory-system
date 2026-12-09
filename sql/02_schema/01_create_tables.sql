@@ -47,7 +47,7 @@ CREATE TABLE items (
 CREATE TABLE suppliers (
     supplierid      NUMBER(10)          NOT NULL,
     name            VARCHAR2(100)       NOT NULL,
-    phone           VARCHAR2(25)        NOT NULL,
+    phone           VARCHAR2(20)        NOT NULL,
     CONSTRAINT pk_suppliers PRIMARY KEY (supplierid),
     CONSTRAINT uq_suppliers_phone UNIQUE (phone)
 );
