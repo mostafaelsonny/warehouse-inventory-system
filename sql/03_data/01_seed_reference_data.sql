@@ -59,7 +59,9 @@ GRANT SELECT ON seq_shipments TO user2;
 
 -- 3. Historical Shipments (Executed by USER2 - at least 5 valid rows per Project 14 Rule)
 PROMPT [03_DATA] Step 2 (USER2): Switching session to USER2 to insert historical shipments...
+SET ECHO OFF;
 CONNECT user2/User2_Pass1234@localhost:1521/FREEPDB1
+SET ECHO ON;
 
 -- TotalCost = Quantity * UnitCost
 INSERT INTO user1.shipments (shipmentid, itemid, supplierid, shipdate, quantity, totalcost)
@@ -84,7 +86,9 @@ COMMIT;
 
 -- 4. Return to USER1 and mark Item 105 as Discontinued AFTER loading historical shipments
 PROMPT [03_DATA] Step 3 (USER1): Marking Item 105 as discontinued...
+SET ECHO OFF;
 CONNECT user1/User1_Pass1234@localhost:1521/FREEPDB1
+SET ECHO ON;
 
 UPDATE items
 SET isdiscontinued = 1

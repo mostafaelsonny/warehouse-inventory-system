@@ -353,7 +353,8 @@ warehouse-inventory-system/
 │
 ├── docs/
 │   ├── specs/
-│   ├── erd/
+│   ├── ERD.png
+│   ├── DATABASE_DESIGN.md
 │   ├── reports/
 │   ├── screenshots/
 │   └── branch-protection.md
@@ -778,7 +779,8 @@ warehouse-inventory-system/
 │
 ├── docs/
 │   ├── specs/
-│   ├── erd/
+│   ├── ERD.png
+│   ├── DATABASE_DESIGN.md
 │   ├── reports/
 │   ├── screenshots/
 │   └── branch-protection.md
@@ -1272,8 +1274,9 @@ sql/02_schema/
 sql/03_data/
 └── 01_seed_reference_data.sql
 
-docs/erd/
-└── ERD.png
+docs/
+├── ERD.png
+└── DATABASE_DESIGN.md
 Quality Checklist
 ERD معتمد.
 Items تم إنشاؤه.
@@ -1438,7 +1441,7 @@ sql/05_procedures/
 └── 01_register_shipment.sql
 
 sql/10_tests/
-└── 01_automated_test_suite.sql (أو test_suite_exceptions.sql)
+└── 01_automated_test_suite.sql
 Quality Checklist
 Procedure تم إنشاؤها بدون Compilation Errors.
 Parameters صحيحة.
