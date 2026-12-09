@@ -55,7 +55,7 @@ flowchart TD
     F --> G{"v_supplier_count = 0?"}
     G -- Yes --> E4["RAISE_APPLICATION_ERROR(-20004, 'Supplier does not exist')"]
     G -- No --> H["v_total_cost := p_quantity * v_unit_cost"]
-    H --> I["INSERT INTO shipments (seq_shipments.NEXTVAL, ..., SYSDATE, p_quantity, v_total_cost)"]
+    H --> I["INSERT INTO shipments (shipmentid, itemid, supplierid, shipdate, quantity, totalcost) VALUES (seq_shipments.NEXTVAL, p_item_id, p_supplier_id, SYSDATE, p_quantity, v_total_cost);"]
     I --> J["Auto-fire Trigger: TRG_SHIPMENTS_LOG inserts audit row into SHIPMENTS_LOG"]
     J --> K["UPDATE items SET stockquantity = stockquantity + p_quantity WHERE itemid = p_item_id"]
     K --> L["End Procedure (NO COMMIT inside; caller controls transaction)"]
