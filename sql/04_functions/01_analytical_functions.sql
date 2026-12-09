@@ -15,7 +15,7 @@ PROMPT [04_FUNCTIONS] Compiling Analytical Functions...
 CREATE OR REPLACE FUNCTION fn_avg_shipment_cost_by_category (
     p_category IN items.category%TYPE
 ) RETURN NUMBER AS
-    v_avg_cost NUMBER(12,2);
+    v_avg_cost shipments.totalcost%TYPE;
 BEGIN
     SELECT NVL(AVG(s.totalcost), 0)
     INTO v_avg_cost

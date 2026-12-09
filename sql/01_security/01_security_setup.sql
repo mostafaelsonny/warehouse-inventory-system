@@ -4,16 +4,20 @@
 -- Assigned Member: Yousef (Security Engineer & DBA)
 -- Branch: feature/security-setup
 -- Trello Task: DB-07
--- Description: Creates role, manager user, and application users (User 1 & User 2)
---              in Oracle PDB (FREEPDB1) per General Rules Section 2.
+-- Description: Executes General Rules Section 2 Steps 1-3 strictly across roles:
+--              Step 1 (PDB SYSDBA): Creates MANAGER_ROLE and MANAGER_USER
+--              Step 2 (MANAGER_USER): Creates USER1 & USER2 + direct grants/quota
+--              Step 3 (USER1): Grants CREATE SESSION to USER2
 -- ==============================================================================
 
--- 1. Connect to PDB as SYSDBA
--- CONN sys/password@localhost:1521/FREEPDB1 AS SYSDBA;
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK;
 
-PROMPT [01_SECURITY] Initializing PDB Security & Roles...
+PROMPT [01_SECURITY] Step 1 (SYSDBA on FREEPDB1): Creating MANAGER_ROLE and MANAGER_USER...
 
--- Drop existing project users/role safely if needed
+-- Precondition: Run this script while connected to FREEPDB1 as SYSDBA:
+--   CONN sys/<password>@localhost:1521/FREEPDB1 AS SYSDBA
+
+-- Drop existing project users/role safely if re-running
 BEGIN
     FOR u IN (SELECT username FROM all_users WHERE username IN ('USER1', 'USER2', 'MANAGER_USER')) LOOP
         EXECUTE IMMEDIATE 'DROP USER ' || u.username || ' CASCADE';
@@ -38,15 +42,19 @@ CREATE USER manager_user IDENTIFIED BY Mgr_Pass1234
 GRANT manager_role TO manager_user;
 ALTER USER manager_user DEFAULT ROLE ALL;
 
--- Step 2: Manager creates USER1 (Object Owner) and USER2 (Data Entry)
--- (In separate session: CONN manager_user/Mgr_Pass1234@localhost:1521/FREEPDB1)
+-- Step 2: Switch session to MANAGER_USER to create USER1 & USER2 (General Rules §2)
+PROMPT [01_SECURITY] Step 2: Connecting as MANAGER_USER to create USER1 and USER2...
+SET ECHO OFF;
+CONNECT manager_user/Mgr_Pass1234@localhost:1521/FREEPDB1
+SET ECHO ON;
+
 CREATE USER user1 IDENTIFIED BY User1_Pass1234
     DEFAULT TABLESPACE USERS
     TEMPORARY TABLESPACE TEMP
     QUOTA UNLIMITED ON USERS;
 
 -- DIRECT GRANTS to USER1 (Required for PL/SQL compilation per Section 4 & General Rules §2)
-GRANT CREATE SESSION WITH ADMIN OPTION TO user1;
+GRANT CREATE SESSION TO user1 WITH ADMIN OPTION;
 GRANT CREATE TABLE TO user1;
 GRANT CREATE SEQUENCE TO user1;
 GRANT CREATE VIEW TO user1;
@@ -58,15 +66,12 @@ CREATE USER user2 IDENTIFIED BY User2_Pass1234
     TEMPORARY TABLESPACE TEMP
     QUOTA 50M ON USERS;
 
--- Step 3: USER1 grants CREATE SESSION to USER2 (using ADMIN OPTION from Step 2)
--- (In User 1 session: GRANT CREATE SESSION TO user2;)
+-- Step 3: Switch session to USER1 and grant CREATE SESSION to USER2 (using ADMIN OPTION)
+PROMPT [01_SECURITY] Step 3: Connecting as USER1 to grant CREATE SESSION to USER2...
+SET ECHO OFF;
+CONNECT user1/User1_Pass1234@localhost:1521/FREEPDB1
+SET ECHO ON;
+
 GRANT CREATE SESSION TO user2;
 
--- Step 4: After USER1 creates tables & procedure (DB-08, DB-13), USER1 grants to USER2:
---   GRANT SELECT ON user1.items TO user2 WITH GRANT OPTION;
---   GRANT SELECT ON user1.suppliers TO user2;
---   GRANT SELECT, INSERT, UPDATE ON user1.shipments TO user2;
---   GRANT UPDATE ON user1.items TO user2; -- Required for Part (j) deadlock demo
---   GRANT EXECUTE ON user1.register_shipment TO user2;
-
-PROMPT [01_SECURITY] Users and roles configured successfully!
+PROMPT [01_SECURITY] Security hierarchy configured cleanly under USER1!
