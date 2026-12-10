@@ -13,8 +13,9 @@
     - GRANTABLE    = 'YES'  -> SELECT on ITEMS held by USER2 (and made by USER1)
 
 Run AFTER `run_all.sql` completes, from a SQL*Plus session connected as SYSDBA
-to FREEPDB1. This script reconnects as USER1 and USER2 to verify grants; it does
-not change USER2's password or account state. Part (c) is in sql/09_admin_audit/.
+to FREEPDB1. This script reconnects as USER1 and USER2 to verify grants and
+ends connected as USER2; reconnect as SYSDBA before another pipeline run. It
+does not change USER2's password or account state. Part (c) is in sql/09_admin_audit/.
 ==============================================================================*/
 
 SET ECHO OFF

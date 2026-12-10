@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- Master Script: run_all.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Mostafa (Team Leader & Project Manager)
+-- Assigned Member: Mostafa (Team Leader and Project Manager)
 -- Branch: feature/integration-pipeline
 -- Trello Task: DB-19
 -- Description: End-to-end automated deployment pipeline enforcing:

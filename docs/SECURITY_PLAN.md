@@ -6,7 +6,7 @@
 | **Branch** | `feature/security-setup` → PR to `develop` |
 | **Status** | Draft v1 — pending Team Lead approval |
 | **Scope** | General Rules Section 2 + Parts (a), (b) prerequisites, (c) |
-| **Related files** | `sql/01_security/01_security_setup.sql`, `sql/01_security/privilege_verification.sql` |
+| **Related files** | `sql/01_security/01_security_setup.sql`, `sql/01_security/privilege_verification.sql`, `sql/09_admin_audit/alter_user_audit.sql`, `sql/09_admin_audit/session_profiling.sql` |
 
 ---
 

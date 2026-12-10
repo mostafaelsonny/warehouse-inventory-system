@@ -1,7 +1,7 @@
 # DB-07 Runtime Verification
 
 **Run date:** 2026-12-10
-**Database:** Oracle AI Database 26ai Free, release 23.26.4.0.0
+**Database:** Oracle AI Database 26ai Free, release 23.26.4.0.0 (local development instance)
 **Container:** `FREEPDB1`
 **Client:** SQL*Plus 23.26.4.0.0
 
@@ -24,7 +24,7 @@
 
 The database is a local development instance. The pipeline was run from a SQL*Plus session connected locally as SYSDBA and switched to `FREEPDB1`; the setup script uses that existing session, so no SYS password is stored in or echoed by the script.
 
-The full `run_all.sql` pipeline completed with no unexpected `ORA-` or `SP2-` errors. The separate privilege verification and both DB-16 scripts also completed successfully. `alter_user_audit.sql` changes USER2's quota (as allowed by Part (c)) and reconnects with the unchanged `User2_Pass1234` password. `session_profiling.sql` returned the Manager session and reported every counted object as valid.
+The full `run_all.sql` pipeline completed with no unexpected `ORA-` or `SP2-` errors. For a repeat run, first close project sessions connected as `USER1`, `USER2`, or `MANAGER_USER`, then reconnect as SYSDBA to FREEPDB1; the bootstrap intentionally re-raises errors if an account still has an active session. The separate privilege verification and both DB-16 scripts also completed successfully. `alter_user_audit.sql` changes USER2's quota (as allowed by Part (c)) and reconnects with the unchanged `User2_Pass1234` password. `session_profiling.sql` returned the Manager session and reported every counted object as valid.
 
 ## SQL*Plus image evidence
 
