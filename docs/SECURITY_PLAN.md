@@ -22,7 +22,7 @@ Apply a strict, hierarchical security model to the project's Oracle database so 
 
 | Item | Value |
 |---|---|
-| Database | Oracle Database 23ai Free, 21c XE, or 19c Enterprise Edition (use the course-approved environment) |
+| Database | **Verified environment:** Oracle AI Database 26ai Free, release 23.26.4.0.0 (local development instance; `FREEPDB1`) |
 | Container | **`FREEPDB1`** (a PDB) — never `CDB$ROOT` |
 | Tablespace | `USERS` |
 | Tools | VS Code SQL Developer extension / SQL Developer / SQL*Plus |
