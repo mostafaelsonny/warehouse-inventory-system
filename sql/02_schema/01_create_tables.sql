@@ -29,9 +29,12 @@ DECLARE
             END IF;
     END drop_if_exists;
 BEGIN
+    -- Keep a DB-08-only rebuild clean even after DB-09 has run.
+    drop_if_exists('DROP TABLE shipments_log CASCADE CONSTRAINTS');
     drop_if_exists('DROP TABLE shipments CASCADE CONSTRAINTS');
     drop_if_exists('DROP TABLE items CASCADE CONSTRAINTS');
     drop_if_exists('DROP TABLE suppliers CASCADE CONSTRAINTS');
+    drop_if_exists('DROP SEQUENCE seq_shipments_log');
     drop_if_exists('DROP SEQUENCE seq_items');
     drop_if_exists('DROP SEQUENCE seq_suppliers');
     drop_if_exists('DROP SEQUENCE seq_shipments');
@@ -140,6 +143,7 @@ PROMPT === CONSTRAINTS (all eleven must be ENABLED) ===
 SELECT table_name, constraint_name, constraint_type, status
 FROM user_constraints
 WHERE table_name IN ('ITEMS', 'SUPPLIERS', 'SHIPMENTS')
+  AND constraint_name NOT LIKE 'SYS_%'
 ORDER BY table_name, constraint_name;
 
 PROMPT === INDEXES ===
