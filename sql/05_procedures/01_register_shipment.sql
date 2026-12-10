@@ -77,4 +77,6 @@ EXCEPTION
 END register_shipment;
 /
 
-PROMPT [05_PROCEDURES] REGISTER_SHIPMENT compiled successfully!
+GRANT EXECUTE ON register_shipment TO user2;
+
+PROMPT [05_PROCEDURES] REGISTER_SHIPMENT compiled and granted to USER2 successfully!

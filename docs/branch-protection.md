@@ -1,38 +1,33 @@
 # GitHub Branch Protection Setup
 
-## Current state
+## Current verified state (2026-12-09)
 
-The repository was checked on 2026-12-09. GitHub reported `protected: false` for `main`, `develop`, and all feature branches, and the repository had no rulesets. The local GitHub CLI authentication is invalid, and the connected GitHub integration cannot read or change branch-protection settings. These settings still need to be enabled by a repository administrator.
+Verified against `https://api.github.com/repos/mostafaelsonny/warehouse-inventory-system/branches` and `/rules/branches/{branch}`:
 
-## Required rules
+- **Default branch:** `develop` (new PRs target `develop` by default, not `main`).
+- **`develop`:** `protected: True` via active repository ruleset `protect-develop` (ID `29123403`).
+- **`main`:** `protected: True` via active repository ruleset `protect-main` (ID `29123568`).
+- **Feature branches (`feature/*`):** `protected: False` (team members work only on their assigned branch per [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
-Create rules for the exact branch names `develop` and `main` in the repository's GitHub settings. Use rulesets when available; classic branch protection is also acceptable.
+## Active controls on `develop` and `main`
 
-### `develop`
+Both active rulesets enforce the following rules:
 
-- Require a pull request before merging.
-- Require at least one approving review.
-- Require approval from a code owner; `.github/CODEOWNERS` assigns all files to `@mostafaelsonny`.
-- Dismiss stale approvals when new commits are pushed.
-- Require all review conversations to be resolved.
-- Restrict updates/pushes to `mostafaelsonny` so other contributors cannot merge PRs themselves.
-- Block force pushes and branch deletion.
-- Do not add bypass actors. Apply the rules to administrators as well.
+- **Restrict deletions** (`deletion`): Prevents deleting `develop` or `main`.
+- **Block force pushes** (`non_fast_forward`): Prevents history rewrites / force pushes.
+- **Require a pull request before merging** (`pull_request`): Direct pushes without a PR are blocked for collaborators.
+  - `required_approving_review_count`: `1`
+  - `require_code_owner_review`: `true` (`.github/CODEOWNERS` assigns `* @mostafaelsonny`)
+  - `dismiss_stale_reviews_on_push`: `true`
+  - `required_review_thread_resolution`: `true`
+  - `require_extra_approval_for_unattributed_changes`: `true`
+  - `allowed_merge_methods`: `merge`, `squash`, `rebase`
 
-### `main`
+## Important notes for personal repository enforcement
 
-- Require a pull request before merging.
-- Require at least one approving review and code-owner approval.
-- Dismiss stale approvals when new commits are pushed.
-- Require all review conversations to be resolved.
-- Restrict updates/pushes to `mostafaelsonny`; this makes him the only person who can merge `develop` into `main`.
-- Block force pushes and branch deletion.
-- Do not add bypass actors. Apply the rules to administrators as well.
-
-For a release PR, a teammate other than Mostafa should open the PR from `develop` to `main`; Mostafa then records the required approval and performs the merge. GitHub does not allow a PR author to approve their own PR.
-
-## Verify after setup
-
-On the repository's **Settings → Rules → Rulesets** (or **Settings → Branches** for classic protection), verify that both rules are active and target the correct branch. Confirm that `mostafaelsonny` is the only permitted updater/merger, that required code-owner approval is enabled, and that no bypass actor is configured. Recheck the API branch list and confirm `protected: true` for `main` and `develop`.
-
-Do not describe the branches as protected until this verification succeeds.
+1. **Guaranteed Lead Review before any merge:** Because `.github/CODEOWNERS` sets `* @mostafaelsonny` and `require_code_owner_review` is `true`, **no Pull Request into `develop` or `main` can be merged without Mostafa's explicit approval**, even if another collaborator approves it.
+2. **Who clicks Merge:** On personal GitHub accounts (outside a GitHub Organization), per-user `Restrict who can push/merge` lists are organization-only, and enabling ruleset `Restrict updates` without a bypass list blocks PR merges altogether (while adding an admin bypass list would let admins bypass PR review). Therefore, as the operational rule:
+   - Mostafa approves and immediately merges PRs to `develop` (and release PRs to `main`), or removes Write access once a teammate's tasks are complete.
+   - Collaborators open PRs to `develop` and wait for Mostafa to review, approve, and merge.
+3. **Self-approval constraint (for Mostafa's own branch / release PRs):** GitHub does not allow a PR author to approve their own PR. For PRs containing Mostafa's work (`feature/integration-pipeline -> develop`, or release `develop -> main`), another teammate opens the PR so Mostafa can record the required Code Owner review and merge it.
+4. **Feature branch isolation:** Each contributor must commit only to their assigned `feature/*` branch listed in [CONTRIBUTING.md](../CONTRIBUTING.md). Mostafa verifies branch and file ownership before approving any PR into `develop`.

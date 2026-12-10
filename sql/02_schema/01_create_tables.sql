@@ -4,12 +4,14 @@
 -- Assigned Member: Monzer (Database Design & SQL Engineer)
 -- Branch: feature/schema-tables
 -- Trello Task: DB-08
--- Description: DDL script creating ITEMS, SUPPLIERS, and SHIPMENTS tables with
---              exact column names, constraints, sequences, and indexes per
---              General Rules Section 3 and Project 14 specifications.
+-- Description: DDL script executed by USER1 creating ITEMS, SUPPLIERS, SHIPMENTS
+--              with exact names/types per General Rules Section 3 & Project 14:
+--              - Suppliers.Phone VARCHAR2(20)
+--              - Money columns (UnitCost, TotalCost) NUMBER(10,2)
+--              - Shipments.ShipDate DATE DEFAULT SYSDATE
 -- ==============================================================================
 
-PROMPT [02_SCHEMA] Creating Relational Schema Tables...
+PROMPT [02_SCHEMA] Creating Relational Schema Tables as USER1...
 
 -- Drop tables/sequences safely if already exist
 BEGIN
@@ -47,7 +49,7 @@ CREATE TABLE items (
 CREATE TABLE suppliers (
     supplierid      NUMBER(10)          NOT NULL,
     name            VARCHAR2(100)       NOT NULL,
-    phone           VARCHAR2(25)        NOT NULL,
+    phone           VARCHAR2(20)        NOT NULL,
     CONSTRAINT pk_suppliers PRIMARY KEY (supplierid),
     CONSTRAINT uq_suppliers_phone UNIQUE (phone)
 );
@@ -59,7 +61,7 @@ CREATE TABLE shipments (
     supplierid      NUMBER(10)          NOT NULL,
     shipdate        DATE                DEFAULT SYSDATE NOT NULL,
     quantity        NUMBER(10)          NOT NULL,
-    totalcost       NUMBER(12,2)        NOT NULL,
+    totalcost       NUMBER(10,2)        NOT NULL,
     CONSTRAINT pk_shipments PRIMARY KEY (shipmentid),
     CONSTRAINT fk_shipments_item FOREIGN KEY (itemid) REFERENCES items (itemid),
     CONSTRAINT fk_shipments_supplier FOREIGN KEY (supplierid) REFERENCES suppliers (supplierid),

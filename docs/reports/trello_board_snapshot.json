@@ -1,0 +1,1175 @@
+{
+    "exportedAt":  "2026-12-09T22:37:20Z",
+    "board":  {
+                  "id":  "ari:cloud:trello::board/workspace/6aebd17ba31b97abfe236133/6b0c7c4a6a7521de1ef01475",
+                  "name":  "DB: Warehouse Inventory System — 7-Day Sprint",
+                  "url":  "https://trello.com/b/gDM77eYl/db-warehouse-inventory-system-7-day-sprint"
+              },
+    "hasNextPage":  false,
+    "lists":  [
+                  {
+                      "id":  "ari:cloud:trello::list/workspace/6aebd17ba31b97abfe236133/6b0c7e1291d352d2349de180",
+                      "name":  "Backlog",
+                      "cards":  [
+
+                                ]
+                  },
+                  {
+                      "id":  "ari:cloud:trello::list/workspace/6aebd17ba31b97abfe236133/6b0c7e1899d0ed64466aae77",
+                      "name":  "Sprint 1 - To Do",
+                      "cards":  [
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c7f4858bf7ca566f4be55",
+                                        "name":  "[Day 1] DB-06: Reporting Architecture, Cursor Design \u0026 Test Matrix [Reporting / Febronia]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتخطيط وتصميم كتلة التقرير الاستعراضي للمخزون (Inventory Reporting Block) بالاعتماد على Cursor FOR LOOP والشروط التفريعية، وتصميم الاستعلام التحليلي الإضافي (Additional Query) وفق متطلبات Part (f) و Part (g) والمعايير البرمجية في General Rules Section 4 و Section 5 \u0026 6 من السكاشن. كما تتولى هندسة مصفوفة الاختبارات الموحدة (Test Matrix) وتجهيز قوالب التوثيق والأدلة التشغيلية للمشروع بالكامل.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** فيبرونيا (Febronia)\n- **الدور:** مهندس التقارير واختبارات قواعد البيانات (Reporting \u0026 Database Testing Engineer)\n- **تاريخ التسليم المستهدف:** Day 1 — 30 نوفمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- فهم الكورسر (Cursor) وأنواعه (Implicit vs Explicit vs Cursor FOR LOOP) كما ورد بالتفصيل في Section 6:\n  - إدراك أن `Cursor FOR LOOP` يفتح الكورسر ويقرأ الصفوف في سجل `rec` ويغلق الكورسر تلقائياً دون الحاجة لكتابة `OPEN`, `FETCH`, `CLOSE`.\n- استيعاب تفعيل مخرجات أوراكل: `SET SERVEROUTPUT ON;` والطباعة باستخدام `DBMS_OUTPUT.PUT_LINE`.\n- فهم الشروط التفريعية `IF / ELSIF / ELSE` وترتيب الأولويات:\n  1. `IF IsDiscontinued = 1 THEN \u0027DISCONTINUED ITEM\u0027`\n  2. `ELSIF StockQuantity \u003c 20 THEN \u0027LOW STOCK\u0027`\n  3. `ELSE \u0027IN STOCK\u0027`\n  (مع الانتباه إلى أن شرط Discontinued له الأولوية القصوى حتى لو كانت الكمية أقل من 20).\n- فهم شرط أن يظهر في مخرجات التقرير فرعان على الأقل (at least two different branches).\n- فهم متطلب الـ Additional Query: أن تربط جدولين على الأقل وتقدم معلومة مفيدة وألا تكرر View 1.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** مواصفات التقرير في Project 14 (Parts f \u0026 g) وهيكل الجداول من منذر.\n- **مطلوب بواسطة:**\n  - إعداد خطة الاختبار الشاملة التي سيسترشد بها جميع الأعضاء للتأكد من صحة أعمالهم.\n  - تجهيز ملف توثيق حالات الاختبار `docs/TEST_CASES.md`.\n- **طبيعة العمل:** مسار متوازي (Parallel) في Day 1.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تصميم استعلام التقرير التجميعي:**\n   - ربط ثلاثي بين: `SHIPMENTS s`, `ITEMS i`, `SUPPLIERS sup`.\n   - استخراج: `i.Name AS ItemName`, `i.Category`, `sup.Name AS SupplierName`, `s.ShipDate`, `s.Quantity`, `s.TotalCost`, `i.IsDiscontinued`, `i.StockQuantity`.\n2. **هندسة كود الـ Cursor FOR LOOP:**\n   - تجهيز الهيكل الإجرائي:\n     ```sql\n     SET SERVEROUTPUT ON;\n     BEGIN\n       FOR rec IN (SELECT ... FROM SHIPMENTS s JOIN ITEMS i ... JOIN SUPPLIERS sup ...) LOOP\n         IF rec.IsDiscontinued = 1 THEN\n           v_status := \u0027DISCONTINUED ITEM\u0027;\n         ELSIF rec.StockQuantity \u003c 20 THEN\n           v_status := \u0027LOW STOCK\u0027;\n         ELSE\n           v_status := \u0027IN STOCK\u0027;\n         END IF;\n         DBMS_OUTPUT.PUT_LINE(\u0027Item: \u0027 || rec.ItemName || \u0027 | Cat: \u0027 || rec.Category || \u0027 | Supp: \u0027 || rec.SupplierName || \u0027 | Date: \u0027 || rec.ShipDate || \u0027 | Qty: \u0027 || rec.Quantity || \u0027 | Cost: \u0027 || rec.TotalCost || \u0027 | Status: \u0027 || v_status);\n       END LOOP;\n     END;\n     /\n     ```\n3. **تصميم الاستعلام التحليلي الإضافي (Part g):**\n   - اختيار موضوع تحليلي غير مكرر: \"كشف أداء الموردين وحجم التوريدات المالية والكمية\".\n   - استعلام يربط `SUPPLIERS` بـ `SHIPMENTS` باستخدام `LEFT OUTER JOIN` (لتضمين الموردين حتى لو لم يسجل لهم توريدات بعد)، مجمعاً حسب المورد ومحسوباً: عدد الشحنات، إجمالي الكميات الموردة، وإجمالي التكلفة.\n4. **تأسيس مصفوفة الاختبارات والتوثيق (Test Matrix):**\n   - إنشاء ملف `docs/TEST_CASES.md` لتسجيل كل متطلب، والسكربت المسؤول، وطريقة التشغيل، والنتيجة المتوقعة، والـ Screenshots المطلوبة.\n\n---\n\n### 📦 Expected Deliverables\n- مسودة كود التقرير والاستعلام الإضافي: `docs/REPORT_DESIGN.md`.\n- هيكل خطة الاختبارات والتوثيق المعتمد: `docs/TEST_CASES.md`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- مراجعة استعلام الربط للتأكد من عدم توليد صفوف مكررة (Cartesian Product).\n- التأكد من أن منطق الشروط يضمن ظهور الحالات المطلوبة (Discontinued, Low Stock, In Stock) عند توفر البيانات.\n- مراجعة الاستعلام الإضافي للتأكد من أنه لا يكرر أعمدة View 1 إطلاقاً.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] دراسة وفهم Cursor FOR LOOP واستخدامات DBMS_OUTPUT.\n- [ ] صياغة هيكل تقرير المخزون بالشروط المتتالية الثلاثة.\n- [ ] صياغة الاستعلام الإضافي المفيد مع OUTER JOIN.\n- [ ] إنشاء ملف `docs/TEST_CASES.md` واعتماده كقالب رسمي للفريق.",
+                                        "url":  "https://trello.com/c/uWcADfsJ/6-day-1-db-06-reporting-architecture-cursor-design-test-matrix-reporting-febronia",
+                                        "shortUrl":  "https://trello.com/c/uWcADfsJ",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  6,
+                                        "lastActivityAt":  "2026-12-01T05:21:48.164Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-11-30T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef0153a",
+                                                           "name":  "",
+                                                           "color":  "blue"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6af0d4a8b019f5341e42b067",
+                                                            "fullName":  "Febronia Adel",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6af0d4a8b019f5341e42b067/8bdcd7dae0381cb6c4578fdbe60af55a"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c8150267a4893315f7efc",
+                                        "name":  "[Day 2] DB-07: DBA Setup, Manager Role, User 1 \u0026 User 2 Creation \u0026 Grants [Security / Yousef]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتنفيذ البنية التحتية للأمان والحسابات وقواعد الصلاحيات المعتمدة في General Rules Section 2 وأفكار السكاشن 2, 3, 4 داخل الـ PDB (`FREEPDB1`). يتم بناء الهرم الأمني الكامل عبر تبديل الجلسات الصارم بين 4 مستويات: `SYSDBA` ينشئ `MANAGER_USER` ودوره `MANAGER_ROLE`، ثم يتصل `MANAGER_USER` لإنشاء `USER1` (بصلاحياته المباشرة والكوتا غير المحدودة) و`USER2`، ثم يتصل `USER1` لمنح `CREATE SESSION` لـ `USER2` عبر `ADMIN OPTION`، مع استخراج أدلة التحقق من قواميس بيانات أوراكل (Part a \u0026 Part c).\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** يوسف (Yousef — `youssefahmed36`)\n- **الفرع المعتمد:** `feature/security-setup` (PR -\u003e `develop`)\n- **الدور:** مهندس أمان قواعد البيانات (Database Security Engineer)\n- **تاريخ التسليم المستهدف:** Day 2 — 1 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- تشغيل السكربت وأنت متصل مباشرة بـ Oracle PDB (`FREEPDB1`) بحساب `SYS AS SYSDBA`:\n  `CONN sys/\u003cpassword\u003e@localhost:1521/FREEPDB1 AS SYSDBA`\n- يمنع إنشاء `USER1` أو `USER2` مباشرة من جلسة `SYSDBA`؛ يجب تنفيذ `CONNECT manager_user/...` أولاً وفق General Rules §2.\n- فهم خطأ `ORA-01950` وحله بمنح الكوتا: `QUOTA UNLIMITED ON USERS` لـ `USER1` و `QUOTA 50M ON USERS` لـ `USER2`.\n- فهم أن دوال وإجراءات PL/SQL تتطلب منحاً مباشراً من الـ Manager لـ User 1 (`Direct Grants`) ولا تعمل عبر الـ Roles.\n- استيعاب إثباتات القاموس: `DBA_SYS_PRIVS`, `DBA_ROLE_PRIVS`, `USER_TAB_PRIVS_MADE`, `USER_TAB_PRIVS_RECD`.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** استقرار خطة الأمان (DB-02) وبيئة Oracle PDB الجاهزة (`FREEPDB1`).\n- **مطلوب بواسطة:**\n  - `run_all.sql` (الخطوة 1 في خط الأنابيب الآلي).\n  - منذر (Monzer) لإنشاء الجداول تحت مظلة حساب `USER1`.\n  - يوسف ومنذر لتسجيل الشحنات التاريخية بحساب `USER2` (DB-11).\n  - مصطفى لإجراء اختبارات الـ Blocking والـ Deadlock بين `USER1` و `USER2`.\n- **طبيعة العمل:** Sequential؛ يجب اكتمال هذا السكربت لتمكين User 1 من إنشاء الجداول.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **المستوى الأول (PDB `SYSDBA` على `FREEPDB1`):**\n   ```sql\n   WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK;\n   CREATE ROLE manager_role;\n   GRANT CREATE SESSION, CREATE USER, ALTER USER, GRANT ANY PRIVILEGE TO manager_role;\n   GRANT SELECT ON sys.v_$session TO manager_role;\n   GRANT SELECT ON sys.v_$lock TO manager_role;\n   CREATE USER manager_user IDENTIFIED BY Mgr_Pass1234\n       DEFAULT TABLESPACE USERS TEMPORARY TABLESPACE TEMP QUOTA UNLIMITED ON USERS;\n   GRANT manager_role TO manager_user;\n   ALTER USER manager_user DEFAULT ROLE ALL;\n   ```\n2. **المستوى الثاني (`CONNECT manager_user`):**\n   ```sql\n   CONNECT manager_user/Mgr_Pass1234@localhost:1521/FREEPDB1\n   CREATE USER user1 IDENTIFIED BY User1_Pass1234\n       DEFAULT TABLESPACE USERS TEMPORARY TABLESPACE TEMP QUOTA UNLIMITED ON USERS;\n   GRANT CREATE SESSION TO user1 WITH ADMIN OPTION;\n   GRANT CREATE TABLE, CREATE SEQUENCE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER TO user1;\n   CREATE USER user2 IDENTIFIED BY User2_Pass1234\n       DEFAULT TABLESPACE USERS TEMPORARY TABLESPACE TEMP QUOTA 50M ON USERS;\n   ```\n3. **المستوى الثالث (`CONNECT user1`):**\n   ```sql\n   CONNECT user1/User1_Pass1234@localhost:1521/FREEPDB1\n   GRANT CREATE SESSION TO user2;\n   ```\n4. **المستوى الرابع: صلاحيات الكائنات (تُمنح في `03_data/01_seed_reference_data.sql` و `run_all.sql` بعد إنشاء الجداول والإجراء):**\n   ```sql\n   GRANT SELECT ON items TO user2 WITH GRANT OPTION;\n   GRANT SELECT ON suppliers TO user2;\n   GRANT SELECT, INSERT, UPDATE ON shipments TO user2;\n   GRANT UPDATE ON items TO user2;\n   GRANT SELECT ON seq_shipments TO user2;\n   GRANT EXECUTE ON register_shipment TO user2;\n   ```\n5. **استخراج أدلة قاموس البيانات (Data Dictionary Proof):**\n   - `SELECT grantee, privilege, admin_option FROM dba_sys_privs WHERE grantee IN (\u0027USER1\u0027,\u0027USER2\u0027,\u0027MANAGER_USER\u0027);`\n   - `SELECT grantee, table_name, privilege, grantable FROM user_tab_privs_made;`\n\n---\n\n### 📦 Expected Deliverables\n- `sql/01_security/01_security_setup.sql` (محدثاً بالتبديل الصريح `SYSDBA -\u003e MANAGER_USER -\u003e USER1`).\n- `sql/01_security/privilege_verification.sql`\n- لقطات شاشة تثبت نجاح التنفيذ والاتصال، ورفعها عبر PR من `feature/security-setup` إلى `develop`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- تشغيل `@sql/01_security/01_security_setup.sql` من جلسة `SYSDBA` على `FREEPDB1` والتأكد من انتهائه متصلاً بـ `USER1` بدون أخطاء.\n- محاولة دخول `USER1` والتأكد من نجاح `CREATE TABLE test_tab (id INT);` ثم إسقاطه.\n- محاولة دخول `USER2` والتأكد من إمكانية الاتصال.\n- تشغيل استعلامات القاموس والتأكد من ظهور `ADMIN_OPTION = \u0027YES\u0027` و `GRANTABLE = \u0027YES\u0027`.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] إنشاء `MANAGER_USER` و `MANAGER_ROLE` عبر `SYSDBA` على `FREEPDB1`.\n- [ ] التبديل إلى `MANAGER_USER` لإنشاء `USER1` و `USER2` بالصلاحيات المباشرة والكوتا.\n- [ ] التبديل إلى `USER1` ومنح `CREATE SESSION` لـ `USER2` عبر `ADMIN OPTION`.\n- [ ] تجهيز منح كائنات الجداول والمتتالية `seq_shipments` والإجراء مع `WITH GRANT OPTION`.\n- [ ] حفظ السكربتات وفتح PR إلى `develop` على فرع `feature/security-setup`.",
+                                        "url":  "https://trello.com/c/6i9dkEW9/7-day-2-db-07-dba-setup-manager-role-user-1-user-2-creation-grants-security-yousef",
+                                        "shortUrl":  "https://trello.com/c/6i9dkEW9",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  7,
+                                        "lastActivityAt":  "2026-12-09T21:50:31.666Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-01T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01536",
+                                                           "name":  "",
+                                                           "color":  "yellow"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6b0e6d36f229f5ff2c3cbd85",
+                                                            "fullName":  "youssef ahmed",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6b0e6d36f229f5ff2c3cbd85/f0e4f4c50452c84d535e2deb7ab15677"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c81547117b28de5be213b",
+                                        "name":  "[Day 2] DB-09: Audit Logging System: Shipments_LOG Table \u0026 Row Trigger [Database / Monzer]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتأسيس منظومة الرصد والتدقيق الأمني والتاريخي للشحنات عبر إنشاء جدول التدقيق `SHIPMENTS_LOG` ومُشغل قاعدة البيانات على مستوى الصف (`TRG_SHIPMENTS_LOG`) وفق متطلبات Part (k) والمعايير البرمجية لـ General Rules Section 4.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** منذر (Monzer — `montherhassan`)\n- **الفرع المعتمد:** `feature/schema-tables` (PR -\u003e `develop`)\n- **الدور:** مهندس تصميم وتطوير قواعد البيانات (Database Design \u0026 SQL Engineer)\n- **تاريخ التسليم المستهدف:** Day 2 — 1 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- مواصفات جدول السجلات في General Rules Section 4: `SHIPMENTS_LOG(LogID, ShipmentID, ActionType, ActionTime)` مع `ActionType IN (\u0027INSERT\u0027, \u0027UPDATE\u0027)` و `ActionTime TIMESTAMP DEFAULT SYSTIMESTAMP`.\n- صياغة التريجر: `AFTER INSERT OR UPDATE ON shipments FOR EACH ROW` باستخدام `INSERTING` / `UPDATING`.\n- استيعاب مبدأ Definer\u0027s Rights: التريجر ينفذ بصلاحيات `USER1` فلا يحتاج `USER2` لأي صلاحية على `SHIPMENTS_LOG`.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** وجود جدول `SHIPMENTS` (DB-08).\n- **مطلوب بواسطة:**\n  - يجب تفعيل التريجر قبل تغذية الشحنات التاريخية في Day 3 (DB-11) واختبار الإجراء المخزن.\n- **طبيعة العمل:** Sequential بعد DB-08.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تنفيذ سكربت التدقيق `sql/02_schema/02_create_log_table_and_trigger.sql` تحت حساب `USER1`:**\n   - إنشاء المتتالية `seq_shipments_log`.\n   - إنشاء جدول `shipments_log`.\n   - تجميع التريجر `trg_shipments_log`.\n2. **اختبار التريجر (Demonstrate 1 INSERT + 1 UPDATE):**\n   - تنفيذ إدراج جديد في `shipments` والتحقق من تسجيل `INSERT` في `shipments_log`.\n   - تنفيذ تعديل على نفس الصف في `shipments` والتحقق من تسجيل `UPDATE` في `shipments_log`.\n\n---\n\n### 📦 Expected Deliverables\n- `sql/02_schema/02_create_log_table_and_trigger.sql`\n- لقطة شاشة لاستعلام `SELECT * FROM shipments_log;` توضح عملية `INSERT` وعملية `UPDATE`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق من تجميع التريجر بحالة `ENABLED` و`VALID`.\n- التحقق من تسجيل `ActionTime` بدقة الميكروثانية.\n- التحقق من قيد `chk_log_action`.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] إنشاء جدول SHIPMENTS_LOG بالهيكل المعتمد في General Rules.\n- [ ] إنشاء متتالية SEQ_SHIPMENTS_LOG والتريجر `trg_shipments_log`.\n- [ ] إثبات تسجيل عملية INSERT وعملية UPDATE في السجلات.\n- [ ] حفظ السكربت في `sql/02_schema/02_create_log_table_and_trigger.sql` وفتح PR إلى `develop`.",
+                                        "url":  "https://trello.com/c/uUuV1lo8/9-day-2-db-09-audit-logging-system-shipmentslog-table-row-trigger-database-monzer",
+                                        "shortUrl":  "https://trello.com/c/uUuV1lo8",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  9,
+                                        "lastActivityAt":  "2026-12-09T16:42:55.024Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-01T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01537",
+                                                           "name":  "",
+                                                           "color":  "orange"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6af08447ecf4af3d71440c9c",
+                                                            "fullName":  "monther hassan",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6af08447ecf4af3d71440c9c/36670c2066fe64861ee69b2184f94da2"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c8156c7123c35a99423a9",
+                                        "name":  "[Day 2] DB-10: Foundation Review \u0026 Schema-Security Integration Gate [Lead / Mostafa]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nإجراء المراجعة الهندسية والتدقيق الشامل لبوابة اليوم الثاني (Milestone Gate 1) لضمان التكامل الخالي من العيوب بين منظومة الأمان وصلاحيات المستخدمين (Security Layer) من جهة، وهيكل قاعدة البيانات وجداولها وقيودها والتريجر (Schema Layer) من جهة أخرى، مع اعتماد دمج Pull Requests الفروع في فرع `develop` وفق `CONTRIBUTING.md`.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** مصطفى (Mostafa — `mostafaelsonny`)\n- **الفرع المعتمد:** `feature/integration-pipeline` (PR -\u003e `develop`)\n- **الدور:** قائد الفريق ومهندس التكامل (Team Leader \u0026 Integration Engineer / Project Manager)\n- **تاريخ التسليم المستهدف:** Day 2 — 1 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- استلام ومراجعة Pull Requests المرفوعة إلى `develop` من يوسف (`feature/security-setup`) ومنذر (`feature/schema-tables`).\n- التحقق من الحفاظ الحرفي على أسماء الأعمدة الرسمية (`Phone`, `ShipDate`) وعدم وجود أي تعارض.\n- التحقق من أن حساب `USER2` يمتلك الصلاحيات اللازمة لبدء Day 3 (DB-11).\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** تسليم مهام DB-07, DB-08, DB-09.\n- **مطلوب بواسطة:**\n  - إعطاء الضوء الأخضر لمنذر ويوسف لبدء إدخال البيانات المرجعية والشحنات التاريخية في Day 3 (DB-11).\n  - إتاحة الجداول الحقيقية لإبراهيم وروان وفيبرونيا.\n- **طبيعة العمل:** بوابة تكامل واعتماد متسلسلة (Integration Milestone Gate).\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **مراجعة كود الأمان (`feature/security-setup`):**\n   - التحقق من `sql/01_security/01_security_setup.sql` ومنح الصلاحيات المباشرة لـ `USER1` والكوتا غير المحدودة.\n   - التأكد من تمرير `CREATE SESSION` إلى `USER2` ووجود `WITH GRANT OPTION` و `WITH ADMIN OPTION`.\n2. **مراجعة كود الهيكل (`feature/schema-tables`):**\n   - التحقق من `sql/02_schema/01_create_tables.sql` ومطابقة أعمدة `ITEMS`, `SUPPLIERS (phone)`, `SHIPMENTS (shipdate)`.\n   - التحقق من `sql/02_schema/02_create_log_table_and_trigger.sql` وعمل تريجر `TRG_SHIPMENTS_LOG`.\n3. **إجراء تجربة التكامل الأولى:**\n   - الاتصال بحساب `USER2` والتحقق من صلاحية `SELECT` على جداول `USER1`.\n4. **مراجعة ودمج الفروع في `develop`:**\n   - يقوم مصطفى وحده بمراجعة واعتماد ودمج Pull Requests الخاصة بـ `feature/security-setup` و `feature/schema-tables` في فرع **`develop`** (ممنوع الدمج المباشر في `main`).\n\n---\n\n### 📦 Expected Deliverables\n- فروع `feature/security-setup` و `feature/schema-tables` مدمجة في `develop` على GitHub.\n- تقرير مراجعة البوابة `docs/reports/integration_gate_day2.md`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- تشغيل استعلام فحص الكائنات: `SELECT object_name, object_type, status FROM user_objects WHERE status != \u0027VALID\u0027;`.\n- التحقق من سجل PRs المدمجة على `develop`.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] تدقيق واعتماد سكربتات الأمان (DB-07).\n- [ ] تدقيق واعتماد سكربتات الجداول والتريجر (DB-08, DB-09).\n- [ ] خلو Schema من أي كائنات معطوبة.\n- [ ] دمج PRs في فرع **`develop`** وإعلان جاهزية الفريق لبدء Day 3.",
+                                        "url":  "https://trello.com/c/Ztf4YohG/10-day-2-db-10-foundation-review-schema-security-integration-gate-lead-mostafa",
+                                        "shortUrl":  "https://trello.com/c/Ztf4YohG",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  10,
+                                        "lastActivityAt":  "2026-12-09T16:43:59.882Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-01T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01535",
+                                                           "name":  "",
+                                                           "color":  "green"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aebd17785f815be0d96b7d3",
+                                                            "fullName":  "Mostafa Elsonny",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aebd17785f815be0d96b7d3/7ef0f74dd36b80205239064af7edbeb6"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c81b2b0be39a89d2c309f",
+                                        "name":  "[Day 3] DB-11: Reference Data Loading \u0026 User 2 Shipment Ingestion [Database / Monzer \u0026 Yousef]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتغذية قاعدة البيانات بالبيانات المرجعية الأولية وإدخال الشحنات التاريخية وفق التنسيق المشترك بين مهندس التصميم (منذر) ومهندس الأمان (يوسف) وفق متطلبات Part (a, b) و Design Notes لـ Project 14. يتولى `USER1` تحميل بيانات الأصناف والموردين، بينما يقوم `USER2` حصرياً بتسجيل 5 شحنات تاريخية صالحة على الأقل في `SHIPMENTS`، يعقب ذلك تحديث صنف واحد على الأقل ليصبح متوقفاً (`IsDiscontinued = 1`) **بعد** إدخال شحناته التاريخية.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** منذر (`montherhassan` — المالك لملفات البيانات وتجهيزها) بالتنسيق مع يوسف (`youssefahmed36` — تنفيذ جلسة `USER2`)\n- **الفرع المعتمد:** `feature/schema-tables` (PR -\u003e `develop`) — تُنسق التعديلات مع المالك منذر قبل التنفيذ وفق `CONTRIBUTING.md`.\n- **الدور:** Database Design \u0026 Security Engineers\n- **تاريخ التسليم المستهدف:** Day 3 — 2 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- قاعدة Project 14: `User 1 loads reference data; User 2 inserts at least 5 valid rows into Shipments`.\n- التعديل على الصنف ليصبح `IsDiscontinued = 1` يتم **بعد** إدخال شحناته التاريخية وليس قبلها.\n- الحفاظ على تنوع البيانات لاختبار حالات التقرير الثلاث (`DISCONTINUED ITEM`, `LOW STOCK \u003c 20`, `IN STOCK \u003e= 20`).\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** جاهزية الجداول والتريجر (DB-08, DB-09) وصلاحيات User 2 (DB-07) ودمجهم في `develop` (DB-10).\n- **مطلوب بواسطة:** روان (DB-12), إبراهيم (DB-13), فيبرونيا (DB-14).\n- **طبيعة العمل:** متسلسلة (Sequential): تحميل الأصناف والموردين -\u003e إدخال الشحنات عبر User 2 -\u003e تحديث الصنف المتوقف.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تحميل البيانات المرجعية بواسطة `USER1`:**\n   - إدخال 5 موردين على الأقل في `suppliers(supplierid, name, phone)`.\n   - إدخال 5 أصناف على الأقل في `items(itemid, name, category, unitcost, stockquantity, isdiscontinued)` برصيد متنوع (بعضها `\u003c 20` وبعضها `\u003e= 20`).\n2. **إدخال 5+ شحنات تاريخية صالحة بواسطة `USER2`:**\n   ```sql\n   CONN user2/User2_Pass1234@localhost:1521/FREEPDB1\n   INSERT INTO user1.shipments (shipmentid, itemid, supplierid, shipdate, quantity, totalcost)\n   VALUES (user1.seq_shipments.NEXTVAL, 101, 201, SYSDATE - 12, 10, 12000.00);\n   -- (إدخال باقي الشحنات مع TotalCost = Quantity * UnitCost ثم COMMIT)\n   ```\n3. **تحديث صنف ليصبح متوقفاً بواسطة `USER1`:**\n   ```sql\n   CONN user1/User1_Pass1234@localhost:1521/FREEPDB1\n   UPDATE items SET isdiscontinued = 1 WHERE itemid = 105;\n   COMMIT;\n   ```\n4. **التحقق من تسجيل حركات التريجر في `SHIPMENTS_LOG`.**\n\n---\n\n### 📦 Expected Deliverables\n- `sql/03_data/01_seed_reference_data.sql` (مرفوع عبر PR من `feature/schema-tables` إلى `develop`).\n- لقطات شاشة لإدخال `USER2` وسجلات الجداول.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق من أن عدد سجلات كل جدول \u003e= 5.\n- التحقق من أن شحنات الصنف 105 سُجلت قبل تحويله إلى `IsDiscontinued = 1`.\n- التحقق من ظهور صفوف `INSERT` التلقائية في `SHIPMENTS_LOG`.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] إدخال 5 موردين و5 أصناف على الأقل بواسطة User 1.\n- [ ] تسجيل 5 شحنات تاريخية صالحة بواسطة حساب User 2 حصراً.\n- [ ] تحديث صنف واحد على الأقل ليصبح Discontinued بعد شحناته.\n- [ ] حفظ السكربت في `sql/03_data/01_seed_reference_data.sql` وفتح PR إلى `develop`.",
+                                        "url":  "https://trello.com/c/UzsNYjMp/11-day-3-db-11-reference-data-loading-user-2-shipment-ingestion-database-monzer-yousef",
+                                        "shortUrl":  "https://trello.com/c/UzsNYjMp",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  11,
+                                        "lastActivityAt":  "2026-12-09T16:44:00.751Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-02T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01537",
+                                                           "name":  "",
+                                                           "color":  "orange"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6af08447ecf4af3d71440c9c",
+                                                            "fullName":  "monther hassan",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6af08447ecf4af3d71440c9c/36670c2066fe64861ee69b2184f94da2"
+                                                        },
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6b0e6d36f229f5ff2c3cbd85",
+                                                            "fullName":  "youssef ahmed",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6b0e6d36f229f5ff2c3cbd85/f0e4f4c50452c84d535e2deb7ab15677"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c828bcc60345cb84260ac",
+                                        "name":  "[Day 3] DB-14: Inventory Cursor Reporting Block \u0026 Additional Analytical Query [Reporting / Febronia]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتطوير وتشغيل بلوك تقرير الشحنات والمخزون التحليلي باستخدام المؤشرات الصريحة `Explicit Cursor FOR LOOP` فوق استعلام ربط ثلاثي (`SHIPMENTS + ITEMS + SUPPLIERS`) مع استخدام `DBMS_OUTPUT.PUT_LINE` وفق متطلبات Part (f) و Part (g) من Project 14 وتطبيقات Section 6 \u0026 1. يعرض التقرير لكل سجل شحنة: `Item Name, Category, Supplier Name, Ship Date, Quantity, Total Cost` مع تصنيف الحالة بالأولوية الصارمة: `DISCONTINUED ITEM` ثم `LOW STOCK (\u003c 20)` ثم `IN STOCK`.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** فيبرونيا (Febronia — `febroniaadel`)\n- **الفرع المعتمد:** `feature/reporting-tests` (PR -\u003e `develop`)\n- **الدور:** مسؤولة الجودة وإعداد التقارير والاختبارات (Reporting \u0026 Testing Lead)\n- **تاريخ التسليم المستهدف:** Day 3 — 2 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- استيعاب `Cursor FOR LOOP` في PL/SQL وتفعيل `SET SERVEROUTPUT ON;`.\n- الحفاظ على النص الحرفي لمتطلب Part (f): ربط `SHIPMENTS + ITEMS + SUPPLIERS` وعرض الحالات الثلاث (`DISCONTINUED ITEM` ثم `LOW STOCK` عند `\u003c 20` ثم `IN STOCK`) بحيث يظهر فرعان مختلفان على الأقل في المخرجات.\n- إعداد استعلام إضافي (Part g) يربط جدولين على الأقل ولا يكرر `V_SHIPMENTS_DETAILS` (مثل تقرير الموردين مع عدد الشحنات وإجمالي الكمية والتكلفة باستخدام `LEFT JOIN`).\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** إدخال البيانات المرجعية والشحنات التاريخية في الجداول (DB-11).\n- **مطلوب بواسطة:** مصطفى وجميع الأعضاء للتوثيق النهائي.\n- **طبيعة العمل:** متوازية (Parallel) بمجرد اكتمال تغذية البيانات.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **كتابة بلوك التقرير بالمؤشر الصريح في `sql/07_reporting/01_inventory_cursor_report.sql`:**\n   ```sql\n   SET SERVEROUTPUT ON SIZE UNLIMITED;\n   DECLARE\n       CURSOR c_shipment_report IS\n           SELECT s.shipmentid, i.name AS item_name, i.category,\n                  sp.name AS supplier_name, s.shipdate, s.quantity,\n                  s.totalcost, i.stockquantity, i.isdiscontinued\n           FROM shipments s\n           JOIN items i ON s.itemid = i.itemid\n           JOIN suppliers sp ON s.supplierid = sp.supplierid\n           ORDER BY s.shipmentid;\n       v_status VARCHAR2(25);\n   BEGIN\n       FOR r_rec IN c_shipment_report LOOP\n           IF r_rec.isdiscontinued = 1 THEN\n               v_status := \u0027DISCONTINUED ITEM\u0027;\n           ELSIF r_rec.stockquantity \u003c 20 THEN\n               v_status := \u0027LOW STOCK\u0027;\n           ELSE\n               v_status := \u0027IN STOCK\u0027;\n           END IF;\n           DBMS_OUTPUT.PUT_LINE(\n               r_rec.item_name || \u0027 | \u0027 || r_rec.category || \u0027 | \u0027 ||\n               r_rec.supplier_name || \u0027 | \u0027 || TO_CHAR(r_rec.shipdate, \u0027YYYY-MM-DD\u0027) ||\n               \u0027 | Qty: \u0027 || r_rec.quantity || \u0027 | Cost: \u0027 || r_rec.totalcost ||\n               \u0027 | \u0027 || v_status\n           );\n       END LOOP;\n   END;\n   /\n   ```\n2. **صياغة الاستعلام التحليلي الإضافي (Part g) في `sql/07_reporting/02_analytical_queries.sql`:**\n   - تقرير أداء الموردين (`LEFT JOIN` بين `SUPPLIERS` و `SHIPMENTS` مع `COUNT`, `SUM(quantity)`, `SUM(totalcost)`).\n\n---\n\n### 📦 Expected Deliverables\n- `sql/07_reporting/01_inventory_cursor_report.sql`\n- `sql/07_reporting/02_analytical_queries.sql`\n- لقطات شاشة مرفوعة عبر PR من `feature/reporting-tests` إلى `develop`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق من تفعيل `SET SERVEROUTPUT ON`.\n- التحقق من ظهور الحالات الثلاث (`DISCONTINUED ITEM`, `LOW STOCK`, `IN STOCK`) بدقة.\n- التحقق من أن الاستعلام الإضافي لا يكرر أعمدة `V_SHIPMENTS_DETAILS`.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] تنفيذ `Cursor FOR LOOP` على الاستعلام الثلاثي المضموم.\n- [ ] تطبيق الأولوية: Discontinued -\u003e Low Stock (\u003c20) -\u003e In Stock.\n- [ ] تنفيذ الاستعلام الإضافي المفيد (Part g).\n- [ ] حفظ السكربتات في `sql/07_reporting/` وفتح PR إلى `develop`.",
+                                        "url":  "https://trello.com/c/3TKlnP0B/14-day-3-db-14-inventory-cursor-reporting-block-additional-analytical-query-reporting-febronia",
+                                        "shortUrl":  "https://trello.com/c/3TKlnP0B",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  14,
+                                        "lastActivityAt":  "2026-12-09T16:45:45.192Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-02T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef0153a",
+                                                           "name":  "",
+                                                           "color":  "blue"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6af0d4a8b019f5341e42b067",
+                                                            "fullName":  "Febronia Adel",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6af0d4a8b019f5341e42b067/8bdcd7dae0381cb6c4578fdbe60af55a"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c831027945a7b25b46e50",
+                                        "name":  "[Day 4] DB-15: Relational Views Implementation: Details \u0026 Summary (Part h) [Views / Rovan]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nبناء وتوثيق العروض العلائقية المطلوبة لمشروع المستودعات (Part h) تحت حساب `USER1` بالاعتماد على مواصفات Project 14 و General Rules Section 4:\n1. `V_SHIPMENTS_DETAILS`: الشحنات مع `Item Name`, `Category`, و`Supplier Name` (بالإضافة إلى `ShipDate`, `Phone`, `Quantity`, `TotalCost`).\n2. `V_SHIPMENTS_SUMMARY`: عدد الشحنات (`COUNT`)، إجمالي الكمية (`SUM(Quantity)`)، وإجمالي التكلفة (`SUM(TotalCost)`) **لكل فئة صنف (`per Item Category`)**.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** روان (Rovan — `rovanrafaat`)\n- **الفرع المعتمد:** `feature/functions-views` (PR -\u003e `develop`)\n- **الدور:** مطورة قواعد بيانات وعروض (Database \u0026 Views Developer)\n- **تاريخ التسليم المستهدف:** Day 4 — 3 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- الحفاظ على الأسماء الدقيقة: `V_SHIPMENTS_DETAILS` و`V_SHIPMENTS_SUMMARY`.\n- الحفاظ على الأعمدة الرسمية: `s.shipdate` و`sp.phone`.\n- التجميع في `V_SHIPMENTS_SUMMARY` يكون حسب `i.category` فقط (`per Item Category`) كما نصت وثيقة Project 14.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** وجود الجداول والبيانات المسجلة (DB-08, DB-11).\n- **مطلوب بواسطة:** يوسف (DB-16)، ومصطفى (DB-18, DB-19).\n- **طبيعة العمل:** متوازية (Parallel) مع مهام Day 4.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **كتابة العرض التفصيلي `V_SHIPMENTS_DETAILS` في `sql/06_views/01_relational_views.sql`:**\n   ```sql\n   CREATE OR REPLACE VIEW v_shipments_details AS\n   SELECT \n       s.shipmentid,\n       s.shipdate,\n       i.itemid,\n       i.name   AS item_name,\n       i.category,\n       sp.supplierid,\n       sp.name  AS supplier_name,\n       sp.phone AS supplier_phone,\n       s.quantity,\n       s.totalcost\n   FROM shipments s\n   JOIN items i ON s.itemid = i.itemid\n   JOIN suppliers sp ON s.supplierid = sp.supplierid;\n   ```\n2. **كتابة العرض التجميعي `V_SHIPMENTS_SUMMARY`:**\n   ```sql\n   CREATE OR REPLACE VIEW v_shipments_summary AS\n   SELECT \n       i.category,\n       COUNT(s.shipmentid)      AS total_shipments_count,\n       NVL(SUM(s.quantity), 0)  AS total_quantity,\n       NVL(SUM(s.totalcost), 0) AS total_cost\n   FROM shipments s\n   JOIN items i ON s.itemid = i.itemid\n   GROUP BY i.category;\n   ```\n3. **منح صلاحيات القراءة واختبار العرضين:**\n   ```sql\n   GRANT SELECT ON v_shipments_details TO user2;\n   GRANT SELECT ON v_shipments_summary TO user2;\n   SELECT * FROM v_shipments_details ORDER BY shipmentid;\n   SELECT * FROM v_shipments_summary ORDER BY category;\n   ```\n\n---\n\n### 📦 Expected Deliverables\n- `sql/06_views/01_relational_views.sql` (عبر PR من `feature/functions-views` إلى `develop`).\n- لقطات شاشة لنتائج `SELECT *` على العرضين.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق من إنشاء العرضين بلا أخطاء في `user_views`.\n- التحقق من تطابق المجاميع حسب `Category` مع البيانات الفعلية.\n- اختبار الاستعلام من حساب `USER2`.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] إنشاء `V_SHIPMENTS_DETAILS` بالربط الثلاثي الكامل (`shipdate`, `phone`).\n- [ ] إنشاء `V_SHIPMENTS_SUMMARY` بالتجميع لكل `Category`.\n- [ ] توثيق مخرجات `SELECT *` على العرضين.\n- [ ] حفظ السكربت في `sql/06_views/01_relational_views.sql` وفتح PR إلى `develop`.",
+                                        "url":  "https://trello.com/c/HlQggfQj/15-day-4-db-15-relational-views-implementation-details-summary-part-h-views-rovan",
+                                        "shortUrl":  "https://trello.com/c/HlQggfQj",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  15,
+                                        "lastActivityAt":  "2026-12-09T16:45:50.504Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-03T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01539",
+                                                           "name":  "",
+                                                           "color":  "purple"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aee29a899cb2ef432961bac",
+                                                            "fullName":  "Rovan Rafaat",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aee29a899cb2ef432961bac/5a64e98c486fa8c79fb765b2cdfb5739"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c8310a081ea74a4c4f71d",
+                                        "name":  "[Day 4] DB-16: ALTER USER Execution, Session Profiling \u0026 Dict Audit (Part c) [Security / Yousef]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتطبيق مهام إدارة وأمان قواعد البيانات المتقدمة المطلوبة في Part (c) من Project 14 وتطبيقات Section 2 \u0026 3: قيام `MANAGER_USER` بتعديل حساب `USER2` عبر `ALTER USER` (مع عدم ترك `USER2` مقفولاً)، ثم عرض بيانات الجلسة الحالية (`USERNAME`, `SID`, `SERIAL#`) من `V$SESSION` مصفاةً باستخدام `SYS_CONTEXT(\u0027USERENV\u0027, \u0027SID\u0027)` في نفس جلسة المدير، وإجراء تدقيق شامل لقواميس البيانات.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** يوسف (Yousef — `youssefahmed36`)\n- **الفرع المعتمد:** `feature/security-setup` (PR -\u003e `develop`)\n- **الدور:** مهندس أمان وإدارة قواعد البيانات (Security \u0026 DBA Lead)\n- **تاريخ التسليم المستهدف:** Day 4 — 3 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- تنفيذ `ALTER USER user2 ...` بحساب `MANAGER_USER` (مثلاً تعديل الحصة التخزينية أو القفل ثم الفتح الفوري).\n- استعلام `V$SESSION` في **نفس** جلسة المدير لعرض `username, sid, serial#` مع الشرط `WHERE sid = SYS_CONTEXT(\u0027USERENV\u0027, \u0027SID\u0027)`.\n- خبرة تدقيق قواميس بيانات أوراكل (`USER_TABLES`, `USER_CONSTRAINTS`, `USER_OBJECTS`, `DBA_SYS_PRIVS`).\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** اكتمال الجداول، التريجرز، الدوال، الإجراءات، والعروض (DB-08, DB-09, DB-12, DB-13, DB-15).\n- **مطلوب بواسطة:** مصطفى لتقديم تقرير التدقيق ومراجعة بوابة منتصف السبرنت (DB-18).\n- **طبيعة العمل:** متوازية مع مهام Day 4.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تنفيذ `ALTER USER` على `USER2` واستخراج الجلسة في نفس الجلسة (Part c):**\n   ```sql\n   CONN manager_user/Mgr_Pass1234@localhost:1521/FREEPDB1\n   ALTER USER user2 ACCOUNT LOCK;\n   ALTER USER user2 ACCOUNT UNLOCK;\n   ALTER USER user2 QUOTA 25M ON USERS;\n\n   SELECT username, sid, serial#\n   FROM v$session\n   WHERE sid = SYS_CONTEXT(\u0027USERENV\u0027, \u0027SID\u0027);\n   ```\n2. **تدقيق قواميس البيانات الشامل لحساب `USER1`:**\n   ```sql\n   CONN user1/User1_Pass1234@localhost:1521/FREEPDB1\n   SELECT table_name FROM user_tables;\n   SELECT constraint_name, constraint_type, table_name, status FROM user_constraints;\n   SELECT object_name, object_type, status FROM user_objects\n   WHERE object_type IN (\u0027FUNCTION\u0027, \u0027PROCEDURE\u0027, \u0027TRIGGER\u0027, \u0027VIEW\u0027);\n   ```\n\n---\n\n### 📦 Expected Deliverables\n- `sql/09_admin_audit/alter_user_audit.sql`\n- `sql/09_admin_audit/session_profiling.sql`\n- لقطات شاشة مرفوعة عبر PR من `feature/security-setup` إلى `develop`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق من أن `USER2` بقي بحالة `OPEN` (غير مقفول).\n- التحقق من ظهور `USERNAME`, `SID`, `SERIAL#` لجلسة المدير في مخرجات الاستعلام.\n- التأكد من أن جميع الكائنات في `USER_OBJECTS` بحالة `VALID`.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] تنفيذ `ALTER USER` على `USER2` بحساب `MANAGER_USER` دون تركه مقفولاً.\n- [ ] عرض `username, sid, serial#` عبر `SYS_CONTEXT(\u0027USERENV\u0027, \u0027SID\u0027)`.\n- [ ] تدقيق شامل لقواميس البيانات والتأكد من صلاحية الكائنات.\n- [ ] حفظ السكربتات وفتح PR إلى `develop` على فرع `feature/security-setup`.",
+                                        "url":  "https://trello.com/c/g0GAAgkd/16-day-4-db-16-alter-user-execution-session-profiling-dict-audit-part-c-security-yousef",
+                                        "shortUrl":  "https://trello.com/c/g0GAAgkd",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  16,
+                                        "lastActivityAt":  "2026-12-09T16:46:00.269Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-03T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01536",
+                                                           "name":  "",
+                                                           "color":  "yellow"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6b0e6d36f229f5ff2c3cbd85",
+                                                            "fullName":  "youssef ahmed",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6b0e6d36f229f5ff2c3cbd85/f0e4f4c50452c84d535e2deb7ab15677"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c83115616c1abc0101659",
+                                        "name":  "[Day 4] DB-17: Procedure Validation \u0026 Exception Test Suite [PL/SQL / Ebrahim]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nاستكمال والتحقق من حزمة الاختبارات الموحدة الخاصة بالإجراء المخزن `REGISTER_SHIPMENT(p_item_id, p_supplier_id, p_quantity)` داخل ملف الاختبارات الرسمي المستدعى في الـ Pipeline (`sql/10_tests/01_automated_test_suite.sql`) لتغطية كافة السيناريوهات الإيجابية والاستثنائية: توريد صنف نشط بنجاح (`USER1` و`USER2`)، محاولة توريد صنف متوقف واعتراض `ORA-20001`، كمية صفرية أو سالبة (`ORA-20002`)، صنف غير موجود (`ORA-20003`)، ومورد غير موجود (`ORA-20004`).\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** إبراهيم (Ebrahim — `elgeneral`)\n- **الفرع المعتمد:** `feature/procedures` (PR -\u003e `develop`) — بالتنسيق مع فيبرونيا ومصطفى\n- **الدور:** مطور PL/SQL (PL/SQL Developer)\n- **تاريخ التسليم المستهدف:** Day 4 — 3 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- اكتمال الإجراء المخزن `REGISTER_SHIPMENT(p_item_id, p_supplier_id, p_quantity)` ومنح `EXECUTE` لـ `USER2` في `sql/05_procedures/01_register_shipment.sql`.\n- **قاعدة الـ Pipeline المعتمدة:** الاختبارات المؤتمتة تُنفذ عبر الملف الموحد الوحيد `sql/10_tests/01_automated_test_suite.sql` (ولا يتم إنشاء ملف اختبار ثانٍ منفصل خارج `run_all.sql`).\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** `REGISTER_SHIPMENT` (DB-13) والبيانات المرجعية (DB-11).\n- **مطلوب بواسطة:** فيبرونيا (DB-20)، ومصطفى (DB-18 وDB-19).\n- **طبيعة العمل:** متسلسلة عقب كتابة الإجراء.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **اختبار الحالة الناجحة (`USER1`):** `register_shipment(101, 201, 15); COMMIT;` والتحقق من زيادة `stockquantity` وتسجيل التريجر في `SHIPMENTS_LOG`.\n2. **اختبار الصنف المتوقف (`ORA-20001`):** `register_shipment(105, 202, 10);`\n3. **اختبار الكمية غير الصالحة (`ORA-20002`):** `register_shipment(101, 201, 0);` و `-5`.\n4. **اختبار الصنف والمورد غير الموجودين:** Item `9999` (`ORA-20003`) و Supplier `9999` (`ORA-20004`).\n5. **اختبار صلاحية `USER2` (`GRANT EXECUTE`):** الاتصال كـ `USER2` واستدعاء `user1.register_shipment` بنجاح مع `ROLLBACK` للحفاظ على أرقام السويت.\n\n---\n\n### 📦 Expected Deliverables\n- تحديث والتحقق من حالات الإجراء داخل `sql/10_tests/01_automated_test_suite.sql`.\n- لقطات شاشة تثبت اعتراض كل الأخطاء (`-20001` إلى `-20004`) وتنفيذ `USER2`، عبر PR إلى `develop`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- تشغيل الاختبارات ضمن `@run_all.sql` والتأكد من ظهور رسائل `[PASS]` لجميع الأكواد `ORA-20001` إلى `ORA-20004`.\n- التحقق من عدم حدوث أي تغيير جزئي في الرصيد أو الشحنات عند الفشل.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] اختبار نجاح واحد واختبار فشل واحد على الأقل لكل قاعدة في الإجراء (`-20001` إلى `-20004`).\n- [ ] التحقق من تنفيذ `user1.register_shipment` بحساب `USER2`.\n- [ ] اعتماد وتوحيد الاختبارات في `sql/10_tests/01_automated_test_suite.sql` وفتح PR إلى `develop`.",
+                                        "url":  "https://trello.com/c/zSef4fMs/17-day-4-db-17-procedure-validation-exception-test-suite-pl-sql-ebrahim",
+                                        "shortUrl":  "https://trello.com/c/zSef4fMs",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  17,
+                                        "lastActivityAt":  "2026-12-09T22:36:19.599Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-03T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01538",
+                                                           "name":  "",
+                                                           "color":  "red"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aef12af561bfb94e59522ac",
+                                                            "fullName":  "El general",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aef12af561bfb94e59522ac/8a9ddf55bf77f98e76b1f572516eae95"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c8312bd63bddd061f4039",
+                                        "name":  "[Day 4] DB-18: Mid-Sprint Integration, Code Review \u0026 Milestone Gate 2 [Lead / Mostafa]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nإجراء المراجعة البرمجية الشاملة لمنتصف السبرنت (Mid-Sprint Review \u0026 Milestone Gate 2)، والتأكد من مطابقة جميع المخرجات المنجزة حتى نهاية اليوم الرابع مع متطلبات مشروع المستودعات رقم 14 ومعايير السكاشن 1 إلى 6. يتولى قائد الفريق التحقق من تكامل الكود، عدم وجود تعارضات أو أخطاء تجميع (Invalid Objects)، التأكد من سلامة الصلاحيات والحصص، وإعطاء إشارة البدء للانتقال إلى المرحلة الخامسة (أتمتة الدمج الشامل).\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** مصطفى (Mostafa)\n- **الدور:** قائد الفريق ومهندس تكامل البيانات (Team Lead \u0026 Integration Engineer)\n- **تاريخ التسليم المستهدف:** Day 4 — 3 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- تسليم كافة أعضاء الفريق لمهام الأيام 1 إلى 4 (DB-01 إلى DB-17).\n- فحص حالة التجميع لجميع كائنات قاعدة البيانات عبر `DBA_OBJECTS` أو `USER_OBJECTS`.\n- التأكد من خلو المشروع تماماً من أي جملة `COMMIT` داخل الإجراءات أو التريجرز.\n- مراجعة استيفاء جميع شروط General Rules (Part a, b, c, d, e, f, h).\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** اكتمال كافة مهام الأيام 1 و 2 و 3 و 4.\n- **مطلوب بواسطة:**\n  - جميع أعضاء الفريق كبوابة اعتماد (Quality Gate) للانتقال إلى أتمتة اليوم الخامس.\n- **طبيعة العمل:** متسلسلة وتمثل محطة تدقيق واعتماد رسمي.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **فحص سلامة الكائنات البرمجية (Invalid Objects Check):**\n   ```sql\n   SELECT object_name, object_type, status \n   FROM user_objects \n   WHERE status = \u0027INVALID\u0027;\n   -- النتيجة المقبولة: 0 صفوف (No rows returned)\n   ```\n2. **تدقيق الصلاحيات والقيود الهيكلية:**\n   - فحص أن التريجر `TRG_SHIPMENTS_LOG` يعمل بحالة `ENABLED`.\n   - التأكد من أن الجداول تحتوي على البيانات المرجعية والشحنات التاريخية.\n   - التأكد من أن الدوال الثلاث والعرضين تعمل بكفاءة.\n3. **عقد جلسة مراجعة الكود السريعة (Peer Review):**\n   - مراجعة كود إبراهيم والتأكد من غياب `COMMIT`.\n   - مراجعة دالة روان والتأكد من معالجة `NVL` وكسر التعادل بأصغر `ItemID`.\n   - مراجعة تقرير فيبرونيا والتأكد من تصنيف الأولويات.\n4. **تحديث لوحة تريلو:**\n   - نقل جميع بطاقات الأيام 1-4 المكتملة إلى قائمة `Done`.\n\n---\n\n### 📦 Expected Deliverables\n- وثيقة مراجعة الجودة لمنتصف السبرنت `docs/mid_sprint_review.md`\n- سجل تدقيق الكائنات البرمجية الخالي من أي أخطاء.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- استعلام فحص الكائنات `status = \u0027INVALID\u0027` يرجع صفراً.\n- تشغيل الدوال والعروض والتأكد من خروج البيانات المطلوبة بدقة.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] التحقق من أن 100% من كائنات قاعدة البيانات بحالة VALID.\n- [ ] التحقق من خلو الإجراء المخزن من أي COMMIT داخلي.\n- [ ] اعتماد كافة مخرجات الأيام 1 إلى 4 رسمياً.\n- [ ] إقرار جاهزية الفريق للانتقال إلى Day 5.",
+                                        "url":  "https://trello.com/c/iFha7NzW/18-day-4-db-18-mid-sprint-integration-code-review-milestone-gate-2-lead-mostafa",
+                                        "shortUrl":  "https://trello.com/c/iFha7NzW",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  18,
+                                        "lastActivityAt":  "2026-12-01T05:23:46.308Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-03T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01535",
+                                                           "name":  "",
+                                                           "color":  "green"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aebd17785f815be0d96b7d3",
+                                                            "fullName":  "Mostafa Elsonny",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aebd17785f815be0d96b7d3/7ef0f74dd36b80205239064af7edbeb6"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c833e77e43821eed548a7",
+                                        "name":  "[Day 5] DB-19: End-to-End Automated Pipeline Integration (run_all.sql) [Lead / Mostafa]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nبناء وتطوير سكربت التشغيل والأتمتة الشامل `run_all.sql` (في جذر المستودع) الذي ينفذ خط الأنابيب الكامل للمشروع من الصفر — بدءاً من إعداد الأمان وتبديل الجلسات وانتهاءً بالاختبارات — مع إيقاف فوري عند أي خطأ غير معالج عبر `WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK;` وتسجيل المخرجات عبر `SPOOL logs/run_all_execution.log`.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** مصطفى (Mostafa — `mostafaelsonny`)\n- **الفرع المعتمد:** `feature/integration-pipeline` (PR -\u003e `develop`، يفتحها عضو آخر من الفريق ليراجعها مصطفى ويدمجها وفق `CONTRIBUTING.md`)\n- **الدور:** قائد الفريق ومهندس تكامل البيانات (Team Leader \u0026 Integration Engineer)\n- **تاريخ التسليم المستهدف:** Day 5 — 4 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- نقطة الدخول الإلزامية من جذر المستودع متصلاً بـ `FREEPDB1` كـ `SYSDBA`:\n  `CONN sys/\u003cpassword\u003e@localhost:1521/FREEPDB1 AS SYSDBA` ➔ `@run_all.sql`\n- تفعيل أوامر الأمان وإيقاف الفشل في رأس `run_all.sql`:\n  - `WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK;`\n  - `WHENEVER OSERROR EXIT FAILURE;`\n- التسلسل الحرفي للخطوات الـ 9 داخل `run_all.sql`:\n  1. `@@sql/01_security/01_security_setup.sql` (تبدأ `SYSDBA` ➔ `MANAGER_USER` ➔ وتترك الجلسة متصلة بـ `USER1`)\n  2. `@@sql/02_schema/01_create_tables.sql` (بواسطة `USER1`)\n  3. `@@sql/02_schema/02_create_log_table_and_trigger.sql` (بواسطة `USER1`)\n  4. `@@sql/03_data/01_seed_reference_data.sql` (`USER1` يحمل البيانات المرجعية ويمنح الصلاحيات شاملة `seq_shipments` ➔ `USER2` يدخل الشحنات ➔ `USER1` يحدث الصنف `105`)\n  5. `@@sql/04_functions/01_analytical_functions.sql` (بواسطة `USER1`)\n  6. `@@sql/05_procedures/01_register_shipment.sql` + `GRANT EXECUTE ON register_shipment TO user2;` (بواسطة `USER1`)\n  7. `@@sql/06_views/01_relational_views.sql` (بواسطة `USER1`)\n  8. `@@sql/07_reporting/01_inventory_cursor_report.sql` (بواسطة `USER1`)\n  9. `@@sql/10_tests/01_automated_test_suite.sql` (بواسطة `USER1`)\n- أوامر SQL*Plus: `SET ECHO ON`, `SET FEEDBACK ON`, `SET SERVEROUTPUT ON SIZE UNLIMITED`, `SET TIMING ON`, `SPOOL logs/run_all_execution.log`, `SPOOL OFF`.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** استلام ودمج ملفات الأعضاء في `develop` (DB-01 إلى DB-18).\n- **مطلوب بواسطة:** فيبرونيا (DB-20)، والفريق بأكمله (DB-21).\n- **طبيعة العمل:** متسلسلة وتعتمد على اكتمال تطوير الأيام السابقة.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **سحب أحدث تغييرات `develop` إلى `feature/integration-pipeline`.**\n2. **التحقق من السكربت الموحد `run_all.sql` في جذر المستودع وتشغيله كـ `SYSDBA` على `FREEPDB1`:**\n   ```sql\n   CONN sys/\u003cpassword\u003e@localhost:1521/FREEPDB1 AS SYSDBA\n   @run_all.sql\n   ```\n3. **اختبار خاصية الـ Idempotency (إعادة التشغيل المتكرر من الصفر دون أخطاء) واختبار فشل الإيقاف عند حقن خطأ متعمد.**\n4. **مراجعة `logs/run_all_execution.log` للتأكد من عدم وجود أي خطأ `ORA-` أو `SP2-` غير مقصود ووصول الرسالة النهائية `PIPELINE EXECUTION COMPLETED SUCCESSFULLY (ZERO UNHANDLED ERRORS)`.**\n\n---\n\n### 📦 Expected Deliverables\n- `run_all.sql` في جذر المستودع.\n- ملف السجل `logs/run_all_execution.log` ولقطة شاشة النجاح، مدمجة في `develop` عبر PR.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- تشغيل `@run_all.sql` من جلسة `SYSDBA` والتأكد من تنفيذ جميع الخطوات من 1 إلى 9 بنجاح وبدون توقف مبكر.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] بدء `run_all.sql` بخطوة الأمان `sql/01_security/01_security_setup.sql` ثم التسلسل الكامل حتى `sql/10_tests/`.\n- [ ] تفعيل `WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK;` و `WHENEVER OSERROR EXIT FAILURE;`.\n- [ ] عمل السكربت بسلاسة عند إعادة التشغيل (Idempotent).\n- [ ] توليد ملف السجل `logs/run_all_execution.log` عبر SPOOL.\n- [ ] مراجعة ودمج التعديلات في `develop`.",
+                                        "url":  "https://trello.com/c/efLftQlf/19-day-5-db-19-end-to-end-automated-pipeline-integration-runallsql-lead-mostafa",
+                                        "shortUrl":  "https://trello.com/c/efLftQlf",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  19,
+                                        "lastActivityAt":  "2026-12-09T21:50:35.097Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-04T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01535",
+                                                           "name":  "",
+                                                           "color":  "green"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aebd17785f815be0d96b7d3",
+                                                            "fullName":  "Mostafa Elsonny",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aebd17785f815be0d96b7d3/7ef0f74dd36b80205239064af7edbeb6"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c833f8e20825c966cf142",
+                                        "name":  "[Day 5] DB-20: Functional Testing \u0026 Cross-Component Verification [Testing / Febronia]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nإجراء الاختبارات الوظيفية الشاملة والتحقق التكاملي بين مختلف مكونات قاعدة البيانات (Functional Testing \u0026 Cross-Component Verification) عبر تشغيل `@run_all.sql` والتأكد من مطابقة النتائج لمواصفات Project 14 (Parts a, b, c, d, e, f, g, h, k).\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** فيبرونيا (Febronia — `febroniaadel`)\n- **الفرع المعتمد:** `feature/reporting-tests` (PR -\u003e `develop`)\n- **الدور:** مسؤولة الجودة والاختبارات الشاملة (Quality Assurance \u0026 Testing Lead)\n- **تاريخ التسليم المستهدف:** Day 5 — 4 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- جاهزية `run_all.sql` مدمجاً في `develop` (DB-19) وتشغيله من `FREEPDB1` كـ `SYS AS SYSDBA`.\n- مصفوفة الاختبارات الموحدة في `sql/10_tests/01_automated_test_suite.sql` و`docs/TEST_CASES.md`.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** `run_all.sql` (DB-19).\n- **مطلوب بواسطة:** جميع أعضاء الفريق لمعالجة أي ملاحظات (DB-21).\n- **طبيعة العمل:** متسلسلة عقب الدمج الآلي.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تشغيل `@run_all.sql` كـ `SYSDBA` على `FREEPDB1` والتحقق من نجاح الخطوات الـ 9 كاملة (1–9) بدون تسريب كلمات المرور في السجل.**\n2. **التحقق التكاملي 1 (Procedure + Trigger `INSERT` \u0026 `UPDATE`):** استدعاء `register_shipment(101, 201, 15)` والتحقق من زيادة رصيد الصنف 101 بمقدار 15 وتنفيذ `UPDATE` في `SHIPMENTS` وظهور سجلي `INSERT` و`UPDATE` في `SHIPMENTS_LOG` (بفحص `USER1`؛ ولا يحتاج `USER2` أي صلاحية على `SHIPMENTS_LOG` وفق General Rules §4).\n3. **التحقق التكاملي 2 (Discontinued \u0026 Exception Rules + `USER2` Execute):** التحقق من اجتياز `ORA-20001`..`ORA-20004` وتنفيذ `user1.register_shipment` بنجاح بحساب `USER2`.\n4. **التحقق التكاملي 3 (Functions \u0026 Views):** مطابقة مخرجات `fn_avg_shipment_cost_by_category` و`fn_total_shipment_cost_by_supplier` و`fn_most_shipped_item` و`V_SHIPMENTS_SUMMARY` (مجمع حسب `Category`).\n5. **توثيق مصفوفة الاختبارات في `docs/reports/functional_test_matrix.md`.**\n\n---\n\n### 📦 Expected Deliverables\n- `sql/10_tests/01_automated_test_suite.sql`\n- `docs/reports/functional_test_matrix.md`\n- لقطات شاشة مرفوعة عبر PR من `feature/reporting-tests` إلى `develop`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- عدم وجود تناقض بين الجداول والدوال والعروض وتقرير الكورسر.\n- اجتياز جميع حالات الاختبار من الخطوة 1 إلى 9 بنسبة 100%.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] تشغيل واختبار خط الأنابيب `@run_all.sql` (الخطوات 1–9) بالكامل بنجاح.\n- [ ] توثيق التكامل بين الجداول والتريجر (`INSERT` و`UPDATE`) والإجراء (شاملاً `USER2`) والدوال والعروض والتقرير.\n- [ ] حفظ مصفوفة الاختبارات وفتح PR إلى `develop` على فرع `feature/reporting-tests`.",
+                                        "url":  "https://trello.com/c/TTlgVSX6/20-day-5-db-20-functional-testing-cross-component-verification-testing-febronia",
+                                        "shortUrl":  "https://trello.com/c/TTlgVSX6",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  20,
+                                        "lastActivityAt":  "2026-12-09T22:36:20.429Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-04T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef0153a",
+                                                           "name":  "",
+                                                           "color":  "blue"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6af0d4a8b019f5341e42b067",
+                                                            "fullName":  "Febronia Adel",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6af0d4a8b019f5341e42b067/8bdcd7dae0381cb6c4578fdbe60af55a"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c83406a0d2930af56749d",
+                                        "name":  "[Day 5] DB-21: Bug Fixing, Edge Cases \u0026 Consistency Alignment [Team / All]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتخصيص جلسة عمل تنسيقية لمعالجة أي ملاحظات أو ثغرات أو حالات حدية (Bug Fixing, Edge Cases \u0026 Consistency Alignment) رُصدت خلال الاختبارات الوظيفية باليوم الخامس، مع الالتزام الصارم بحدود الملكية في `CONTRIBUTING.md`.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **المنسق المسؤول (DRI):** مصطفى (`mostafaelsonny`) بمشاركة جميع الأعضاء الستة حسب اختصاص كل عضو:\n  - **ملاحظة حاسمة (`CONTRIBUTING.md`):** كل إصلاح يُنفذ حصراً بواسطة مالك المكون المتأثر على فرعه المعتمد (`feature/\u003cowner-task\u003e`) ويرفع PR إلى `develop`. لا تتيح هذه البطاقة تعديل نفس الملف من عدة فروع بالتوازي!\n- **تاريخ التسليم المستهدف:** Day 5 — 4 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- تقرير الملاحظات من فيبرونيا (DB-20).\n- الحفاظ على أعمدة Schema الرسمية (`Phone`, `ShipDate`) وعدم تغيير أي اسم عمود دون تنسيق جماعي.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** مخرجات DB-20.\n- **مطلوب بواسطة:** الانتقال إلى تجارب التزامن والقفل في Day 6 (DB-22, DB-23).\n- **طبيعة العمل:** منسقة عبر مالك كل ملف على فرعه.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **فرز ملاحظات DB-20 وتوزيع كل ملاحظة على مالك المكون الخاص بها.**\n2. **يقوم كل عضو بتنفيذ الإصلاح على فرعه الخاص فقط ورفع PR إلى `develop`.**\n3. **يراجع مصطفى كل PR ويدمجه في `develop`.**\n4. **إعادة تشغيل `@run_all.sql` من أحدث `develop` للتأكد من إغلاق كافة الملاحظات.**\n\n---\n\n### 📦 Expected Deliverables\n- سجل الإصلاحات `docs/reports/bug_fixes_log.md`.\n- PRs الإصلاح مدمجة ومعتمدة في `develop`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- إعادة تشغيل `@run_all.sql` بنسبة نجاح 100%.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] إغلاق كافة الملاحظات المفتوحة على فرع مالك كل مكون.\n- [ ] التوافق التام للأسماء والأعمدة والتقريب والـ NVL.\n- [ ] استقرار خط الأنابيب `@run_all.sql` على `develop`.\n- [ ] إقرار جاهزية النظام لمرحلة Concurrency Testing في Day 6.",
+                                        "url":  "https://trello.com/c/ueyGwWFO/21-day-5-db-21-bug-fixing-edge-cases-consistency-alignment-team-all",
+                                        "shortUrl":  "https://trello.com/c/ueyGwWFO",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  21,
+                                        "lastActivityAt":  "2026-12-09T16:47:42.588Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-04T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01535",
+                                                           "name":  "",
+                                                           "color":  "green"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aebd17785f815be0d96b7d3",
+                                                            "fullName":  "Mostafa Elsonny",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aebd17785f815be0d96b7d3/7ef0f74dd36b80205239064af7edbeb6"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c836c830e39d48c76fccc",
+                                        "name":  "[Day 6] DB-22: Transaction Concurrency: Row-Level Blocking Demo (Part i) [Lead / Mostafa \u0026 Yousef]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتنفيذ تجربة محاكاة التزامن وقفل الصفوف (Blocking Demonstration) المطلوبة نصاً في Part (i) من Project 14 و General Rules Section 5 على جدول المعاملات `SHIPMENTS`: تقوم Session A (`USER1`) بتعديل صف في `SHIPMENTS` دون عمل `COMMIT`، وتحاول Session B (`USER2`) تعديل **نفس الصف في `SHIPMENTS`** فتدخل في حالة انتظار (`enq: TX - row lock contention`)، بينما تستعلم Session C (`MANAGER_USER` أو DBA) من `V$SESSION` لإظهار `USERNAME, SID, SERIAL#, EVENT, BLOCKING_SESSION` لكل من الجلستين، ثم يتم تحرير القفل بالـ `COMMIT` (أو `ROLLBACK`) وتظهر استجابة Session B.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** مصطفى (`mostafaelsonny` — يقود السيناريو ويمتلك السكربت) + يوسف (`youssefahmed36` — يتولى استعلامات مراقبة الجلسة والتوثيق)\n- **الفرع المعتمد:** `feature/integration-pipeline` (PR -\u003e `develop`، وتُنسق لقطات/أدلة المراقبة مع يوسف وفق `CONTRIBUTING.md`)\n- **الدور:** Team Lead \u0026 Security Engineer\n- **تاريخ التسليم المستهدف:** Day 6 — 5 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- 3 جلسات متزامنة متصلة بـ `FREEPDB1`: Session A (`USER1`), Session B (`USER2`), Session C (`MANAGER_USER` / `SYSDBA`).\n- امتلاك `USER2` لصلاحية `UPDATE ON user1.shipments` (ممنوحة في DB-07).\n- عدم وجود معاملات قديمة مفتوحة قبل البدء.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** استقرار `run_all.sql` على `develop` (DB-19, DB-21) وصلاحيات `USER2` (DB-07).\n- **مطلوب بواسطة:** فيبرونيا (DB-24) لالتقاط لقطات الشاشة وتضمينها في التوثيق النهائي.\n- **طبيعة العمل:** تفاعلية متزامنة بين عضوين.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **Session A (Terminal 1 - `USER1` / Blocker):**\n   ```sql\n   CONN user1/User1_Pass1234@localhost:1521/FREEPDB1\n   UPDATE shipments SET quantity = quantity + 2 WHERE shipmentid = 1001;\n   -- لا تقم بعمل COMMIT هنا!\n   ```\n2. **Session B (Terminal 2 - `USER2` / Waiting Session):**\n   ```sql\n   CONN user2/User2_Pass1234@localhost:1521/FREEPDB1\n   UPDATE user1.shipments SET quantity = quantity + 3 WHERE shipmentid = 1001;\n   -- ستدخل هذه الجلسة في حالة انتظار (Blocking Hang)!\n   ```\n3. **Session C (Terminal 3 - `MANAGER_USER` / Monitor):**\n   ```sql\n   CONN manager_user/Mgr_Pass1234@localhost:1521/FREEPDB1\n   SELECT username, sid, serial#, event, blocking_session\n   FROM v$session\n   WHERE username IN (\u0027USER1\u0027, \u0027USER2\u0027);\n   ```\n4. **تحرير القفل:**\n   - في Session A (`USER1`): تنفيذ `COMMIT;` (أو `ROLLBACK;`).\n   - مراقبة Session B (`USER2`): يكتمل التحديث فوراً وتظهر `1 row updated.`.\n\n---\n\n### 📦 Expected Deliverables\n- `sql/08_concurrency/01_row_level_blocking_demo.sql`\n- لقطات شاشة واضحة للجلسات الثلاث موضحة `USERNAME, SID, SERIAL#, EVENT, BLOCKING_SESSION` مع توضيح الـ Blocker والـ Waiting Session.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق من انتظار Session B على جدول `SHIPMENTS`.\n- التحقق من ظهور `enq: TX - row lock contention` و `BLOCKING_SESSION` في `V$SESSION`.\n- التحقق من إتمام Session B فور تحرير القفل.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] تنفيذ تجربة الحجب على جدول `SHIPMENTS` بين `USER1` و `USER2`.\n- [ ] رصد `USERNAME, SID, SERIAL#, EVENT, BLOCKING_SESSION` عبر Session C.\n- [ ] توثيق اكتمال Session B بعد تحرير القفل.\n- [ ] حفظ السكربت في `sql/08_concurrency/01_row_level_blocking_demo.sql` وفتح PR إلى `develop`.",
+                                        "url":  "https://trello.com/c/KHe5bizK/22-day-6-db-22-transaction-concurrency-row-level-blocking-demo-part-i-lead-mostafa-yousef",
+                                        "shortUrl":  "https://trello.com/c/KHe5bizK",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  22,
+                                        "lastActivityAt":  "2026-12-09T16:47:56.727Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-05T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01535",
+                                                           "name":  "",
+                                                           "color":  "green"
+                                                       },
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01536",
+                                                           "name":  "",
+                                                           "color":  "yellow"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aebd17785f815be0d96b7d3",
+                                                            "fullName":  "Mostafa Elsonny",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aebd17785f815be0d96b7d3/7ef0f74dd36b80205239064af7edbeb6"
+                                                        },
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6b0e6d36f229f5ff2c3cbd85",
+                                                            "fullName":  "youssef ahmed",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6b0e6d36f229f5ff2c3cbd85/f0e4f4c50452c84d535e2deb7ab15677"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c836de52900f2295fbd95",
+                                        "name":  "[Day 6] DB-23: Deadlock Simulation \u0026 ORA-00060 Resolution Demo (Part j) [Lead / Mostafa]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتنفيذ تجربة محاكاة وتوليد حالة القفل المميت (Deadlock Simulation) بين جدول المعاملات `SHIPMENTS` (صف A) والجدول المرجعي `ITEMS` (صف R) ورصد اعتراض أوراكل التلقائي لها بإطلاق الخطأ الشهير `ORA-00060: deadlock detected while waiting for resource` وفقاً للمتطلب الإجباري في Part (j) من Project 14 و General Rules Section 5.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** مصطفى (`mostafaelsonny`) بمشاركة منذر (`montherhassan`) عند الحاجة\n- **الفرع المعتمد:** `feature/integration-pipeline` (PR -\u003e `develop`)\n- **الدور:** قائد الفريق ومهندس التكامل\n- **تاريخ التسليم المستهدف:** Day 6 — 5 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- استيعاب حلقة التعارض المتقاطع بين الجدولين (`Shipments` و `Items`) كما نصت General Rules Section 5:\n  - Row A في `SHIPMENTS` (`shipmentid = 1001`)، و Row R في `ITEMS` (`itemid = 101`).\n  - (1) `USER1` يعدل Row A في `SHIPMENTS` دون `COMMIT`.\n  - (2) `USER2` يعدل Row R في `ITEMS` دون `COMMIT`.\n  - (3) `USER1` يحاول تعديل Row R في `ITEMS` فينتظر.\n  - (4) `USER2` يحاول تعديل Row A في `SHIPMENTS` -\u003e تنفجر حلقة الـ Deadlock ويظهر `ORA-00060`!\n- **قاعدة أوراكل المهمة (Section 5):** أوراكل يتراجع عن الجملة الأخيرة الفاشلة فقط، وليس المعاملة كلها، لذلك يجب تنفيذ `ROLLBACK;` في **كلتا الجلستين** بعد ظهور الخطأ!\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** نجاح تجربة الحجب (DB-22) وصلاحيات `USER2` على `SHIPMENTS` و `ITEMS` (DB-07).\n- **مطلوب بواسطة:** فيبرونيا (DB-24) لتوثيق رسالة الخطأ ولقطات الشاشة في التقرير النهائي.\n- **طبيعة العمل:** تفاعلية متزامنة بين نافذتي اتصال.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **الخطوة 1 - Session 1 (`USER1`):**\n   ```sql\n   CONN user1/User1_Pass1234@localhost:1521/FREEPDB1\n   UPDATE shipments SET quantity = quantity + 1 WHERE shipmentid = 1001;\n   ```\n2. **الخطوة 2 - Session 2 (`USER2`):**\n   ```sql\n   CONN user2/User2_Pass1234@localhost:1521/FREEPDB1\n   UPDATE user1.items SET stockquantity = stockquantity + 1 WHERE itemid = 101;\n   ```\n3. **الخطوة 3 - Session 1 (`USER1`):**\n   ```sql\n   UPDATE items SET stockquantity = stockquantity + 1 WHERE itemid = 101; -- Waits\n   ```\n4. **الخطوة 4 - Session 2 (`USER2`):**\n   ```sql\n   UPDATE user1.shipments SET quantity = quantity + 1 WHERE shipmentid = 1001;\n   -- خلال ثوانٍ يظهر: ORA-00060: deadlock detected while waiting for resource\n   ```\n5. **الخطوة 5 - التنظيف في كلتا الجلستين:**\n   - في Session 1: `ROLLBACK;`\n   - في Session 2: `ROLLBACK;`\n\n---\n\n### 📦 Expected Deliverables\n- `sql/08_concurrency/02_deadlock_simulation.sql`\n- لقطة شاشة حية تظهر الخطأ `ORA-00060`، مرفوعة عبر PR إلى `develop`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق من ظهور `ORA-00060` دون أقفال معلقة بعد تنفيذ `ROLLBACK;` في الجلستين.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] توليد حالة Deadlock بين `SHIPMENTS` و `ITEMS` ورصد `ORA-00060`.\n- [ ] تنفيذ `ROLLBACK` في كلتا الجلستين.\n- [ ] حفظ السكربت في `sql/08_concurrency/02_deadlock_simulation.sql` وفتح PR إلى `develop`.",
+                                        "url":  "https://trello.com/c/8nuANqxT/23-day-6-db-23-deadlock-simulation-ora-00060-resolution-demo-part-j-lead-mostafa",
+                                        "shortUrl":  "https://trello.com/c/8nuANqxT",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  23,
+                                        "lastActivityAt":  "2026-12-09T16:48:57.337Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-05T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01535",
+                                                           "name":  "",
+                                                           "color":  "green"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aebd17785f815be0d96b7d3",
+                                                            "fullName":  "Mostafa Elsonny",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aebd17785f815be0d96b7d3/7ef0f74dd36b80205239064af7edbeb6"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c836d591162d99778fea5",
+                                        "name":  "[Day 6] DB-24: Evidence Capture, Screenshots \u0026 Test Documentation [Docs / Febronia]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتجميع وتنظيم وأرشفة كافة الأدلة الرقمية ولقطات الشاشة (Evidence Capture \u0026 Visual Documentation) الناتجة عن تنفيذ جميع متطلبات مشروع المستودعات رقم 14 ومتطلبات السكاشن 1 إلى 6. يتضمن ذلك أرشفة مخرجات كل متطلب في مجلد منظم `docs/screenshots/`، كتابة التقرير الفني الشامل، وإعداد سجل الاختبارات والتحقق لتقديمه في مناقشة المشروع كدليل قاطع على سلامة ودقة الإنجاز.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** فيبرونيا (Febronia)\n- **الدور:** مسؤولة التوثيق وإعداد التقارير (Documentation \u0026 Reporting Lead)\n- **تاريخ التسليم المستهدف:** Day 6 — 5 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- جاهزية مخرجات واختبارات كافة أعضاء الفريق (DB-01 إلى DB-23).\n- فهم الهيكل الأكاديمي المطلوب في التقارير الفنية:\n  - الغلاف وبيانات أعضاء الفريق وأدوارهم.\n  - مخطط العلاقات الكيانية (ERD) ومخطط الجداول.\n  - الأدلة المصورة لكل متطلب من (a) إلى (j).\n  - سجل الأخطاء والحلول (Troubleshooting Log).\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** اكتمال تجارب اليوم السادس (DB-22, DB-23) وكافة المهام السابقة.\n- **مطلوب بواسطة:**\n  - مصطفى وجميع الأعضاء للاعتماد النهائي وتسليم المشروع في اليوم السابع (DB-25, DB-26).\n- **طبيعة العمل:** تجميعية وتوثيقية شاملة.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تجهيز مجلد لقطات الشاشة وتنظيمه رقمياً:**\n   - `01_tables_creation.png` (Part a)\n   - `02_trigger_execution.png` (Part b)\n   - `03_alter_user_vsession.png` (Part c)\n   - `04_functions_execution.png` (Part d)\n   - `05_procedure_valid_and_exception.png` (Part e)\n   - `06_inventory_cursor_report.png` (Part f)\n   - `07_views_output.png` (Part h)\n   - `08_concurrency_blocking.png` (Part i)\n   - `09_deadlock_ora00060.png` (Part j)\n   - `10_run_all_success.png`\n2. **صياغة التقرير الفني النهائي باللغة الإنجليزية والعربية:**\n   - توثيق كل خطوة مع صورة المخرج المقابلة وتفسير تقني موجز.\n3. **تجميع الملفات ومراجعة جودة الصور ووضوح الخطوط والأوامر.**\n\n---\n\n### 📦 Expected Deliverables\n- المجلد المنظم للصور `docs/screenshots/`\n- مسودة التقرير الفني النهائي `docs/Final_Project_Report.pdf` (أو Markdown المقابل).\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق من تغطية لقطات الشاشة لجميع متطلبات المشروع من (a) إلى (j) دون أي استثناء.\n- التأكد من وضوح أرقام الخطأ والـ DBMS_OUTPUT في جميع اللقطات.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] أرشفة 10 لقطات شاشة رئيسية على الأقل تغطي كافة أجزاء المشروع.\n- [ ] صياغة المسودة المكتملة للتقرير الفني النهائي.\n- [ ] تسليم التوثيق لمصطفى للمراجعة والاعتماد.",
+                                        "url":  "https://trello.com/c/affOlEUR/24-day-6-db-24-evidence-capture-screenshots-test-documentation-docs-febronia",
+                                        "shortUrl":  "https://trello.com/c/affOlEUR",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  24,
+                                        "lastActivityAt":  "2026-12-01T05:27:08.943Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-05T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef0153a",
+                                                           "name":  "",
+                                                           "color":  "blue"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6af0d4a8b019f5341e42b067",
+                                                            "fullName":  "Febronia Adel",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6af0d4a8b019f5341e42b067/8bdcd7dae0381cb6c4578fdbe60af55a"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c839384c3f11307d0d7fe",
+                                        "name":  "[Day 7] DB-25: Final Code Audit, Repository Packaging \u0026 Delivery [Lead / Mostafa]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتنفيذ المراجعة البرمجية الختامية، التدقيق الأمني والهيكلي، وتجهيز حزمة التسليم النهائية (`Final Code Audit, Repository Packaging \u0026 Delivery`) وتنفيذ إصدار `develop -\u003e main` وفق ضوابط الحوكمة في `CONTRIBUTING.md`.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** مصطفى (Mostafa — `mostafaelsonny`)\n- **الفرع المعتمد:** `feature/integration-pipeline` -\u003e PR إلى `develop`، ثم Release PR من `develop` إلى `main` (يفتحه عضو آخر ليراجعه مصطفى ويدمجه وفق `CONTRIBUTING.md`).\n- **الدور:** قائد الفريق ومدير المشروع (Team Lead \u0026 Project Manager)\n- **تاريخ التسليم المستهدف:** Day 7 — 6 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- اكتمال واستلام كافة مخرجات الأيام 1 إلى 6 مدمجة في `develop`.\n- هيكلية التسليم الفعلية في المستودع:\n  - جذر المستودع: `run_all.sql`, `README.md`, `CONTRIBUTING.md`, `DB Plan.txt`\n  - `.github/` (`CODEOWNERS`, `PULL_REQUEST_TEMPLATE.md`)\n  - `sql/01_security/` .. `sql/10_tests/`\n  - `docs/` (`specs/`, `ERD.png`, `DATABASE_DESIGN.md`, `reports/`, `screenshots/`, `branch-protection.md`)\n  - `logs/` (`run_all_execution.log`)\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** استلام التقرير النهائي والأدلة المصورة (DB-24) ودمج كافة فروع المهام في `develop`.\n- **مطلوب بواسطة:** جلسة الاعتماد النهائي (DB-26).\n- **طبيعة العمل:** قيادية وإشرافية ختامية.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تشغيل تجريبي نهائي لسكربت `@run_all.sql` من أحدث `develop` على بيئة نظيفة كـ `SYSDBA` على `FREEPDB1`.**\n2. **التحقق من ملف `README.md` وتوثيق بيانات الفريق وخطوات التشغيل.**\n3. **تنفيذ Release PR من `develop` إلى `main`:**\n   - يفتح عضو آخر من الفريق PR من `develop` إلى `main`.\n   - يراجع مصطفى التغييرات ويسجل الموافقة كـ Code Owner ثم يدمج إلى `main`.\n4. **تأمين نسخة التسليم المضغوطة.**\n\n---\n\n### 📦 Expected Deliverables\n- فرع `main` محدث ومعتمد بالكامل بالنسخة النهائية.\n- أرشيف التسليم الرسمي وملف السجل `logs/run_all_execution.log`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- تشغيل `@run_all.sql` من مجلد التسليم النهائي والتأكد من خلوه من أي أخطاء.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] هيكلة المستودع متطابقة 100% مع خطة المشروع والـ README.\n- [ ] نجاح تشغيل `@run_all.sql` (الخطوات 1–9) بدون أي أخطاء.\n- [ ] إتمام دمج Release PR في `main` بواسطة مصطفى فقط.",
+                                        "url":  "https://trello.com/c/E0Q2Rk3x/25-day-7-db-25-final-code-audit-repository-packaging-delivery-lead-mostafa",
+                                        "shortUrl":  "https://trello.com/c/E0Q2Rk3x",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  25,
+                                        "lastActivityAt":  "2026-12-09T22:36:47.598Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-06T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01535",
+                                                           "name":  "",
+                                                           "color":  "green"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aebd17785f815be0d96b7d3",
+                                                            "fullName":  "Mostafa Elsonny",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aebd17785f815be0d96b7d3/7ef0f74dd36b80205239064af7edbeb6"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c8394b5f094049e152772",
+                                        "name":  "[Day 7] DB-26: Final Acceptance Verification \u0026 Project Sign-Off [Team / All]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nعقد جلسة الاعتماد النهائي ومحاكاة مناقشة المشروع (Final Acceptance Verification, Dry-Run Defense \u0026 Official Sign-Off) بمشاركة جميع أعضاء الفريق الستة. تهدف هذه الجلسة إلى التأكد من إتقان كل عضو لتفاصيل دوره والمهام المسندة إليه، والقدرة على الإجابة بثقة واحترافية على أسئلة لجان المناقشة، وتأكيد تحقيق كافة متطلبات General Rules من 1 إلى 5 ومتطلبات Project 14 من (a) إلى (j) دون أي عجز أو تعارض، وإغلاق سبرنت المشروع رسمياً على تريلو بنقل كافة البطاقات إلى قائمة `Done`.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** جميع أعضاء الفريق بقيادة مصطفى:\n  - **Mostafa:** قائد الفريق ومسؤول التكامل والأتمتة وادعاءات الـ Concurrency\n  - **Yousef:** مهندس الأمان والـ DBA (المستخدمين، الحصص، الصلاحيات، V$SESSION)\n  - **Monzer:** مهندس قواعد البيانات (النمذجة، الجداول، الفهارس، التريجر، البيانات المرجعية)\n  - **Ebrahim:** مطور PL/SQL (الإجراء المخزن REGISTER_SHIPMENT واستثناءات الأعمال وحظر الـ Commit)\n  - **Rovan:** مطورة الاستعلامات والعروض (الدوال الإحصائية الثلاث وكسر التعادل، وعروض الـ Views)\n  - **Febronia:** مسؤولة الجودة والتقارير (تقرير المخزون بالمؤشر الصريح، مصفوفة الاختبارات، التوثيق)\n- **الدور:** الختام الرسمي للمشروع (Full Team Milestone Sign-Off)\n- **تاريخ التسليم المستهدف:** Day 7 — 6 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- جاهزية حزمة التسليم النهائية (DB-25).\n- مراجعة الأسئلة الشائعة في مناقشات قواعد البيانات:\n  - *لماذا تم اختيار نمط B-Tree لجميع الفهارس؟*\n  - *لماذا يحظر عمل COMMIT داخل الإجراء المخزن والتريجر؟*\n  - *كيف يعالج النظام حالة كسر التعادل في دالة الصنف الأكثر شحناً؟*\n  - *ما الفرق بين Row-Level Lock الحادث في Part (i) وحالة Deadlock في Part (j)؟*\n  - *ما دور دالة NVL في الدوال الإحصائية؟*\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** اكتمال كافة بطاقات ومهام المشروع (DB-01 إلى DB-25).\n- **مطلوب بواسطة:**\n  - التسليم الأكاديمي الرسمي والمناقشة النهائية مع الأساتذة المشرفين.\n- **طبيعة العمل:** جماعية وحوارية ختامية.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **عقد جلسة المحاكاة (Project Dry-Run Defense):**\n   - استعراض كل عضو لملفات الـ SQL التي قام بتطويرها وشرحها بالتفصيل.\n   - قيام قائد الفريق ومسؤولة الجودة بطرح أسئلة اختبارية على الأعضاء للتأكد من جاهزيتهم.\n2. **التحقق من قائمة التحقق النهائية (Final Acceptance Checklist):**\n   - مطابقة متطلبات السكاشن 1-6 مع الأكواد المنفذة بنسبة 100%.\n   - مطابقة متطلبات Project 14 بنسبة 100%.\n3. **تحديث وإغلاق لوحة تريلو:**\n   - نقل جميع البطاقات الـ 26 إلى قائمة `Done`.\n   - الاحتفال بنجاح إنجاز المشروع في الوقت المحدد وبأعلى معايير الجودة!\n\n---\n\n### 📦 Expected Deliverables\n- محضر اجتماع الاعتماد النهائي `docs/signoff_meeting_minutes.md`\n- لوحة تريلو مكتملة بنسبة 100% في قائمة `Done`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- مراجعة شفهية وعملية لكافة عناصر المشروع والتأكد من عدم وجود أي نقطة غامضة لدى أي عضو.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] إتمام محاكاة المناقشة بنجاح تام لجميع الأعضاء الستة.\n- [ ] التحقق من استيفاء كافة متطلبات المشروع الـ 10 من (a) إلى (j).\n- [ ] نقل كافة بطاقات المشروع إلى قائمة `Done`.\n- [ ] التوقيع والاعتماد الرسمي لإغلاق السبرنت بنجاح ساحق.",
+                                        "url":  "https://trello.com/c/zsqnjtOU/26-day-7-db-26-final-acceptance-verification-project-sign-off-team-all",
+                                        "shortUrl":  "https://trello.com/c/zsqnjtOU",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  26,
+                                        "lastActivityAt":  "2026-12-01T05:27:19.687Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-06T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01535",
+                                                           "name":  "",
+                                                           "color":  "green"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aebd17785f815be0d96b7d3",
+                                                            "fullName":  "Mostafa Elsonny",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aebd17785f815be0d96b7d3/7ef0f74dd36b80205239064af7edbeb6"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    }
+                                ]
+                  },
+                  {
+                      "id":  "ari:cloud:trello::list/workspace/6aebd17ba31b97abfe236133/6b0c7e291d70c4b6df82577d",
+                      "name":  "In Progress",
+                      "cards":  [
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c7ec2d19410bf0e340d68",
+                                        "name":  "[Day 1] DB-02: Oracle Security Architecture \u0026 PDB Privilege Planning [Security / Yousef]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nدراسة وتخطيط منظومة الأمان وصلاحيات قاعدة البيانات لمشروع Warehouse Inventory System وفق النموذج الهرمي الصارم المحدد في General Rules Section 2 والـ Sections 2, 3, 4. الهدف هو منع التخبط الأمني وضمان الفصل الكامل بين صلاحيات إدارة النظام وصلاحيات مالك الكائنات (User 1) ومُدخل البيانات والشحنات (User 2)، والتمهيد لتنفيذ متطلبات (Parts a, b, c).\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** يوسف (Yousef — `youssefahmed36`)\n- **الفرع المعتمد:** `feature/security-setup` (PR -\u003e `develop`)\n- **الدور:** مهندس أمان قواعد البيانات (Database Security Engineer)\n- **تاريخ التسليم المستهدف:** Day 1 — 30 نوفمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- فهم الفرق بين CDB$ROOT و PDB (FREEPDB1) كما هو مشروح في Section 2 و Section 3 (أن المستخدمين ينشأون داخل PDB لتجنب بادئة C##).\n- فهم الفرق الجوهري بين:\n  - `WITH ADMIN OPTION` (للـ System Privileges والـ Roles: المتلقي يمنحها لغيره، وإذا سُحبت منه لا تسقط عمن منحهم).\n  - `WITH GRANT OPTION` (للـ Object Privileges: المتلقي يمنحها لغيره، وإذا سُحبت تسقط عن كل من أخذها بالتتابع Cascading Revoke).\n- دراسة قواميس البيانات: `DBA_SYS_PRIVS`, `DBA_ROLE_PRIVS`, `DBA_TAB_PRIVS`, `USER_SYS_PRIVS`, `USER_TAB_PRIVS_MADE`, `USER_TAB_PRIVS_RECD`.\n- فهم أمر `ALTER USER ... QUOTA UNLIMITED ON USERS` وضرورته لتفادي خطأ `ORA-01950`.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** متطلبات المشروع A-C و General Rules Section 2.\n- **مطلوب بواسطة:**\n  - يمهد لمهمته التنفيذية الكبرى في Day 2 (DB-07: إنشاء الحسابات والصلاحيات).\n  - ينسق مع منذر (مهندس التصميم) ومصطفى (قائد الفريق) على أسماء الحسابات والصلاحيات المباشرة المطلوبة لـ PL/SQL.\n- **طبيعة العمل:** مسار متوازي (Parallel) تماماً مع باقي الفريق في اليوم الأول.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **دراسة الهيكل الأمني الثلاثي:**\n   - **DBA (SYS / SYSTEM في FREEPDB1):** ينشئ `MANAGER_USER` و `MANAGER_ROLE`. يمنح الدور الصلاحيات: `CREATE SESSION`, `CREATE USER`, `ALTER USER`, `GRANT ANY PRIVILEGE`, و `SELECT ON SYS.V_$SESSION`. ثم يمنح الدور للـ Manager.\n   - **Manager:** ينشئ `USER1` (مالك الكائنات) و `USER2` (مُدخل البيانات). يمنح `USER1` صلاحيات مباشرة (Direct Grants وليس عبر Role لأن كائنات PL/SQL تحتاج منحاً مباشراً):\n     `CREATE SESSION WITH ADMIN OPTION`, `CREATE TABLE`, `CREATE SEQUENCE`, `CREATE VIEW`, `CREATE PROCEDURE`, `CREATE TRIGGER`, مع كوتا `QUOTA UNLIMITED ON USERS`.\n   - **User 1:** يمنح `CREATE SESSION` إلى `USER2` باستخدام `WITH ADMIN OPTION`.\n   - **User 1 -\u003e User 2:** يمنح صلاحيات الكائنات على جداول المشروع: `SELECT` على كل الجداول، `INSERT` و `UPDATE` على `SHIPMENTS`، `UPDATE` على `ITEMS` (لاختبار الـ Deadlock)، و `EXECUTE` على `REGISTER_SHIPMENT`، مع منح صلاحية واحدة على الأقل `WITH GRANT OPTION` (مثل `SELECT ON ITEMS`).\n2. **صياغة مسودة سكربتات الأمان:**\n   - تجهيز ملف `sql/01_security/01_security_setup.sql`.\n   - تجهيز استعلامات التحقق من قاموس البيانات في `sql/01_security/privilege_verification.sql`.\n3. **التوثيق الأولي:**\n   - توثيق خريطة تدفق الصلاحيات (Security Flowchart) في تقرير مبدئي لمشاركته مع الفريق.\n\n---\n\n### 📦 Expected Deliverables\n- مسودة خطة الأمان التفصيلية: `docs/SECURITY_PLAN.md`.\n- المسودة الأولية لسكربتات الأمان في `sql/01_security/01_security_setup.sql` (على فرع `feature/security-setup`).\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق النظري من عدم وجود حلقة مفرغة في الصلاحيات.\n- التأكد من أن PL/SQL لن يفشل بسبب صلاحيات ممنوحة عبر Role (التحقق من شرط الـ Direct Grants لـ User 1).\n- مراجعة استعلامات القاموس للتأكد من قدرتها على إظهار `ADMIN_OPTION = \u0027YES\u0027` و `GRANTABLE = \u0027YES\u0027`.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] استيعاب متطلبات General Rules Section 2 بدقة.\n- [ ] كتابة مسودة أوامر SQL الخاصة بـ DBA, Manager, User 1, User 2.\n- [ ] توثيق الفرق بين Admin Option و Grant Option بالنماذج.\n- [ ] اعتماد مسودة خطة الأمان من قائد الفريق.",
+                                        "url":  "https://trello.com/c/gYy9peR8/2-day-1-db-02-oracle-security-architecture-pdb-privilege-planning-security-yousef",
+                                        "shortUrl":  "https://trello.com/c/gYy9peR8",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  2,
+                                        "lastActivityAt":  "2026-12-09T19:25:51.915Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-11-30T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01536",
+                                                           "name":  "",
+                                                           "color":  "yellow"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6b0e6d36f229f5ff2c3cbd85",
+                                                            "fullName":  "youssef ahmed",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6b0e6d36f229f5ff2c3cbd85/f0e4f4c50452c84d535e2deb7ab15677"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c828a09438d1c47c32e51",
+                                        "name":  "[Day 3] DB-13: Core Business Logic: REGISTER_SHIPMENT Procedure [PL/SQL / Ebrahim]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتطوير واختبار الإجراء المخزن المحوري `REGISTER_SHIPMENT` الخاص بمشروع المستودعات (Part e) تحت حساب `USER1` وتطبيق المعايير الرسمية من Project 14 و General Rules Section 4. يستقبل الإجراء المعاملات الثلاثة الدقيقة: `REGISTER_SHIPMENT(p_item_id, p_supplier_id, p_quantity)`، ويتحقق من الكمية ووجود الصنف والمورد، ويرفع `-20001` إذا كان الصنف متوقفاً (`IsDiscontinued = 1`)، وإلا يحسب `TotalCost = quantity * UnitCost` من جدول `ITEMS`، ويدرج الشحنة بتاريخ `SYSDATE` (`ShipDate`)، ويزيد `StockQuantity` بمقدار `p_quantity` **دون أي `COMMIT` داخلي**.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** إبراهيم (Ebrahim — `elgeneral`)\n- **الفرع المعتمد:** `feature/procedures` (PR -\u003e `develop`)\n- **الدور:** مطور PL/SQL (PL/SQL Developer)\n- **تاريخ التسليم المستهدف:** Day 3 — 2 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- توقيع الإجراء الرسمي في Project 14 (Page 26): `REGISTER_SHIPMENT(p_item_id, p_supplier_id, p_quantity)` (لا يأخذ `p_unit_cost` كمدخل بل يقرأ `UnitCost` من جدول `ITEMS`).\n- رفع `RAISE_APPLICATION_ERROR(-20001, ...)` عند `IsDiscontinued = 1`، وأكواد مميزة لباقي القواعد (`-20002` للكمية غير الموجبة، `-20003` لصنف غير موجود، `-20004` لمورد غير موجود).\n- الالتزام التام بقاعدة: **DO NOT COMMIT inside the procedure**.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** اكتمال جداول النظام والبيانات المرجعية (DB-08, DB-11).\n- **مطلوب بواسطة:**\n  - إبراهيم وفيبرونيا (DB-17, DB-20) لاختبار الاستثناءات.\n  - مصطفى لدمج الإجراء في `run_all.sql`.\n- **طبيعة العمل:** متزامنة مع الدوال وتتطلب اكتمال جداول النظام.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **كتابة كود الإجراء المخزن في `sql/05_procedures/01_register_shipment.sql`:**\n   ```sql\n   CREATE OR REPLACE PROCEDURE register_shipment (\n       p_item_id     IN shipments.itemid%TYPE,\n       p_supplier_id IN shipments.supplierid%TYPE,\n       p_quantity    IN shipments.quantity%TYPE\n   ) AS\n       v_is_discontinued items.isdiscontinued%TYPE;\n       v_unit_cost       items.unitcost%TYPE;\n       v_supplier_count  NUMBER;\n       v_total_cost      shipments.totalcost%TYPE;\n   BEGIN\n       IF p_quantity IS NULL OR p_quantity \u003c= 0 THEN\n           RAISE_APPLICATION_ERROR(-20002, \u0027Shipment quantity must be strictly positive (\u003e 0).\u0027);\n       END IF;\n\n       BEGIN\n           SELECT isdiscontinued, unitcost\n           INTO v_is_discontinued, v_unit_cost\n           FROM items\n           WHERE itemid = p_item_id;\n       EXCEPTION\n           WHEN NO_DATA_FOUND THEN\n               RAISE_APPLICATION_ERROR(-20003, \u0027Specified Item ID does not exist.\u0027);\n       END;\n\n       IF v_is_discontinued = 1 THEN\n           RAISE_APPLICATION_ERROR(-20001, \u0027Cannot register shipment for discontinued item ID: \u0027 || p_item_id);\n       END IF;\n\n       SELECT COUNT(*) INTO v_supplier_count FROM suppliers WHERE supplierid = p_supplier_id;\n       IF v_supplier_count = 0 THEN\n           RAISE_APPLICATION_ERROR(-20004, \u0027Specified Supplier ID does not exist.\u0027);\n       END IF;\n\n       v_total_cost := p_quantity * v_unit_cost;\n\n       INSERT INTO shipments (shipmentid, itemid, supplierid, shipdate, quantity, totalcost)\n       VALUES (seq_shipments.NEXTVAL, p_item_id, p_supplier_id, SYSDATE, p_quantity, v_total_cost);\n\n       UPDATE items\n       SET stockquantity = stockquantity + p_quantity\n       WHERE itemid = p_item_id;\n       -- ملاحظة حاسمة: لا يوجد COMMIT هنا مطلقاً\n   END register_shipment;\n   /\n   ```\n2. **اختبار الحالة الناجحة + الحالة الرافضة (-20001) بحساب Caller يتحكم بالـ COMMIT/ROLLBACK.**\n\n---\n\n### 📦 Expected Deliverables\n- `sql/05_procedures/01_register_shipment.sql` (عبر PR من `feature/procedures` إلى `develop`).\n- لقطات شاشة للاختبار الإيجابي والسلبي.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق من خلو الإجراء من `COMMIT` / `ROLLBACK`.\n- التحقق من تفعيل `TRG_SHIPMENTS_LOG` عند إدراج الشحنة.\n- التأكد من رفع `ORA-20001` عند استهداف الصنف 105 وحساب `TotalCost = quantity * UnitCost` آلياً.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] تجميع الإجراء بالمعاملات الثلاثة الرسمية `(p_item_id, p_supplier_id, p_quantity)`.\n- [ ] قراءة `UnitCost` وحساب `TotalCost` وإدراج `ShipDate = SYSDATE`.\n- [ ] تحديث `StockQuantity` بدقة ورفع `-20001` للصنف المتوقف.\n- [ ] خلو الكود تماماً من `COMMIT` داخلي.\n- [ ] حفظ السكربت في `sql/05_procedures/01_register_shipment.sql` وفتح PR إلى `develop`.",
+                                        "url":  "https://trello.com/c/evSpYRS1/13-day-3-db-13-core-business-logic-registershipment-procedure-pl-sql-ebrahim",
+                                        "shortUrl":  "https://trello.com/c/evSpYRS1",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  13,
+                                        "lastActivityAt":  "2026-12-09T21:51:15.966Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-02T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01538",
+                                                           "name":  "",
+                                                           "color":  "red"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aef12af561bfb94e59522ac",
+                                                            "fullName":  "El general",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aef12af561bfb94e59522ac/8a9ddf55bf77f98e76b1f572516eae95"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c8152d2c2e9d16bc3a7be",
+                                        "name":  "[Day 2] DB-08: DDL Implementation: Tables, Constraints \u0026 Sequences [Database / Monzer]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nكتابة وتنفيذ سكربت بناء هيكل الجداول الأساسية الثلاثة (`ITEMS`, `SUPPLIERS`, `SHIPMENTS`) والمتتاليات الترقيمية والفهارس باستخدام حساب `USER1` (مالك الكائنات) وفق متطلبات Part (b) والمعايير الصارمة لـ General Rules Section 3 والسكاشن 1 و 2.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** منذر (Monzer — `montherhassan`)\n- **الفرع المعتمد:** `feature/schema-tables` (PR -\u003e `develop`)\n- **الدور:** مهندس تصميم وتطوير قواعد البيانات (Database Design \u0026 SQL Engineer)\n- **تاريخ التسليم المستهدف:** Day 2 — 1 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- ضرورة تسجيل الدخول وتنفيذ كود الـ DDL حصرياً بحساب `USER1`.\n- الحفاظ الحرفي على أسماء الأعمدة الرسمية من Project 14: `Phone VARCHAR2(20)` في `SUPPLIERS` و `ShipDate DATE` في `SHIPMENTS`، والأعمدة النقدية `UnitCost NUMBER(10,2)` و `TotalCost NUMBER(10,2)`.\n- القيود الدقيقة بأسمائها المعتمدة: `pk_items`, `chk_items_cost`, `chk_items_stock`, `chk_items_discontinued`, `pk_suppliers`, `uq_suppliers_phone`, `pk_shipments`, `fk_shipments_item`, `fk_shipments_supplier`, `chk_shipments_qty`, `chk_shipments_cost`. قواعد الفحص: `unitcost \u003e= 0`, `stockquantity \u003e= 0`, `isdiscontinued IN (0, 1)`, `quantity \u003e 0`, `totalcost \u003e= 0`، وهاتف المورد فريد.\n- إنشاء الفهارس على المفاتيح الأجنبية `SHIPMENTS(ItemID)` و `SHIPMENTS(SupplierID)` كما ورد في Section 2.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** اكتمال حساب `USER1` ومنحه صلاحيات الجداول والكوتا (DB-07).\n- **مطلوب بواسطة:**\n  - مهمة إنشاء جدول السجلات والـ Trigger (DB-09).\n  - تحميل البيانات المرجعية والشحنات (DB-11).\n  - الدوال والإجراء والتقارير والعروض (DB-12, DB-13, DB-14, DB-15).\n- **طبيعة العمل:** Sequential بعد DB-07.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تسجيل الدخول بمالك الكائنات `USER1` على `FREEPDB1`.**\n2. **تنفيذ السكربت الموحد `sql/02_schema/01_create_tables.sql` المتضمن:**\n   - المتتاليات: `seq_items` (101+), `seq_suppliers` (201+), `seq_shipments` (1001+).\n   - الأعمدة والقيم الافتراضية والقيود الأساسية في DDL:\n     ```sql\n     CREATE TABLE items (\n         itemid NUMBER(10) NOT NULL,\n         name VARCHAR2(100) NOT NULL,\n         category VARCHAR2(50) NOT NULL,\n         unitcost NUMBER(10,2) DEFAULT 0.00 NOT NULL,\n         stockquantity NUMBER(10) DEFAULT 0 NOT NULL,\n         isdiscontinued NUMBER(1) DEFAULT 0 NOT NULL,\n         CONSTRAINT pk_items PRIMARY KEY (itemid),\n         CONSTRAINT chk_items_cost CHECK (unitcost \u003e= 0),\n         CONSTRAINT chk_items_stock CHECK (stockquantity \u003e= 0),\n         CONSTRAINT chk_items_discontinued CHECK (isdiscontinued IN (0, 1))\n     );\n\n     CREATE TABLE suppliers (\n         supplierid NUMBER(10) NOT NULL,\n         name VARCHAR2(100) NOT NULL,\n         phone VARCHAR2(20) NOT NULL,\n         CONSTRAINT pk_suppliers PRIMARY KEY (supplierid),\n         CONSTRAINT uq_suppliers_phone UNIQUE (phone)\n     );\n\n     CREATE TABLE shipments (\n         shipmentid NUMBER(10) NOT NULL,\n         itemid NUMBER(10) NOT NULL,\n         supplierid NUMBER(10) NOT NULL,\n         shipdate DATE DEFAULT SYSDATE NOT NULL,\n         quantity NUMBER(10) NOT NULL,\n         totalcost NUMBER(10,2) NOT NULL,\n         CONSTRAINT pk_shipments PRIMARY KEY (shipmentid),\n         CONSTRAINT fk_shipments_item FOREIGN KEY (itemid) REFERENCES items (itemid),\n         CONSTRAINT fk_shipments_supplier FOREIGN KEY (supplierid) REFERENCES suppliers (supplierid),\n         CONSTRAINT chk_shipments_qty CHECK (quantity \u003e 0),\n         CONSTRAINT chk_shipments_cost CHECK (totalcost \u003e= 0)\n     );\n     ```\n   - قيمة `SHIPMENTS_LOG.ACTIONTIME` في DB-09: `TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL`.\n   - الفهارس: `idx_shipments_itemid`, `idx_shipments_supplierid`, `idx_shipments_date`, `idx_items_category`.\n3. **التحقق من الجداول والقيود عبر قاموس البيانات:**\n   - `SELECT table_name FROM user_tables;`\n   - `SELECT sequence_name FROM user_sequences;`\n\n---\n\n### 📦 Expected Deliverables\n- `sql/02_schema/01_create_tables.sql` (محدثاً ومتوافقاً في فرع `feature/schema-tables` -\u003e PR إلى `develop`).\n- لقطة شاشة للاستعلامات بعد الإنشاء.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- تشغيل السكربت من البداية والتأكد من عدم وجود أخطاء Syntax.\n- اختبار قيود CHECK (`unitcost = -50`) و Foreign Key للتأكد من عملها.\n- التحقق من استدعاء المتتاليات `.NEXTVAL`.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] إنشاء جداول ITEMS, SUPPLIERS, SHIPMENTS تحت حساب USER1 بالأسماء الرسمية والأنواع الموحدة (`Phone VARCHAR2(20)`, `UnitCost NUMBER(10,2)`, `TotalCost NUMBER(10,2)`).\n- [ ] تفعيل المفاتيح الأساسية والأجنبية وقيود CHECK و UNIQUE.\n- [ ] إنشاء الفهارس ومتتاليات الترقيم الثلاث.\n- [ ] حفظ السكربت في `sql/02_schema/01_create_tables.sql` وفتح PR إلى `develop`.",
+                                        "url":  "https://trello.com/c/VZwq3sxg/8-day-2-db-08-ddl-implementation-tables-constraints-sequences-database-monzer",
+                                        "shortUrl":  "https://trello.com/c/VZwq3sxg",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  140737488355328,
+                                        "lastActivityAt":  "2026-12-09T21:51:14.679Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-01T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01537",
+                                                           "name":  "",
+                                                           "color":  "orange"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6af08447ecf4af3d71440c9c",
+                                                            "fullName":  "monther hassan",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6af08447ecf4af3d71440c9c/36670c2066fe64861ee69b2184f94da2"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c81b404a7b92f566e6cc3",
+                                        "name":  "[Day 3] DB-12: Analytical Functions Implementation (Part d) [Functions / Rovan]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتطوير واختبار الدوال التحليلية الثلاث المطلوبة لمشروع المستودعات (Part d) تحت حساب `USER1` وتطبيق المعايير القياسية لـ General Rules Section 4 والسكاشن 5 و 6: متوسط تكلفة الشحنات حسب فئة الصنف، إجمالي تكلفة شحنات مورد معين، واسم الصنف الأكثر شحناً مع كسر التعادل بأصغر `ItemID`، واختبار كل دالة عبر `SELECT fn(...) FROM dual`.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** روان (Rovan — `rovanrafaat`)\n- **الفرع المعتمد:** `feature/functions-views` (PR -\u003e `develop`)\n- **الدور:** مطورة قواعد بيانات واستعلامات إجرائية (SQL \u0026 PL/SQL Developer)\n- **تاريخ التسليم المستهدف:** Day 3 — 2 ديسمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- استيعاب كتابة الدوال في أوراكل: `CREATE OR REPLACE FUNCTION ... RETURN ...`.\n- تطبيق قاعدة `NVL(..., 0)` عند عدم وجود صفوف مطابقة.\n- تطبيق كسر التعادل بأصغر معرف `MIN(ItemID)` (`ORDER BY SUM(quantity) DESC, itemid ASC`) وإرجاع اسم المنتج (`VARCHAR2`).\n- اختبار كل دالة عبر `SELECT fn(...) FROM dual`.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** وجود الجداول والبيانات المرجعية والشحنات التاريخية (DB-08, DB-11).\n- **مطلوب بواسطة:** فيبرونيا (DB-20)، ومصطفى (DB-18, DB-19).\n- **طبيعة العمل:** متوازية (Parallel) بمجرد جاهزية البيانات.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تطوير الدالة الأولى (`fn_avg_shipment_cost_by_category`):**\n   - حساب `NVL(AVG(s.totalcost), 0)` لـ `items.category`.\n2. **تطوير الدالة الثانية (`fn_total_shipment_cost_by_supplier`):**\n   - حساب `NVL(SUM(s.totalcost), 0)` لـ `s.supplierid`.\n3. **تطوير الدالة الثالثة (`fn_most_shipped_item`):**\n   - تجميع `SUM(quantity)` من `shipments` وربطه بـ `items` والترتيب `ORDER BY total_qty DESC, i.itemid ASC FETCH FIRST 1 ROW ONLY`.\n4. **اختبار الاستدعاء عبر DUAL:**\n   ```sql\n   SELECT fn_avg_shipment_cost_by_category(\u0027Electronics\u0027) FROM dual;\n   SELECT fn_avg_shipment_cost_by_category(\u0027NonExistent\u0027) FROM dual;\n   SELECT fn_total_shipment_cost_by_supplier(201) FROM dual;\n   SELECT fn_most_shipped_item() FROM dual;\n   ```\n\n---\n\n### 📦 Expected Deliverables\n- `sql/04_functions/01_analytical_functions.sql` (عبر PR من `feature/functions-views` إلى `develop`).\n- لقطات شاشة لنتائج الاستدعاء عبر `DUAL`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق من تجميع الدوال بدون أخطاء (`SELECT * FROM user_errors`).\n- اختبار فئة غير موجودة ومورد بلا شحنات والتأكد من إرجاع `0`.\n- التحقق من كسر التعادل بأصغر `ItemID` في الدالة الثالثة.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] إنشاء الدوال الثلاث تحت حساب USER1.\n- [ ] تطبيق NVL لضمان إرجاع 0 عند انعدام المطابقة.\n- [ ] تطبيق كسر التعادل بأصغر ItemID في الدالة الثالثة.\n- [ ] اختبار الدوال بنجاح عبر DUAL وتوثيق النتائج.\n- [ ] حفظ السكربت في `sql/04_functions/01_analytical_functions.sql` وفتح PR إلى `develop`.",
+                                        "url":  "https://trello.com/c/0KreBDTv/12-day-3-db-12-analytical-functions-implementation-part-d-functions-rovan",
+                                        "shortUrl":  "https://trello.com/c/0KreBDTv",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  140737488371712,
+                                        "lastActivityAt":  "2026-12-09T21:21:32.735Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-12-02T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01539",
+                                                           "name":  "",
+                                                           "color":  "purple"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aee29a899cb2ef432961bac",
+                                                            "fullName":  "Rovan Rafaat",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aee29a899cb2ef432961bac/5a64e98c486fa8c79fb765b2cdfb5739"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    }
+                                ]
+                  },
+                  {
+                      "id":  "ari:cloud:trello::list/workspace/6aebd17ba31b97abfe236133/6b0c7e2ab0edebfd79bc02f1",
+                      "name":  "In Review",
+                      "cards":  [
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c7ec80ca2d83ffa32bdc0",
+                                        "name":  "[Day 1] DB-04: PL/SQL Logic Architecture \u0026 REGISTER_SHIPMENT Design [PL/SQL / Ebrahim]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nدراسة وتخطيط المنطق البرمجي للإجراء المخزن الرئيسي `REGISTER_SHIPMENT` الخاص بنظام المخازن وفق متطلبات Part (e) والمعايير البرمجية في General Rules Section 4 و السكاشن 5 و 6. يمثل هذا الإجراء العصب الحيوي للـ Business Logic للنظام، حيث يعالج تدفق تسجيل الشحنات الجديدة ويزيد أرصدة المخزون ويحسب التكلفة الإجمالية ويمنع إدخال أي شحنة لمنتج تم إيقافه برفع خطأ مخصص `-20001`.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** إبراهيم (Ebrahim — `elgeneral`)\n- **الفرع المعتمد:** `feature/procedures` (PR -\u003e `develop`)\n- **الدور:** مطور لغة الاستعلام الإجرائية (PL/SQL Developer)\n- **تاريخ التسليم المستهدف:** Day 1 — 30 نوفمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- دراسة قواعد PL/SQL من Section 5 (البنية الهيكلية للكتل، المتغيرات، الأنواع المثبتة `%TYPE`، معالجة الاستثناءات `EXCEPTION`).\n- دراسة Section 6 حول الإجراءات المخزنة (Procedures with parameters, `IN` parameters, `SQL%ROWCOUNT`).\n- فهم متطلب عدم تضمين أمر `COMMIT` داخل جسم الإجراء المخزن (`The procedure does not COMMIT; the calling block does`).\n- فهم خريطة أكواد الأخطاء الموحدة المعتمدة في `sql/05_procedures/01_register_shipment.sql` و`sql/10_tests/01_automated_test_suite.sql`:\n  - `-20001`: الصنف متوقف (`IsDiscontinued = 1`) — إلزامي حسب مواصفات Project 14.\n  - `-20002`: الكمية غير صالحة (`p_quantity IS NULL OR p_quantity \u003c= 0`).\n  - `-20003`: الصنف غير موجود (`NO_DATA_FOUND` عند استعلام `ITEMS`).\n  - `-20004`: المورد غير موجود (`v_supplier_count = 0` عند استعلام `SUPPLIERS`).\n- استيعاب مفهوم الذرية (Atomicity) في المعاملات لضمان عدم حدوث تحديث جزئي (Partial Update).\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** مواصفات الإجراء في Project 14 (Part e) وقاموس البيانات المعد من منذر.\n- **مطلوب بواسطة:**\n  - يمهد لكتابة الكود في Day 2 و Day 3.\n  - التنسيق مع فيبرونيا لإعداد حالات الاختبار المتوقعة (Successful vs Failing test cases).\n  - التنسيق مع مصطفى بشأن إدارة الـ Transactions في بيئات الاستدعاء المختلفة.\n- **طبيعة العمل:** مسار متوازي (Parallel) في اليوم الأول بالتزامن مع إعداد الـ Schema.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تحليل مدخلات ومخرجات الإجراء:**\n   - البارامترات:\n     - `p_item_id IN shipments.itemid%TYPE`\n     - `p_supplier_id IN shipments.supplierid%TYPE`\n     - `p_quantity IN shipments.quantity%TYPE`\n2. **رسم مخطط التدفق المنطقي (Logic Flowchart):**\n   - التحقق من صلاحية الكمية: إذا كانت `p_quantity IS NULL OR p_quantity \u003c= 0` ارفع `-20002`.\n   - التحقق من وجود الصنف في جدول `ITEMS` واسترجاع `UnitCost` و `IsDiscontinued` باستخدام `SELECT ... INTO ... %TYPE`.\n   - معالجة استثناء عدم وجود المنتج: `WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20003, \u0027Specified Item ID (...) does not exist.\u0027)`.\n   - التحقق من حالة المنتج: إذا كان `v_is_discontinued = 1`، يتم إيقاف المعاملة فوراً ورفع الخطأ الإلزامي:\n     `RAISE_APPLICATION_ERROR(-20001, \u0027Cannot register shipment for discontinued item ID: \u0027 || p_item_id);`\n   - التحقق من وجود المورد في جدول `SUPPLIERS`: إذا لم يوجد (`COUNT(*) = 0`) ارفع `-20004`.\n   - حساب التكلفة: `v_total_cost := p_quantity * v_unit_cost;`\n   - إدراج سجل الشحنة في جدول `SHIPMENTS` بقائمة الأعمدة الصريحة (`shipmentid, itemid, supplierid, shipdate, quantity, totalcost`) بتاريخ اليوم `SYSDATE` واستخدام `seq_shipments.NEXTVAL`.\n   - تحديث رصيد الصنف في جدول `ITEMS`:\n     `UPDATE items SET stockquantity = stockquantity + p_quantity WHERE itemid = p_item_id;`\n   - عدم كتابة `COMMIT;` داخل الـ Procedure نهائياً، وترك إدارة الاعتماد لكتلة الاستدعاء الخارجية.\n3. **توثيق السيناريو المنطقي:**\n   - كتابة مسودة الخوارزمية في ملف `docs/PROCEDURE_LOGIC.md`.\n\n---\n\n### 📦 Expected Deliverables\n- وثيقة ومخطط منطق الإجراء: `docs/PROCEDURE_LOGIC.md`.\n- جدول حالات الاختبار المبدئية (Valid Call, Discontinued `-20001`, Invalid Qty `-20002`, Non-existent Item `-20003`, Non-existent Supplier `-20004`).\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- مراجعة الشروط ضد متطلبات Part (e) في المشروع.\n- التأكد من استخدام كود الخطأ الدقيق `-20001` المذكور نصاً في المتطلبات، وتطابق الأكواد `-20002`..`-20004` مع التنفيذ والاختبارات.\n- التحقق من أن سيناريو الفشل يمنع كلاً من الإدراج والتحديث تلقائياً دون ترك بيانات معلقة.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] اكتمال دراسة مفاهيم الإجراءات المخزنة والمعاملات في PL/SQL.\n- [ ] كتابة خوارزمية التدفق المنطقي لـ `REGISTER_SHIPMENT` خطوة بخطوة بأكواد `-20001` إلى `-20004` المعتمدة.\n- [ ] الالتزام بشرط عدم وجود `COMMIT` داخل الإجراء.\n- [ ] اعتماد المخطط من قائد الفريق والتنسيق مع مهندس التصميم.",
+                                        "url":  "https://trello.com/c/KrNyAo15/4-day-1-db-04-pl-sql-logic-architecture-registershipment-design-pl-sql-ebrahim",
+                                        "shortUrl":  "https://trello.com/c/KrNyAo15",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  140737488371712,
+                                        "lastActivityAt":  "2026-12-09T22:36:17.684Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-11-30T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01538",
+                                                           "name":  "",
+                                                           "color":  "red"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aef12af561bfb94e59522ac",
+                                                            "fullName":  "El general",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aef12af561bfb94e59522ac/8a9ddf55bf77f98e76b1f572516eae95"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c7f4460881c0414c26bc7",
+                                        "name":  "[Day 1] DB-05: SQL Joins, Aggregation \u0026 Analytical Functions Design [Functions / Rovan]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nدراسة وتصميم الدوال التحليلية الثلاث المطلوبة في المشروع (Part d) وفق معايير General Rules Section 4 و Section 5 من السكاشن. تهدف هذه الدوال إلى حساب مؤشرات أداء رئيسية لمخزون المستودع: متوسط تكلفة الشحنات لفئة معينة، إجمالي تكلفة الشحنات لمورد معين، وتحديد الصنف الأكثر شحناً بناءً على إجمالي الكميات مع معالجة حالات التعادل وحالات الجداول الفارغة بدقة رياضية.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** روان (Rovan — `rovanrafaat`)\n- **الفرع المعتمد:** `feature/functions-views` (PR -\u003e `develop`)\n- **الدور:** مطور قواعد بيانات واستعلامات إجرائية (SQL \u0026 PL/SQL Developer)\n- **تاريخ التسليم المستهدف:** Day 1 — 30 نوفمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- فهم قواعد الدوال في Oracle PL/SQL من Section 5 (الدوال المسماة `CREATE FUNCTION`، جمل `RETURN`، الاستدعاء عبر `SELECT ... FROM dual`).\n- فهم معايير General Rules Section 4 الصارمة:\n  - دوال المتوسطات والمجاميع ترجع `NUMBER` ويجب أن ترجع `0` عند عدم وجود صفوف مطابقة باستخدام `NVL`.\n  - دالة الأفضل/الأكثر شحناً ترجع اسم الصنف `VARCHAR2`، وعند حدوث تعادل (Tie) يُكسر التعادل بأصغر معرف `MIN(ItemID)`.\n- **قرار القائد لتسمية الدوال (مطابق لـ `DB-12`, `01_analytical_functions.sql` و`01_automated_test_suite.sql`):**\n  1. `fn_avg_shipment_cost_by_category`\n  2. `fn_total_shipment_cost_by_supplier`\n  3. `fn_most_shipped_item` (وعند خلو جدول الشحنات يرجع `\u0027NO_SHIPMENTS_FOUND\u0027`)\n- دراسة أنواع الربط (INNER JOIN vs LEFT JOIN) كما وردت في Section 1 و Section 2 لضمان عدم إسقاط البيانات في الحسابات التجميعية.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** مواصفات الدوال في Project 14 وقاموس بيانات الجداول من منذر (`DB-03` — `TOTALCOST NUMBER(10,2)`).\n- **مطلوب بواسطة:**\n  - يمهد لكتابة أكواد الـ SQL والتنفيذ في Day 2 و Day 3 (`DB-12`).\n  - التكامل في تقارير النظام وحسابات التدقيق و`01_automated_test_suite.sql`.\n- **طبيعة العمل:** مسار متوازي (Parallel) في Day 1، حيث تقوم بصياغة استعلامات SQL نقية (Pure SQL) قبل تحويلها إلى PL/SQL Functions.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تصميم الدالة الأولى — متوسط تكلفة شحنات الفئة:**\n   - الاسم: `fn_avg_shipment_cost_by_category(p_category IN items.category%TYPE) RETURN NUMBER`\n   - المعادلة: حساب `AVG(s.TotalCost)` بعد ربط `ITEMS` بـ `SHIPMENTS` مع شرط `UPPER(i.Category) = UPPER(p_category)`.\n   - استخدام `NVL(AVG(...), 0)` لضمان إرجاع `0` إذا كانت الفئة غير موجودة أو بلا شحنات.\n2. **تصميم الدالة الثانية — إجمالي تكلفة شحنات المورد:**\n   - الاسم: `fn_total_shipment_cost_by_supplier(p_supplier_id IN suppliers.supplierid%TYPE) RETURN NUMBER`\n   - المعادلة: حساب `SUM(s.TotalCost)` من جدول `SHIPMENTS` للمورد المحدد.\n   - استخدام `NVL(SUM(...), 0)` لترجع `0` إذا لم يسبق للمورد توريد شحنات.\n3. **تصميم الدالة الثالثة — الصنف الأكثر شحناً (Most Shipped Item):**\n   - الاسم: `fn_most_shipped_item RETURN VARCHAR2`\n   - المعادلة: ربط `ITEMS` بـ `SHIPMENTS`، التجميع حسب `i.ItemID, i.Name`، حساب `SUM(s.Quantity)`، الترتيب تنازلياً حسب المجموع، وفي حالة التعادل الترتيب تصاعدياً حسب `i.ItemID ASC` واختيار أول صف.\n   - معالجة حالة الجدول الفارغ بإرجاع `\u0027NO_SHIPMENTS_FOUND\u0027`.\n4. **التوثيق وصياغة مسودة الاستعلامات:**\n   - كتابة استعلامات التحقق المبدئية وحفظها في `docs/FUNCTIONS_DESIGN.md` (مع توضيح نتائج بيانات البداية `5250` و`12000` قبل اختبارات السويت، مقابل `8437.50` و`30000` بعد تنفيذ `Test 2` في السويت).\n\n---\n\n### 📦 Expected Deliverables\n- مسودة تصميم الدوال والمنطق الحسابي: `docs/FUNCTIONS_DESIGN.md`.\n- استعلامات SQL التجريبية للتحقق من المعادلات التجميعية.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- التحقق الرياضي من معادلة كل دالة على بيانات البداية وبعد الاختبارات.\n- التأكد من تطبيق دالة `NVL` لمنع إرجاع `NULL` في المتوسطات والمجاميع.\n- التحقق من آلية كسر التعادل (Tie-breaker) وفق القاعدة العامة.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] استيعاب قواعد General Rules Section 4 الخاصة بالدوال.\n- [ ] اعتماد الأسماء الموحدة (`fn_avg_shipment_cost_by_category`, `fn_total_shipment_cost_by_supplier`, `fn_most_shipped_item`) وقيمة `\u0027NO_SHIPMENTS_FOUND\u0027`.\n- [ ] معالجة حالات الـ NULL عبر NVL واعتماد كسر التعادل.\n- [ ] اعتماد المسودة من قائد الفريق.",
+                                        "url":  "https://trello.com/c/nDOU2KIZ/5-day-1-db-05-sql-joins-aggregation-analytical-functions-design-functions-rovan",
+                                        "shortUrl":  "https://trello.com/c/nDOU2KIZ",
+                                        "closed":  false,
+                                        "complete":  false,
+                                        "position":  140737488388096,
+                                        "lastActivityAt":  "2026-12-09T22:36:18.582Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-11-30T18:00:00.000Z",
+                                                    "complete":  false
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01539",
+                                                           "name":  "",
+                                                           "color":  "purple"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aee29a899cb2ef432961bac",
+                                                            "fullName":  "Rovan Rafaat",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aee29a899cb2ef432961bac/5a64e98c486fa8c79fb765b2cdfb5739"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    }
+                                ]
+                  },
+                  {
+                      "id":  "ari:cloud:trello::list/workspace/6aebd17ba31b97abfe236133/6b0c7e2c0bf5f1f0380b683a",
+                      "name":  "Done",
+                      "cards":  [
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c7ec6382a3fa2bd263f33",
+                                        "name":  "[Day 1] DB-03: Relational Schema Modeling, ERD \u0026 Data Dictionary [Database / Monzer]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتصميم النموذج العلائقي ومخطط الكيانات والعلاقات (ERD) لنظام إدارة مخازن البضائع (Warehouse Inventory System)، وتحديد بنية الجداول الأساسية الثلاثة (`ITEMS`, `SUPPLIERS`, `SHIPMENTS`) مع قيود السلامة المرجعية وحقول التدقيق، وصياغة قاموس البيانات التفصيلي ليكون المرجع الهندسي الوحيد الذي تبنى عليه كافة كائنات الـ DDL والـ PL/SQL.\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** منذر (Monzer — `montherhassan`)\n- **الفرع المعتمد:** `feature/schema-tables` (PR -\u003e `develop`)\n- **الدور:** مهندس تصميم وتطوير قواعد البيانات (Database Design \u0026 SQL Engineer)\n- **تاريخ التسليم المستهدف:** Day 1 — 30 نوفمبر 2026\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- فهم قواعد التصميم المعتمدة في Project 14 و General Rules Section 3:\n  - المفاتيح الأساسية (PK) والمفاتيح الأجنبية (FK).\n  - جدول المعاملات (Transaction Table) هو `SHIPMENTS`.\n  - الأعمدة النقدية: `NUMBER(10,2)` (وتُطبق على `UnitCost` و`TotalCost`).\n  - رقم الهاتف: `Phone VARCHAR2(20)` في `SUPPLIERS`.\n  - التواريخ: `DATE` (تتضمن التاريخ والوقت).\n  - أعلام نعم/لا: `NUMBER(1)` مع قيد `CHECK (IsDiscontinued IN (0,1))`.\n  - قيود التحقق: `UnitCost \u003e= 0`, `StockQuantity \u003e= 0`, `Quantity \u003e 0`, `TotalCost \u003e= 0`.\n- دراسة ما ورد في السكشن 1 و السكشن 2 حول سلامة البيانات القيودية وفهرسة المفاتيح الأجنبية (Foreign Key Indexing) لتحسين الأداء وتجنب أقفال الجداول الكاملة.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** مواصفات المشروع الرسمية (Project 14) و General Rules §3.\n- **مطلوب بواسطة:**\n  - إبراهيم (PL/SQL Developer) لبناء منطق الإجراء المخزن على أسماء أعمدة معتمدة.\n  - روان (Functions \u0026 Views) لكتابة استعلامات التجميع والربط.\n  - فيبرونيا (Reporting) لبناء كورسور التقرير الموحد.\n  - يوسف (Security) لتحديد الكائنات التي ستمنح صلاحياتها لـ User 2.\n- **طبيعة العمل:** مسار متوازي (Parallel) في اليوم الأول، ومخرجاته تصبح حجر الزاوية للمشروع.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **تصميم العلاقات والكيانات (ERD Modeling):**\n   - جدول `ITEMS`:\n     - `ItemID`: NUMBER(10) PK\n     - `Name`: VARCHAR2(100) NOT NULL\n     - `Category`: VARCHAR2(50) NOT NULL\n     - `UnitCost`: NUMBER(10,2) DEFAULT 0.00 CHECK (UnitCost \u003e= 0) NOT NULL\n     - `StockQuantity`: NUMBER(10) DEFAULT 0 CHECK (StockQuantity \u003e= 0) NOT NULL\n     - `IsDiscontinued`: NUMBER(1) DEFAULT 0 CHECK (IsDiscontinued IN (0,1)) NOT NULL\n   - جدول `SUPPLIERS`:\n     - `SupplierID`: NUMBER(10) PK\n     - `Name`: VARCHAR2(100) NOT NULL\n     - `Phone`: VARCHAR2(20) UNIQUE NOT NULL\n   - جدول `SHIPMENTS` (Transaction Table):\n     - `ShipmentID`: NUMBER(10) PK\n     - `ItemID`: NUMBER(10) FK references ITEMS(ItemID) NOT NULL\n     - `SupplierID`: NUMBER(10) FK references SUPPLIERS(SupplierID) NOT NULL\n     - `ShipDate`: DATE DEFAULT SYSDATE NOT NULL\n     - `Quantity`: NUMBER(10) CHECK (Quantity \u003e 0) NOT NULL\n     - `TotalCost`: NUMBER(10,2) CHECK (TotalCost \u003e= 0) NOT NULL\n2. **رسم مخطط الـ ERD:**\n   - توضيح علاقة (1 to Many) بين ITEMS و SHIPMENTS.\n   - توضيح علاقة (1 to Many) بين SUPPLIERS و SHIPMENTS.\n   - تصدير المخطط بجودة عالية وحفظه في المسار الرسمي المعتمد `docs/ERD.png`.\n3. **إعداد قاموس البيانات (Data Dictionary Spec):**\n   - إنشاء ملف `docs/DATABASE_DESIGN.md` موضحاً كل حقل ونوعه والقيد المرتبط به والغرض منه (بمطابقة حرفية لـ `TotalCost NUMBER(10,2)` و `Phone VARCHAR2(20)`).\n4. **تخطيط المتتاليات (Sequences):**\n   - تصميم متتاليات توليد المعرفات التلقائية: `SEQ_ITEMS`, `SEQ_SUPPLIERS`, `SEQ_SHIPMENTS` و `SEQ_SHIPMENTS_LOG`.\n\n---\n\n### 📦 Expected Deliverables\n- صورة المخطط العلائقي: `docs/ERD.png`.\n- وثيقة قاموس البيانات وتصميم الجداول: `docs/DATABASE_DESIGN.md`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- مراجعة القواعد القيودية والتأكد من مطابقتها الحرفية لـ General Rules Section 3 (`TotalCost NUMBER(10,2)`, `Phone VARCHAR2(20)`).\n- التحقق من عدم وجود أي كلمة محجوزة كاسم لعمود أو جدول.\n- مراجعة التصميم مع قائد الفريق (مصطفى) قبل اعتماد PR #1.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] الانتهاء من تصميم جداول ITEMS, SUPPLIERS, SHIPMENTS بالأنواع الموحدة (`TotalCost NUMBER(10,2)`, `Phone VARCHAR2(20)`).\n- [ ] اعتماد الـ Data Types والـ Constraints المتوافقة مع أوراكل.\n- [ ] إنشاء وحفظ المخطط في المسار الرسمي `docs/ERD.png`.\n- [ ] توثيق مواصفات الجداول في `docs/DATABASE_DESIGN.md` بدون قيم متضاربة.\n- [ ] اعتماد التصميم من قائد الفريق لنقله إلى Day 2.",
+                                        "url":  "https://trello.com/c/xzjV8Zzo/3-day-1-db-03-relational-schema-modeling-erd-data-dictionary-database-monzer",
+                                        "shortUrl":  "https://trello.com/c/xzjV8Zzo",
+                                        "closed":  false,
+                                        "complete":  true,
+                                        "position":  140737488338944,
+                                        "lastActivityAt":  "2026-12-09T22:36:17.121Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-11-30T18:00:00.000Z",
+                                                    "complete":  true
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01537",
+                                                           "name":  "",
+                                                           "color":  "orange"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6af08447ecf4af3d71440c9c",
+                                                            "fullName":  "monther hassan",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6af08447ecf4af3d71440c9c/36670c2066fe64861ee69b2184f94da2"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    },
+                                    {
+                                        "id":  "ari:cloud:trello::card/workspace/6aebd17ba31b97abfe236133/6b0c7ebf823f23257de3e033",
+                                        "name":  "[Day 1] DB-01: Architecture Governance, Git Repository \u0026 Naming Standards [Lead / Mostafa]",
+                                        "description":  "### 🎯 Objective \u0026 Strategic Context\nتأسيس البنية المعمارية وحوكمة المشروع بالكامل (Warehouse Inventory System)، وإنشاء مستودع GitHub موحد للفريق مع هيكل مجلدات صارم، وتحديد معايير التسمية (Naming Conventions) وقواعد الفروع (Branching Strategy وفق `CONTRIBUTING.md`) وميثاق البيانات (Data Contract). يضمن هذا التأسيس انطلاق الفريق المكون من 6 أفراد في بيئة متوافقة خالية من تعارضات الأسماء أو تضارب ملفات العمل في بيئة Oracle Database 23ai/21c (PDB).\n\n---\n\n### 👤 Assigned Member \u0026 Role\n- **العضو المسؤول:** مصطفى (Mostafa — `mostafaelsonny`)\n- **الفرع المعتمد:** `feature/integration-pipeline`\n- **الدور:** قائد الفريق ومهندس التكامل (Team Leader \u0026 Integration Engineer / Project Manager)\n- **تاريخ التسليم المستهدف:** Day 1 — 30 نوفمبر 2026 (نهاية اليوم الأول)\n\n---\n\n### 📋 Prerequisites \u0026 Knowledge Base\n- فهم شامل لمتطلبات المشروع الـ 14 (Warehouse Inventory System) والمتطلبات العامة (General Rules Sections 1-5) الموجودة في `docs/specs/Database-2_Projects_Ideas.pdf`.\n- دراسة معمارية Oracle Multitenant (CDB vs PDB مثل FREEPDB1) كما وردت في Section 2 و Section 3.\n- إتقان سياسة GitFlow المعتمدة في `CONTRIBUTING.md` و`docs/branch-protection.md`.\n\n---\n\n### 🔗 Dependencies Matrix\n- **يعتمد على:** استيعاب وثيقة المشروع الرسمية وتوزيع الأدوار الستة.\n- **مطلوب بواسطة:**\n  - جميع أعضاء الفريق (يوسف، منذر، إبراهيم، روان، فيبرونيا) للبدء في مساراتهم على فروعهم المعتمدة في `CONTRIBUTING.md`.\n- **طبيعة العمل:** يبدأ بالتوازي (Parallel) فوراً في Day 1.\n\n---\n\n### 🛠️ Execution Workflow \u0026 Detailed Steps\n1. **إنشاء المستودع وتكوين البنية:**\n   - مستودع GitHub: `https://github.com/mostafaelsonny/warehouse-inventory-system`\n   - هيكل المجلدات المعتمد:\n     ```text\n     warehouse-inventory-system/\n     ├── .github/ (CODEOWNERS, PULL_REQUEST_TEMPLATE.md)\n     ├── docs/ (specs/, ERD.png, DATABASE_DESIGN.md, reports/, screenshots/, branch-protection.md)\n     ├── sql/\n     │   ├── 01_security/ (01_security_setup.sql)\n     │   ├── 02_schema/ (01_create_tables.sql, 02_create_log_table_and_trigger.sql)\n     │   ├── 03_data/ (01_seed_reference_data.sql)\n     │   ├── 04_functions/ (01_analytical_functions.sql)\n     │   ├── 05_procedures/ (01_register_shipment.sql)\n     │   ├── 06_views/ (01_relational_views.sql)\n     │   ├── 07_reporting/ (01_inventory_cursor_report.sql)\n     │   ├── 08_concurrency/ (01_row_level_blocking_demo.sql, 02_deadlock_simulation.sql)\n     │   ├── 09_admin_audit/\n     │   └── 10_tests/ (01_automated_test_suite.sql)\n     ├── scripts/\n     ├── logs/\n     ├── CONTRIBUTING.md\n     ├── README.md\n     └── run_all.sql\n     ```\n2. **اعتماد معايير التسمية (Naming Conventions):**\n   - أسماء الجداول: `ITEMS`, `SUPPLIERS`, `SHIPMENTS`, `SHIPMENTS_LOG`.\n   - الأعمدة الأصلية محفوظة حرفياً بدون تغيير: `Phone` في `SUPPLIERS`، و`ShipDate` في `SHIPMENTS`.\n   - المفاتيح الأساسية: `PK_\u003cTABLE_NAME\u003e` و الأجنبية: `FK_\u003cSOURCE\u003e_\u003cTARGET\u003e`.\n   - المتتاليات: `SEQ_ITEMS`, `SEQ_SUPPLIERS`, `SEQ_SHIPMENTS`, `SEQ_SHIPMENTS_LOG`.\n   - الإجراء المخزن: `REGISTER_SHIPMENT(p_item_id, p_supplier_id, p_quantity)`.\n   - الدوال التحليلية: `fn_avg_shipment_cost_by_category`, `fn_total_shipment_cost_by_supplier`, `fn_most_shipped_item`.\n   - الـ Views: `V_SHIPMENTS_DETAILS`, `V_SHIPMENTS_SUMMARY`.\n3. **تفعيل سياسة إدارة الفروع والدمج الموحدة (`CONTRIBUTING.md`):**\n   - مسار الدمج الصارم: `main \u003c- develop \u003c- feature/\u003cowner-task\u003e`.\n   - ممنوع الرفع المباشر على `main` أو `develop`.\n   - فروع الأعضاء المعتمدة:\n     - Mostafa (`mostafaelsonny`): `feature/integration-pipeline`\n     - Yousef (`youssefahmed36`): `feature/security-setup`\n     - Monzer (`montherhassan`): `feature/schema-tables`\n     - Ebrahim (`elgeneral`): `feature/procedures`\n     - Rovan (`rovanrafaat`): `feature/functions-views`\n     - Febronia (`febroniaadel`): `feature/reporting-tests`\n   - كل PR يُفتح باتجاه `develop` ويراجعه ويدمجه Mostafa فقط. وعند الإصدار يفتح عضو آخر PR من `develop` إلى `main` ليراجعه Mostafa ويدمجه.\n\n---\n\n### 📦 Expected Deliverables\n- مستودع GitHub مكتمل بالبنية والفروع الستة و`develop` و`main`.\n- ملفات الحوكمة: `README.md`, `CONTRIBUTING.md`, `.github/CODEOWNERS`, `.github/PULL_REQUEST_TEMPLATE.md`, `docs/branch-protection.md`.\n\n---\n\n### 🧪 Testing \u0026 Verification Steps\n- استنساخ المستودع والتأكد من وجود كل الفروع على `origin`.\n- التحقق من تفعيل قواعد حماية `develop` و `main` على GitHub Settings.\n\n---\n\n### 🎯 Acceptance Criteria \u0026 Definition of Done\n- [ ] إنشاء مستودع `warehouse-inventory-system` على GitHub بهيكل المجلدات الكامل.\n- [ ] إنشاء الفروع المعتمدة وتعيين `develop` كفرع افتراضي.\n- [ ] اعتماد `CONTRIBUTING.md` وميثاق التسمية والأعمدة الرسمية.\n- [ ] تفعيل قواعد الحماية لفرعي `develop` و `main` والتحقق منها.\n- [ ] اعتماد بوابة اليوم الأول (Gate 1).",
+                                        "url":  "https://trello.com/c/hN6Uel0E/1-day-1-db-01-architecture-governance-git-repository-naming-standards-lead-mostafa",
+                                        "shortUrl":  "https://trello.com/c/hN6Uel0E",
+                                        "closed":  false,
+                                        "complete":  true,
+                                        "position":  140737488355328,
+                                        "lastActivityAt":  "2026-12-09T22:36:46.858Z",
+                                        "startedAt":  null,
+                                        "due":  {
+                                                    "date":  "2026-11-30T18:00:00.000Z",
+                                                    "complete":  true
+                                                },
+                                        "listId":  null,
+                                        "boardId":  null,
+                                        "labels":  [
+                                                       {
+                                                           "id":  "ari:cloud:trello::label/workspace/6aebd17ba31b97abfe236133/6b0c7c4b6a7521de1ef01535",
+                                                           "name":  "",
+                                                           "color":  "green"
+                                                       }
+                                                   ],
+                                        "labelsHasMore":  false,
+                                        "checklists":  [
+
+                                                       ],
+                                        "checklistsHasMore":  false,
+                                        "members":  [
+                                                        {
+                                                            "id":  "ari:cloud:trello::user/6aebd17785f815be0d96b7d3",
+                                                            "fullName":  "Mostafa Elsonny",
+                                                            "avatarUrl":  "https://trello-members.s3.amazonaws.com/6aebd17785f815be0d96b7d3/7ef0f74dd36b80205239064af7edbeb6"
+                                                        }
+                                                    ],
+                                        "comments":  [
+
+                                                     ],
+                                        "commentsHasMore":  false,
+                                        "list":  null,
+                                        "board":  null
+                                    }
+                                ]
+                  }
+              ]
+}

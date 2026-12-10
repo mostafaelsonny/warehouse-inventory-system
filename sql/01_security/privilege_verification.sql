@@ -1,9 +1,9 @@
 /*==============================================================================
   File     : sql/01_security/privilege_verification.sql
-  Project  : Warehouse Inventory System (Project 14) - Oracle 26ai Free
+  Project  : Warehouse Inventory System (Project 14)
   Branch   : feature/security-setup
   Author   : Yousef (Database Security Engineer)
-  Status   : DRAFT v1 (Day 1)
+  Trello   : DB-07
 
   Purpose  : Data-dictionary queries that PROVE the privileges granted by
              01_security_setup.sql. Include the output in the report.
@@ -12,20 +12,23 @@
     - ADMIN_OPTION = 'YES'  -> CREATE SESSION held by USER1
     - GRANTABLE    = 'YES'  -> SELECT on ITEMS held by USER2 (and made by USER1)
 
-  Run AFTER the setup script (all stages). Edit the DEFINE lines first.
+Run AFTER `run_all.sql` completes. It verifies grants, then demonstrates Part (c)
+by changing USER2's password and lock state through MANAGER_USER. Edit the DEFINE
+lines first. Run only in the project development PDB.
 ==============================================================================*/
 
-SET ECHO ON
+SET ECHO OFF
 SET VERIFY OFF
 SET LINESIZE 200
 SET PAGESIZE 100
-WHENEVER SQLERROR CONTINUE
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 DEFINE conn     = "localhost:1521/FREEPDB1"
 DEFINE sys_pwd  = "CHANGE_ME_SYS_PASSWORD"
-DEFINE mgr_pwd  = "Manager#123"
-DEFINE u1_pwd   = "User1#123"
-DEFINE u2_pwd   = "User2#456"     -- the password AFTER the Part (c) ALTER USER
+DEFINE mgr_pwd  = "Mgr_Pass1234"
+DEFINE u1_pwd   = "User1_Pass1234"
+DEFINE u2_pwd   = "User2_Pass1234"
+DEFINE u2_new   = "User2_Pass5678"
 
 COLUMN grantee       FORMAT A15
 COLUMN privilege     FORMAT A22
@@ -39,7 +42,9 @@ COLUMN account_status FORMAT A15
 /*==============================================================================
   PART A - As DBA (SYS as SYSDBA): DBA_* views
 ==============================================================================*/
+SET ECHO OFF
 CONNECT sys/"&sys_pwd"@&conn AS SYSDBA
+SET ECHO ON
 SHOW CON_NAME
 
 PROMPT === A1. Accounts created for the project (and that USER2 is not locked) ===
@@ -75,7 +80,9 @@ WHERE  grantee = 'USER1';
 /*==============================================================================
   PART B - As USER1: USER_* views
 ==============================================================================*/
+SET ECHO OFF
 CONNECT user1/"&u1_pwd"@&conn
+SET ECHO ON
 
 PROMPT === B1. System privileges held by USER1 (ADMIN_OPTION) ===
 SELECT username, privilege, admin_option
@@ -90,7 +97,9 @@ ORDER  BY grantee, table_name, privilege;
 /*==============================================================================
   PART C - As USER2: what was received
 ==============================================================================*/
+SET ECHO OFF
 CONNECT user2/"&u2_pwd"@&conn
+SET ECHO ON
 
 PROMPT === C1. System privileges held by USER2 (ADMIN_OPTION should be NO) ===
 SELECT username, privilege, admin_option
@@ -105,9 +114,32 @@ ORDER  BY table_name, privilege;
 /*==============================================================================
   PART D - As MANAGER: Part (c) check
 ==============================================================================*/
+SET ECHO OFF
 CONNECT manager_user/"&mgr_pwd"@&conn
+SET ECHO ON
 
-PROMPT === D1. Current session of the Manager: username, SID, SERIAL# ===
+PROMPT === D1. Part (c): Manager modifies USER2 and leaves the account unlocked ===
+SET ECHO OFF
+ALTER USER user2 IDENTIFIED BY "&u2_new";
+ALTER USER user2 ACCOUNT LOCK;
+ALTER USER user2 ACCOUNT UNLOCK;
+SET ECHO ON
+
+PROMPT === D2. Current session of the Manager: username, SID, SERIAL# ===
 SELECT username, sid, serial#
 FROM   v$session
 WHERE  sid = SYS_CONTEXT('USERENV', 'SID');
+
+SET ECHO OFF
+CONNECT sys/"&sys_pwd"@&conn AS SYSDBA
+SET ECHO ON
+PROMPT === D3. Confirm USER2 is OPEN after the Manager's change ===
+SELECT username, account_status
+FROM   dba_users
+WHERE  username = 'USER2';
+
+SET ECHO OFF
+CONNECT user2/"&u2_new"@&conn
+SET ECHO ON
+PROMPT === E1. Confirm USER2 can connect after the password change ===
+SELECT USER AS username FROM dual;
