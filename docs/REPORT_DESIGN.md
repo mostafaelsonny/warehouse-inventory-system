@@ -110,4 +110,4 @@ ORDER BY total_shipment_cost DESC, sp.supplierid ASC;
 | `docs/REPORT_DESIGN.md` | `DB-06` | Created in this PR | Complete Part (f) & (g) design reference |
 | `docs/TEST_CASES.md` | `DB-06` | Created in this PR | Unified team test matrix (`Parts a–k`) |
 | `sql/07_reporting/01_inventory_cursor_report.sql` | `DB-14` | Starter template present in `develop` | Verify & capture output once `DB-08`/`DB-11` merge |
-| `sql/07_reporting/02_analytical_queries.sql` | `DB-14` | **Not yet present** in `develop` | Implement Part (g) query and test after `DB-11` |
+| `sql/07_reporting/02_analytical_queries.sql` | `DB-14` | Implemented in `sql/07_reporting/02_analytical_queries.sql` | Verify & capture output screenshot (`DB-24`) |
