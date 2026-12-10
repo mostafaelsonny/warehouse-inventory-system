@@ -22,7 +22,7 @@ Apply a strict, hierarchical security model to the project's Oracle database so 
 
 | Item | Value |
 |---|---|
-| Database | Oracle Database 26ai (Free) |
+| Database | Oracle Database 23ai Free, 21c XE, or 19c Enterprise Edition (use the course-approved environment) |
 | Container | **`FREEPDB1`** (a PDB) — never `CDB$ROOT` |
 | Tablespace | `USERS` |
 | Tools | VS Code SQL Developer extension / SQL Developer / SQL*Plus |
@@ -38,7 +38,7 @@ SELECT SYS_CONTEXT('USERENV', 'CON_NAME') FROM dual;   -- Expected: FREEPDB1
 ```mermaid
 flowchart TD
     DBA["DBA (SYS as SYSDBA @ FREEPDB1)"]
-    ROLE["MANAGER_ROLE<br/>CREATE SESSION, CREATE USER, ALTER USER,<br/>GRANT ANY PRIVILEGE, SELECT ON SYS.V_$SESSION"]
+    ROLE["MANAGER_ROLE<br/>CREATE SESSION, CREATE USER, ALTER USER,<br/>GRANT ANY PRIVILEGE, SELECT ON SYS.V_$SESSION and SYS.V_$LOCK"]
     MGR["MANAGER_USER"]
     U1["USER1 — Object Owner<br/>Direct grants: CREATE SESSION (ADMIN OPTION), CREATE TABLE,<br/>SEQUENCE, VIEW, PROCEDURE, TRIGGER + QUOTA UNLIMITED ON USERS"]
     U2["USER2 — Data Entry"]
@@ -52,8 +52,8 @@ flowchart TD
     MGR -- "ALTER USER (Part c)" --> U2
     U1 -- "GRANT CREATE SESSION (uses ADMIN OPTION)" --> U2
     U1 -- "creates" --> OBJ
-    U1 -- "object privileges (some WITH GRANT OPTION)" --> U2
-    U2 -- "INSERT / UPDATE / SELECT / EXECUTE" --> OBJ
+    U1 -- "approved object privileges (one WITH GRANT OPTION)" --> U2
+    U2 -- "SELECT / INSERT / UPDATE / EXECUTE; no SHIPMENTS_LOG access" --> OBJ
 ```
 
 No arrow points upward: nobody grants privileges to a level above them, so there is **no circular privilege chain** (see Section 9).
@@ -62,7 +62,7 @@ No arrow points upward: nobody grants privileges to a level above them, so there
 
 | # | Actor | Action | Notes |
 |---|---|---|---|
-| 1 | DBA (`SYS`) | Create `MANAGER_USER` and `MANAGER_ROLE`, grant the role 5 privileges, then grant the role to the Manager | Connect as `SYS AS SYSDBA` to `FREEPDB1` (required to grant `SELECT` on `SYS.V_$SESSION`) |
+| 1 | DBA (`SYS`) | Create `MANAGER_USER` and `MANAGER_ROLE`, grant the required system and dictionary-view privileges, then grant the role to the Manager | Connect as `SYS AS SYSDBA` to `FREEPDB1` (required to grant `SELECT` on `SYS.V_$SESSION` and `SYS.V_$LOCK`) |
 | 2 | Manager | Create `USER1` and `USER2` | Works through a role — enough for plain SQL statements |
 | 2 | Manager | Grant USER1 its privileges **directly** + the quota | See Section 5 |
 | 3 | User 1 | Grant `CREATE SESSION` to USER2 | Uses the `ADMIN OPTION` received in step 2 |
@@ -95,7 +95,7 @@ No arrow points upward: nobody grants privileges to a level above them, so there
 | `ITEMS` | ✔ **(WITH GRANT OPTION)** | — | ✔ | — | UPDATE needed for the deadlock demo (Part j) |
 | `SUPPLIERS` | ✔ | — | — | — | |
 | `SHIPMENTS` (transaction table) | ✔ | ✔ | ✔ | — | INSERT for data entry; UPDATE for blocking (Part i) and deadlock (Part j) |
-| `SHIPMENTS_LOG` | ✔ | — | — | — | SELECT only; the trigger writes with its owner's rights |
+| `SHIPMENTS_LOG` | — | — | — | — | No direct USER2 access; the trigger writes with its owner's rights, and log review is performed as USER1 |
 | `REGISTER_SHIPMENT` | — | — | — | ✔ | |
 
 > The mandatory `GRANT OPTION` (at least one object privilege) is covered by `SELECT ON ITEMS`.
@@ -172,9 +172,9 @@ All of USER1's creation privileges (`CREATE PROCEDURE`, `CREATE TRIGGER`, `CREAT
 
 ## 10. Coordination Points with the Team
 
-1. **Execution order:** the object grants (Stage 4 of the script) only succeed after USER1 has created the tables and the `REGISTER_SHIPMENT` procedure; otherwise `ORA-00942`.
-2. **Sequences:** if USER2 inserts directly into `SHIPMENTS` and the ID comes from a sequence used as a column default, USER2 needs `SELECT` on that sequence. The simplest fix is an **identity column**; otherwise we add `GRANT SELECT ON <seq> TO user2`.
-3. **Trigger and log table:** the trigger runs with its owner's rights, so USER2 needs no write privilege on `SHIPMENTS_LOG`. USER2 only gets `SELECT` to read the log.
+1. **Execution order:** `01_security_setup.sql` creates the role and users and grants `CREATE SESSION`; table, sequence, and procedure object grants are issued by the data/procedure scripts after those objects exist.
+2. **Shipment sequence:** USER2 inserts historical shipments using `USER1.SEQ_SHIPMENTS.NEXTVAL`, so USER1 grants `SELECT ON SEQ_SHIPMENTS` before the USER2 inserts.
+3. **Trigger and log table:** the trigger runs with its owner's rights, so USER2 needs no privilege on `SHIPMENTS_LOG`; log review is performed as USER1.
 4. **Object names:** final names must be agreed with the design engineer (Munzer): `ITEMS`, `SUPPLIERS`, `SHIPMENTS`, `SHIPMENTS_LOG`, `REGISTER_SHIPMENT`, plus any extra tables.
 5. **Passwords:** the values in the script are for testing only. Never push real passwords to GitHub.
 
