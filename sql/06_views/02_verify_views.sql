@@ -24,12 +24,16 @@ SELECT * FROM v_shipments_details ORDER BY shipmentid;
 SELECT * FROM v_shipments_summary ORDER BY category;
 
 PROMPT [06_VIEWS_VERIFY] 2. Connecting as USER2 to verify GRANT SELECT privileges...
+SET ECHO OFF;
 CONNECT user2/User2_Pass1234@localhost:1521/FREEPDB1
+SET ECHO ON;
 
 SELECT * FROM user1.v_shipments_details ORDER BY shipmentid;
 SELECT * FROM user1.v_shipments_summary ORDER BY category;
 
 PROMPT [06_VIEWS_VERIFY] 3. Restoring USER1 session...
+SET ECHO OFF;
 CONNECT user1/User1_Pass1234@localhost:1521/FREEPDB1
+SET ECHO ON;
 
 PROMPT [06_VIEWS_VERIFY] Views verification completed successfully!

@@ -25,11 +25,10 @@ BEGIN
     WHERE UPPER(i.category) = UPPER(p_category);
     
     RETURN ROUND(v_avg_cost, 2);
-EXCEPTION
-    WHEN OTHERS THEN
-        RETURN 0;
 END fn_avg_shipment_cost_by_category;
 /
+
+SHOW ERRORS;
 
 -- Function 2: Total Cost of Shipments from a specified Supplier
 CREATE OR REPLACE FUNCTION fn_total_shipment_cost_by_supplier (
@@ -43,11 +42,10 @@ BEGIN
     WHERE s.supplierid = p_supplier_id;
     
     RETURN ROUND(v_total_cost, 2);
-EXCEPTION
-    WHEN OTHERS THEN
-        RETURN 0;
 END fn_total_shipment_cost_by_supplier;
 /
+
+SHOW ERRORS;
 
 -- Function 3: Most Shipped Item by Total Quantity (Tie broken by smallest ItemID)
 CREATE OR REPLACE FUNCTION fn_most_shipped_item
@@ -69,8 +67,6 @@ BEGIN
 EXCEPTION
     WHEN NO_DATA_FOUND THEN
         RETURN 'NO_SHIPMENTS_FOUND';
-    WHEN OTHERS THEN
-        RETURN 'ERROR_RETRIEVING_DATA';
 END fn_most_shipped_item;
 /
 

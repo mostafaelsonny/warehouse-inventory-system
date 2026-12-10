@@ -37,20 +37,31 @@ SELECT fn_total_shipment_cost_by_supplier(202)                 AS total_cost_sup
 SELECT fn_total_shipment_cost_by_supplier(9999)                AS total_cost_no_shipments_zero FROM dual;
 SELECT fn_most_shipped_item()                                  AS most_shipped_item_baseline FROM dual;
 
-PROMPT [04_FUNCTIONS_VERIFY] 3. Testing Tie-Breaker (Item 101 vs Item 102 at 50 units each)...
+PROMPT [04_FUNCTIONS_VERIFY] 3. Testing Tie-Breaker (Item 101 vs Item 102 at equal total units)...
 DECLARE
-    v_winner items.name%TYPE;
+    v_101       NUMBER;
+    v_102       NUMBER;
+    v_delta     NUMBER;
+    v_unit_cost items.unitcost%TYPE;
+    v_winner    items.name%TYPE;
 BEGIN
-    -- Item 101 starts at 10 shipped units; adding 40 ties it with Item 102 (50 units).
-    INSERT INTO shipments (shipmentid, itemid, supplierid, shipdate, quantity, totalcost)
-    VALUES (seq_shipments.NEXTVAL, 101, 201, SYSDATE, 40, 48000.00);
+    SELECT NVL(SUM(quantity), 0) INTO v_101 FROM shipments WHERE itemid = 101;
+    SELECT NVL(SUM(quantity), 0) INTO v_102 FROM shipments WHERE itemid = 102;
+    v_delta := v_102 - v_101;
+
+    IF v_delta > 0 THEN
+        SELECT unitcost INTO v_unit_cost FROM items WHERE itemid = 101;
+
+        INSERT INTO shipments (shipmentid, itemid, supplierid, shipdate, quantity, totalcost)
+        VALUES (seq_shipments.NEXTVAL, 101, 201, SYSDATE, v_delta, v_delta * v_unit_cost);
+    END IF;
 
     SELECT fn_most_shipped_item()
     INTO v_winner
     FROM dual;
 
     IF v_winner = 'Enterprise Laptop 15-inch' THEN
-        DBMS_OUTPUT.PUT_LINE('[PASS] Tie-breaker returned smallest ItemID (101): ' || v_winner);
+        DBMS_OUTPUT.PUT_LINE('[PASS] Tie-breaker returned smallest ItemID (101) at ' || v_102 || ' units each: ' || v_winner);
     ELSE
         DBMS_OUTPUT.PUT_LINE('[FAIL] Unexpected tie-breaker result: ' || v_winner);
     END IF;
