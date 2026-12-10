@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- File: sql/07_reporting/01_inventory_cursor_report.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Febronia (Reporting & Testing Lead)
+-- Assigned Member: Febronia (Reporting and Testing Lead)
 -- Branch: feature/reporting-tests
 -- Trello Task: DB-14
 -- Description: Explicit cursor FOR LOOP over joined query displaying each shipment
@@ -16,7 +16,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED;
 SET LINESIZE 200;
 SET PAGESIZE 50;
 
-PROMPT [07_REPORTING] Generating Shipments & Inventory Status Report...
+PROMPT [07_REPORTING] Generating Shipments and Inventory Status Report...
 
 DECLARE
     -- Cursor FOR LOOP over joined query (Shipments + Items + Suppliers)
@@ -43,7 +43,7 @@ DECLARE
     v_in_stock_count     NUMBER := 0;
 BEGIN
     DBMS_OUTPUT.PUT_LINE('===================================================================================================================');
-    DBMS_OUTPUT.PUT_LINE('                             WAREHOUSE SHIPMENTS & STOCK STATUS REPORT                                             ');
+    DBMS_OUTPUT.PUT_LINE('                             WAREHOUSE SHIPMENTS and STOCK STATUS REPORT                                             ');
     DBMS_OUTPUT.PUT_LINE('                                Generated: ' || TO_CHAR(SYSDATE, 'YYYY-MM-DD HH24:MI:SS'));
     DBMS_OUTPUT.PUT_LINE('===================================================================================================================');
     DBMS_OUTPUT.PUT_LINE(

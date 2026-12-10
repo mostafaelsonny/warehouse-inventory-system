@@ -12,9 +12,9 @@
     - ADMIN_OPTION = 'YES'  -> CREATE SESSION held by USER1
     - GRANTABLE    = 'YES'  -> SELECT on ITEMS held by USER2 (and made by USER1)
 
-Run AFTER `run_all.sql` completes. It verifies grants, then demonstrates Part (c)
-by changing USER2's password and lock state through MANAGER_USER. Edit the DEFINE
-lines first. Run only in the project development PDB.
+Run AFTER `run_all.sql` completes, from a SQL*Plus session connected as SYSDBA
+to FREEPDB1. This script reconnects as USER1 and USER2 to verify grants; it does
+not change USER2's password or account state. Part (c) is in sql/09_admin_audit/.
 ==============================================================================*/
 
 SET ECHO OFF
@@ -24,11 +24,8 @@ SET PAGESIZE 100
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 DEFINE conn     = "localhost:1521/FREEPDB1"
-DEFINE sys_pwd  = "CHANGE_ME_SYS_PASSWORD"
-DEFINE mgr_pwd  = "Mgr_Pass1234"
 DEFINE u1_pwd   = "User1_Pass1234"
 DEFINE u2_pwd   = "User2_Pass1234"
-DEFINE u2_new   = "User2_Pass5678"
 
 COLUMN grantee       FORMAT A15
 COLUMN privilege     FORMAT A22
@@ -42,9 +39,6 @@ COLUMN account_status FORMAT A15
 /*==============================================================================
   PART A - As DBA (SYS as SYSDBA): DBA_* views
 ==============================================================================*/
-SET ECHO OFF
-CONNECT sys/"&sys_pwd"@&conn AS SYSDBA
-SET ECHO ON
 SHOW CON_NAME
 
 PROMPT === A1. Accounts created for the project (and that USER2 is not locked) ===
@@ -114,36 +108,3 @@ PROMPT === C2. Object privileges USER2 RECEIVED (expect GRANTABLE = YES on ITEMS
 SELECT owner, table_name, privilege, grantable, grantor
 FROM   user_tab_privs_recd
 ORDER  BY table_name, privilege;
-
-/*==============================================================================
-  PART D - As MANAGER: Part (c) check
-==============================================================================*/
-SET ECHO OFF
-CONNECT manager_user/"&mgr_pwd"@&conn
-SET ECHO ON
-
-PROMPT === D1. Part (c): Manager modifies USER2 and leaves the account unlocked ===
-SET ECHO OFF
-ALTER USER user2 IDENTIFIED BY "&u2_new";
-ALTER USER user2 ACCOUNT LOCK;
-ALTER USER user2 ACCOUNT UNLOCK;
-SET ECHO ON
-
-PROMPT === D2. Current session of the Manager: username, SID, SERIAL# ===
-SELECT username, sid, serial#
-FROM   v$session
-WHERE  sid = SYS_CONTEXT('USERENV', 'SID');
-
-SET ECHO OFF
-CONNECT sys/"&sys_pwd"@&conn AS SYSDBA
-SET ECHO ON
-PROMPT === D3. Confirm USER2 is OPEN after the Manager's change ===
-SELECT username, account_status
-FROM   dba_users
-WHERE  username = 'USER2';
-
-SET ECHO OFF
-CONNECT user2/"&u2_new"@&conn
-SET ECHO ON
-PROMPT === E1. Confirm USER2 can connect after the password change ===
-SELECT USER AS username FROM dual;

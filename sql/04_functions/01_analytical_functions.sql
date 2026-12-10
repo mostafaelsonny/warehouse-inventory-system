@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- File: sql/04_functions/01_analytical_functions.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Rovan (Functions & Views Developer)
+-- Assigned Member: Rovan (Functions and Views Developer)
 -- Trello Task: DB-12
 -- Description: Contains the three analytical functions specified in Part (d):
 --              1. fn_avg_shipment_cost_by_category: Avg TotalCost by category (NVL 0)

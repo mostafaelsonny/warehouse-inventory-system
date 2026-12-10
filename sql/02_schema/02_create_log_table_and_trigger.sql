@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- File: sql/02_schema/02_create_log_table_and_trigger.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Monzer (Database Design & SQL Engineer)
+-- Assigned Member: Monzer (Database Design and SQL Engineer)
 -- Branch: feature/schema-tables
 -- Trello Task: DB-09
 -- Description: Creates SHIPMENTS_LOG auditing table and row-level trigger

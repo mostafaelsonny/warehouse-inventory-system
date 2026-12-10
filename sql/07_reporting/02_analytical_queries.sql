@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- File: sql/07_reporting/02_analytical_queries.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Febronia (Reporting & Testing Lead)
+-- Assigned Member: Febronia (Reporting and Testing Lead)
 -- Branch: feature/reporting-tests
 -- Trello Task: DB-14
 -- Description: Additional analytical query per Part (g) joining SUPPLIERS and

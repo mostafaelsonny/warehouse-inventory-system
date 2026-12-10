@@ -1,11 +1,11 @@
 -- ==============================================================================
 -- File: sql/02_schema/01_create_tables.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Monzer (Database Design & SQL Engineer)
+-- Assigned Member: Monzer (Database Design and SQL Engineer)
 -- Branch: feature/schema-tables
 -- Trello Task: DB-08
 -- Description: DDL script executed by USER1 creating ITEMS, SUPPLIERS, SHIPMENTS
---              with exact names/types per General Rules Section 3 & Project 14:
+--              with exact names/types per General Rules Section 3 and Project 14:
 --              - Suppliers.Phone VARCHAR2(20)
 --              - Money columns (UnitCost, TotalCost) NUMBER(10,2)
 --              - Shipments.ShipDate DATE DEFAULT SYSDATE

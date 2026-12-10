@@ -13,11 +13,10 @@
   Object grants : applied by data/procedure scripts after objects exist
   Part (c)      : demonstrated separately in privilege_verification.sql
 
-  HOW TO RUN (SQL*Plus): from the repository root, run:
-      <Oracle Home>\bin\sqlplus.exe /nolog
+  HOW TO RUN (SQL*Plus): connect to FREEPDB1 as SYSDBA, then run this file:
+      <Oracle Home>\bin\sqlplus.exe sys/<password>@localhost:1521/FREEPDB1 AS SYSDBA
       SQL> @sql/01_security/01_security_setup.sql
-  Replace <Oracle Home> with the installed Oracle home path if sqlplus is
-  not on PATH.
+  This script uses the current SYSDBA session and does not reconnect as SYS.
   IMPORTANT: everything runs inside the PDB FREEPDB1, never CDB$ROOT.
   This bootstrap drops the project's MANAGER_USER, USER1, USER2, and role
   before recreating them. Run only in the project's development PDB. Edit the
@@ -34,14 +33,9 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 -- Connection settings and (test-only) passwords
 -- ----------------------------------------------------------------------------
 DEFINE conn     = "localhost:1521/FREEPDB1"
-DEFINE sys_pwd  = "CHANGE_ME_SYS_PASSWORD"
 DEFINE mgr_pwd  = "Mgr_Pass1234"
 DEFINE u1_pwd   = "User1_Pass1234"
 DEFINE u2_pwd   = "User2_Pass1234"
-
-SET ECHO OFF
-CONNECT sys/"&sys_pwd"@&conn AS SYSDBA
-SET ECHO ON
 
 /*==============================================================================
   STAGE 1 - DBA (SYS as SYSDBA @ FREEPDB1)

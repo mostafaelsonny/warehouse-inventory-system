@@ -1,16 +1,16 @@
 -- ==============================================================================
 -- File: sql/03_data/01_seed_reference_data.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Monzer (User 1 data) & Yousef (User 2 shipment inserts)
+-- Assigned Member: Monzer (User 1 data) and Yousef (User 2 shipment inserts)
 -- Branch: feature/schema-tables
 -- Trello Task: DB-11
--- Description: Enforces exact General Rules Section 2 & Project 14 sequence:
---              1) USER1 inserts reference data (Suppliers & Items) + grants
+-- Description: Enforces exact General Rules Section 2 and Project 14 sequence:
+--              1) USER1 inserts reference data (Suppliers and Items) + grants
 --              2) USER2 connects and inserts >= 5 valid rows into SHIPMENTS
 --              3) USER1 marks Item 105 as IsDiscontinued = 1 AFTER shipments load
 -- ==============================================================================
 
-PROMPT [03_DATA] Step 1 (USER1): Loading Reference Data (Suppliers & Items)...
+PROMPT [03_DATA] Step 1 (USER1): Loading Reference Data (Suppliers and Items)...
 
 -- Precondition: Connected as USER1 on FREEPDB1
 -- 1. Suppliers Data (Loaded by User 1 - at least 5 rows)
@@ -56,7 +56,7 @@ VALUES (seq_items.NEXTVAL, 'Heavy Duty Metal Storage Rack', 'Storage', 320.00, 4
 
 COMMIT;
 
--- Grant required object privileges to USER2 (including WITH GRANT OPTION & sequence access)
+-- Grant required object privileges to USER2 (including WITH GRANT OPTION and sequence access)
 GRANT SELECT ON items TO user2 WITH GRANT OPTION;
 GRANT SELECT ON suppliers TO user2;
 GRANT SELECT, INSERT, UPDATE ON shipments TO user2;
