@@ -1,13 +1,13 @@
 -- ==============================================================================
 -- File: sql/10_tests/01_automated_test_suite.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Febronia (Testing Lead) & Ebrahim
+-- Assigned Member: Febronia (Testing Lead) and Ebrahim
 -- Branch: feature/reporting-tests
--- Trello Task: DB-17 & DB-20
+-- Trello Task: DB-17 and DB-20
 -- Description: Automated verification script testing all components:
 --              - Analytical functions via DUAL
---              - Valid REGISTER_SHIPMENT call & stock increment
---              - Negative tests: Discontinued item (ORA-20001) & Invalid qty (ORA-20002)
+--              - Valid REGISTER_SHIPMENT call and stock increment
+--              - Negative tests: Discontinued item (ORA-20001) and Invalid qty (ORA-20002)
 --              - Trigger audit verification in SHIPMENTS_LOG
 --              - Relational Views output
 -- ==============================================================================
@@ -16,7 +16,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED;
 
 PROMPT [10_TESTS] Running Automated Verification Test Suite...
 
--- Test 1: Calling Analytical Functions via DUAL (Section 5 & General Rules §4)
+-- Test 1: Calling Analytical Functions via DUAL (Section 5 and General Rules §4)
 PROMPT 1. Testing Analytical Functions...
 SELECT fn_avg_shipment_cost_by_category('Electronics') AS avg_cost_electronics FROM dual;
 SELECT fn_avg_shipment_cost_by_category('NonExistentCategory') AS avg_cost_zero FROM dual;
@@ -68,7 +68,7 @@ EXCEPTION
 END;
 /
 
--- Test 4: Negative Tests: Invalid Quantity (Qty = 0 & Qty = -5 -> ORA-20002)
+-- Test 4: Negative Tests: Invalid Quantity (Qty = 0 and Qty = -5 -> ORA-20002)
 PROMPT 4. Testing Exception on Zero and Negative Quantity (ORA-20002)...
 BEGIN
     register_shipment(
@@ -104,8 +104,8 @@ EXCEPTION
 END;
 /
 
--- Test 5: Negative Tests: Non-Existent Item (ORA-20003) & Supplier (ORA-20004)
-PROMPT 5. Testing Exceptions on Missing Item (ORA-20003) & Missing Supplier (ORA-20004)...
+-- Test 5: Negative Tests: Non-Existent Item (ORA-20003) and Supplier (ORA-20004)
+PROMPT 5. Testing Exceptions on Missing Item (ORA-20003) and Missing Supplier (ORA-20004)...
 BEGIN
     register_shipment(
         p_item_id     => 9999,
@@ -140,7 +140,7 @@ EXCEPTION
 END;
 /
 
--- Test 6: Demonstrating Trigger UPDATE Action & Verifying Audit Log (Part k)
+-- Test 6: Demonstrating Trigger UPDATE Action and Verifying Audit Log (Part k)
 PROMPT 6. Demonstrating Trigger UPDATE Event and Verifying SHIPMENTS_LOG...
 UPDATE shipments
 SET quantity = quantity
@@ -157,7 +157,7 @@ PROMPT 7. Verifying Relational Views...
 SELECT * FROM v_shipments_details ORDER BY shipmentid;
 SELECT * FROM v_shipments_summary ORDER BY category;
 
--- Test 8: Verifying USER2 EXECUTE Privilege on user1.register_shipment (Part a & e)
+-- Test 8: Verifying USER2 EXECUTE Privilege on user1.register_shipment (Part a and e)
 PROMPT 8. Testing USER2 Execution of user1.register_shipment...
 SET ECHO OFF;
 CONNECT user2/User2_Pass1234@localhost:1521/FREEPDB1

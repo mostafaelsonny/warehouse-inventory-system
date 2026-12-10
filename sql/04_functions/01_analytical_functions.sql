@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- File: sql/04_functions/01_analytical_functions.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Rovan (Functions & Views Developer)
+-- Assigned Member: Rovan (Functions and Views Developer)
 -- Branch: feature/functions-views
 -- Trello Task: DB-12
 -- Description: Contains the three analytical functions specified in Part (d):

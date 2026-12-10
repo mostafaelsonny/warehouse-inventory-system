@@ -1,16 +1,16 @@
 -- ==============================================================================
 -- File: sql/03_data/01_seed_reference_data.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Monzer (User 1 data) & Yousef (User 2 shipment inserts)
+-- Assigned Member: Monzer (User 1 data) and Yousef (User 2 shipment inserts)
 -- Branch: feature/schema-tables
 -- Trello Task: DB-11
--- Description: Enforces exact General Rules Section 2 & Project 14 sequence:
---              1) USER1 inserts reference data (Suppliers & Items) + grants
+-- Description: Enforces exact General Rules Section 2 and Project 14 sequence:
+--              1) USER1 inserts reference data (Suppliers and Items) + grants
 --              2) USER2 connects and inserts >= 5 valid rows into SHIPMENTS
 --              3) USER1 marks Item 105 as IsDiscontinued = 1 AFTER shipments load
 -- ==============================================================================
 
-PROMPT [03_DATA] Step 1 (USER1): Loading Reference Data (Suppliers & Items)...
+PROMPT [03_DATA] Step 1 (USER1): Loading Reference Data (Suppliers and Items)...
 
 -- Precondition: Connected as USER1 on FREEPDB1
 -- 1. Suppliers Data (Loaded by User 1 - at least 5 rows)
@@ -30,27 +30,33 @@ INSERT INTO suppliers (supplierid, name, phone)
 VALUES (seq_suppliers.NEXTVAL, 'Prime Office Solutions', '+20-105-555-6666');
 
 -- 2. Items Data (Loaded by User 1 - at least 5 rows)
+-- In Stock
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Enterprise Laptop 15-inch', 'Electronics', 1200.00, 25, 0); -- In Stock
+VALUES (seq_items.NEXTVAL, 'Enterprise Laptop 15-inch', 'Electronics', 1200.00, 25, 0);
 
+-- Low Stock
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Wireless Ergonomic Mouse', 'Electronics', 35.00, 15, 0);   -- Low Stock
+VALUES (seq_items.NEXTVAL, 'Wireless Ergonomic Mouse', 'Electronics', 35.00, 15, 0);
 
+-- In Stock
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Executive Mesh Office Chair', 'Furniture', 250.00, 30, 0); -- In Stock
+VALUES (seq_items.NEXTVAL, 'Executive Mesh Office Chair', 'Furniture', 250.00, 30, 0);
 
+-- Low Stock
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Standing Desk Converter 36', 'Furniture', 180.00, 8, 0);   -- Low Stock
+VALUES (seq_items.NEXTVAL, 'Standing Desk Converter 36', 'Furniture', 180.00, 8, 0);
 
+-- Discontinued Candidate
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Legacy Dot-Matrix Printer', 'Electronics', 400.00, 5, 0);  -- Discontinued Candidate
+VALUES (seq_items.NEXTVAL, 'Legacy Dot-Matrix Printer', 'Electronics', 400.00, 5, 0);
 
+-- In Stock
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Heavy Duty Metal Storage Rack', 'Storage', 320.00, 40, 0); -- In Stock
+VALUES (seq_items.NEXTVAL, 'Heavy Duty Metal Storage Rack', 'Storage', 320.00, 40, 0);
 
 COMMIT;
 
--- Grant required object privileges to USER2 (including WITH GRANT OPTION & sequence access)
+-- Grant required object privileges to USER2 (including WITH GRANT OPTION and sequence access)
 GRANT SELECT ON items TO user2 WITH GRANT OPTION;
 GRANT SELECT ON suppliers TO user2;
 GRANT SELECT, INSERT, UPDATE ON shipments TO user2;
