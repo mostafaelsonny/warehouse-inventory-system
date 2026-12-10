@@ -13,11 +13,13 @@
   Object grants : applied by data/procedure scripts after objects exist
   Part (c)      : demonstrated separately in privilege_verification.sql
 
-  HOW TO RUN (SQL Developer): open this file, press F5 (Run Script).
+  HOW TO RUN (SQL*Plus): from the repository root, run:
+      sqlplus /nolog
+      SQL> @sql/01_security/01_security_setup.sql
   IMPORTANT: everything runs inside the PDB FREEPDB1, never CDB$ROOT.
   This bootstrap drops the project's MANAGER_USER, USER1, USER2, and role
   before recreating them. Run only in the project's development PDB. Edit the
-  DEFINE lines below. Do NOT commit real passwords to GitHub.
+  DEFINE lines below locally. Do NOT commit real passwords to GitHub.
 ==============================================================================*/
 
 SET ECHO OFF
