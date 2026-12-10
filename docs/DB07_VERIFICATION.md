@@ -15,16 +15,17 @@
 | USER1 created and dropped `DB07_USER1_DDL_TEST` | PASS |
 | USER1 granted `SELECT ON ITEMS` to USER2 with `GRANTABLE=YES` | PASS |
 | USER2 received the expected table privileges and could reconnect | PASS |
-| Manager changed USER2's password, locked/unlocked the account, and left it `OPEN` | PASS |
+| Manager altered USER2's quota without changing the shared password; USER2 remained `OPEN` and reconnected | PASS |
 | Manager session query returned username, SID, and SERIAL# | PASS |
 | `run_all.sql` completed and its automated suite emitted no failing checks | PASS |
+| DB-16 dictionary audit found every project object `VALID` | PASS |
 
 ## How the local run was performed
 
-The database was a newly installed local development instance. To avoid putting the SYS password in the repository or SQL*Plus logs, the local run used a temporary copy of the setup and verification scripts with the SYS connection switched to Windows OS authentication. The committed scripts were not changed for that local workaround; they retain the `sys_pwd` placeholder for the operator to set locally.
+The database is a local development instance. The pipeline was run from a SQL*Plus session connected locally as SYSDBA and switched to `FREEPDB1`; the setup script uses that existing session, so no SYS password is stored in or echoed by the script.
 
-The SQL*Plus run exposed six item-seed statements whose trailing inline comments prevented SQL*Plus from executing them. Those comments were moved above their statements in `sql/03_data/01_seed_reference_data.sql`; the full pipeline then passed, including USER2 shipment inserts.
+The full `run_all.sql` pipeline completed with no unexpected `ORA-` or `SP2-` errors. The separate privilege verification and both DB-16 scripts also completed successfully. `alter_user_audit.sql` changes USER2's quota (as allowed by Part (c)) and reconnects with the unchanged `User2_Pass1234` password. `session_profiling.sql` returned the Manager session and reported every counted object as valid.
 
 ## Screenshot evidence
 
-The Trello card requests screenshots of the execution and connection checks. This report records the SQL*Plus results, but screenshot files have not been attached to the PR.
+The Trello cards request screenshots. SQL*Plus output has been captured in local verification logs; screenshot files have not been attached to the PR yet.
