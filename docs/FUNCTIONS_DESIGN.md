@@ -194,11 +194,13 @@ Using the approved seed/historical dataset in `sql/03_data/01_seed_reference_dat
 | 1 | 101 | Enterprise Laptop 15-inch | Electronics | 201 | 10 | 12,000.00 |
 | 2 | 102 | Wireless Ergonomic Mouse | Electronics | 202 | 50 | 1,750.00 |
 | 3 | 103 | Executive Mesh Office Chair | Furniture | 203 | 12 | 3,000.00 |
-| 4 | 104 | Standing Desk Converter 36-inch | Furniture | 204 | 8 | 1,440.00 |
-| 5 | 105 | Legacy Dot-Matrix Receipt Printer | Electronics | 202 | 5 | 2,000.00 |
+| 4 | 104 | Standing Desk Converter 36 | Furniture | 204 | 8 | 1,440.00 |
+| 5 | 105 | Legacy Dot-Matrix Printer | Electronics | 202 | 5 | 2,000.00 |
 | 6 | 106 | Heavy Duty Metal Storage Rack | Storage | 205 | 20 | 6,400.00 |
 
 ### Verification Cases
+
+Expected outputs are computed on the six seeded shipments, before the automated test suite runs. *(After a full `@run_all.sql` execution, `sql/10_tests/01_automated_test_suite.sql` commits an additional shipment for Item `101`, Supplier `201`, Quantity `15`, `TotalCost = 18,000.00`, so `'Electronics'` returns `8437.50`, Supplier `201` returns `30000`, and `fn_most_shipped_item` still returns `'Wireless Ergonomic Mouse'` since `25 < 50`.)*
 
 | Test ID | Target Function | Input / Scenario | Mathematical Check | Expected Output |
 | :--- | :--- | :--- | :--- | :--- |
@@ -228,7 +230,7 @@ During repository inspection, naming differences were found between the **DB-05*
 | Empty Table Return | `'NO SHIPMENTS'` | `'NO_SHIPMENTS_FOUND'` |
 | Local Variable Type / Rounding | Raw `NUMBER` (`AVG`/`SUM`) | `shipments.totalcost%TYPE` / `NUMBER(14,2)` with `ROUND(..., 2)` |
 
-**Resolution:** This design document standardizes all planned PL/SQL signatures, references, and `TC-F3-03` on the canonical long names (`fn_avg_shipment_cost_by_category`, `fn_total_shipment_cost_by_supplier`, `fn_most_shipped_item`) and `'NO_SHIPMENTS_FOUND'` so `DB-12`, `DB-17`, `DB-20`, and `DB-24` remain consistent without altering any `.sql` files in this PR (only the `DB-05` Trello card text needs updating by the lead if desired).
+**Resolution:** This design document standardizes all planned PL/SQL signatures, references, and `TC-F3-03` on the canonical long names (`fn_avg_shipment_cost_by_category`, `fn_total_shipment_cost_by_supplier`, `fn_most_shipped_item`) and `'NO_SHIPMENTS_FOUND'` (matching the updated `DB-05` and `DB-12` Trello cards, `sql/04_functions/01_analytical_functions.sql`, and `sql/10_tests/01_automated_test_suite.sql`) so `DB-12`, `DB-17`, `DB-20`, and `DB-24` remain consistent without altering any `.sql` files in this PR.
 
 ---
 
