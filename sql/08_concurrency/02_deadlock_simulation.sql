@@ -9,11 +9,11 @@
 -- ==============================================================================
 
 PROMPT ==============================================================================
-PROMPT [08_CONCURRENCY] Part (j): Deadlock Demo (SHIPMENTS & ITEMS -> ORA-00060)
+PROMPT [08_CONCURRENCY] Part (j): Deadlock Demo (SHIPMENTS and ITEMS -> ORA-00060)
 PROMPT ==============================================================================
 
 /*
--- INSTRUCTIONS FOR LIVE DEADLOCK DEMO (General Rules Section 5 & Project 14 Part j):
+-- INSTRUCTIONS FOR LIVE DEADLOCK DEMO (General Rules Section 5 and Project 14 Part j):
 -- Ensure no uncommitted transactions exist before starting.
 -- Row A = SHIPMENTS(shipmentid = 1001), Row R = ITEMS(itemid = 101).
 

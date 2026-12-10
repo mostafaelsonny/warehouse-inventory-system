@@ -1,11 +1,11 @@
 -- ==============================================================================
 -- File: sql/06_views/01_relational_views.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Rovan (Functions & Views Developer)
+-- Assigned Member: Rovan (Functions and Views Developer)
 -- Branch: feature/functions-views
 -- Trello Task: DB-15
 -- Description: Implements relational views specified in Part (h):
---              1. V_Shipments_DETAILS: Shipments with Item Name, Category & Supplier Name
+--              1. V_Shipments_DETAILS: Shipments with Item Name, Category and Supplier Name
 --              2. V_Shipments_SUMMARY: Number of shipments, total Quantity and
 --                 total TotalCost per Item Category
 -- ==============================================================================

@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- File: sql/08_concurrency/01_row_level_blocking_demo.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Members: Mostafa (Session A Lead) & Yousef (Monitor / Session B)
+-- Assigned Members: Mostafa (Session A Lead) and Yousef (Monitor / Session B)
 -- Branch: feature/integration-pipeline
 -- Trello Task: DB-22
 -- Description: Interactive guide for demonstrating Oracle Row-Level Blocking on
@@ -13,7 +13,7 @@ PROMPT [08_CONCURRENCY] Part (i): Row-Level Blocking Demo on SHIPMENTS
 PROMPT ==============================================================================
 
 /*
--- INSTRUCTIONS FOR LIVE DEMO (General Rules Section 5 & Project 14 Part i):
+-- INSTRUCTIONS FOR LIVE DEMO (General Rules Section 5 and Project 14 Part i):
 -- Open 3 separate SQL*Plus / SQL Developer sessions connecting to FREEPDB1.
 
 -- SESSION A (Terminal 1 - USER1 / Blocker):

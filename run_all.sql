@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- Master Script: run_all.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Mostafa (Team Leader & Project Manager)
+-- Assigned Member: Mostafa (Team Leader and Project Manager)
 -- Branch: feature/integration-pipeline
 -- Trello Task: DB-19
 -- Description: End-to-end automated deployment pipeline enforcing:
@@ -27,7 +27,7 @@ PROMPT =========================================================================
 PROMPT >>> STARTING WAREHOUSE INVENTORY SYSTEM AUTOMATED PIPELINE <<<
 PROMPT ==============================================================================
 
-PROMPT 1. [SECURITY SETUP] Creating Manager Role, Manager User, USER1 & USER2...
+PROMPT 1. [SECURITY SETUP] Creating Manager Role, Manager User, USER1 and USER2...
 -- Executes Step 1 (SYSDBA) -> Step 2 (MANAGER_USER) -> Step 3 (USER1)
 @@sql/01_security/01_security_setup.sql
 
@@ -37,7 +37,7 @@ PROMPT 2. [SCHEMA DDL] Creating tables, constraints, sequences, and indexes as U
 PROMPT 3. [AUDIT LOGGING] Creating SHIPMENTS_LOG table and trigger as USER1...
 @@sql/02_schema/02_create_log_table_and_trigger.sql
 
-PROMPT 4. [DATA INGESTION] Loading reference data (USER1), shipments (USER2), & discontinued update (USER1)...
+PROMPT 4. [DATA INGESTION] Loading reference data (USER1), shipments (USER2), and discontinued update (USER1)...
 @@sql/03_data/01_seed_reference_data.sql
 
 PROMPT 5. [FUNCTIONS] Compiling analytical functions as USER1...
