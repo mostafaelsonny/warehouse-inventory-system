@@ -30,23 +30,29 @@ INSERT INTO suppliers (supplierid, name, phone)
 VALUES (seq_suppliers.NEXTVAL, 'Prime Office Solutions', '+20-105-555-6666');
 
 -- 2. Items Data (Loaded by User 1 - at least 5 rows)
+-- In Stock
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Enterprise Laptop 15-inch', 'Electronics', 1200.00, 25, 0); -- In Stock
+VALUES (seq_items.NEXTVAL, 'Enterprise Laptop 15-inch', 'Electronics', 1200.00, 25, 0);
 
+-- Low Stock
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Wireless Ergonomic Mouse', 'Electronics', 35.00, 15, 0);   -- Low Stock
+VALUES (seq_items.NEXTVAL, 'Wireless Ergonomic Mouse', 'Electronics', 35.00, 15, 0);
 
+-- In Stock
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Executive Mesh Office Chair', 'Furniture', 250.00, 30, 0); -- In Stock
+VALUES (seq_items.NEXTVAL, 'Executive Mesh Office Chair', 'Furniture', 250.00, 30, 0);
 
+-- Low Stock
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Standing Desk Converter 36', 'Furniture', 180.00, 8, 0);   -- Low Stock
+VALUES (seq_items.NEXTVAL, 'Standing Desk Converter 36', 'Furniture', 180.00, 8, 0);
 
+-- Discontinued Candidate
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Legacy Dot-Matrix Printer', 'Electronics', 400.00, 5, 0);  -- Discontinued Candidate
+VALUES (seq_items.NEXTVAL, 'Legacy Dot-Matrix Printer', 'Electronics', 400.00, 5, 0);
 
+-- In Stock
 INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued)
-VALUES (seq_items.NEXTVAL, 'Heavy Duty Metal Storage Rack', 'Storage', 320.00, 40, 0); -- In Stock
+VALUES (seq_items.NEXTVAL, 'Heavy Duty Metal Storage Rack', 'Storage', 320.00, 40, 0);
 
 COMMIT;
 
