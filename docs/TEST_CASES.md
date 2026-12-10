@@ -51,8 +51,8 @@ During Day 1 QA review aligned with the updated `develop` contract (`b2f6195`), 
 1. **CLOSED in PR #9:** `sql/07_reporting/02_analytical_queries.sql` added in PR #9.
 2. **CLOSED in `f9a44fe`:** `sql/10_tests/01_automated_test_suite.sql` now covers negative quantity (`-5`), non-existent item (`-20003`, lines 107-121) and non-existent supplier (`-20004`, lines 122-138).
 3. **CLOSED in `f9a44fe`:** the suite runs `UPDATE shipments` (line 145) and verifies both the `INSERT` and the `UPDATE` rows in `SHIPMENTS_LOG`.
-4. **Missing Part (c), Privilege Verification & Remaining `USER2` Grants (`DB-07` / `DB-13` / `DB-16`):**
-   - `sql/01_security/privilege_verification.sql` and `sql/09_admin_audit/` (`alter_user_audit.sql`, `session_profiling.sql`) still need to be added on `feature/security-setup` (note: `privilege_verification.sql` exists on Yousef's branch (#7) but is not on `develop` yet, and `sql/09_admin_audit/` does not exist anywhere yet).
+4. **CLOSED in PR #7 (`7897622`) — Part (c), Privilege Verification & Remaining `USER2` Grants (`DB-07` / `DB-13` / `DB-16`):**
+   - **CLOSED in PR #7:** `sql/01_security/privilege_verification.sql` and `sql/09_admin_audit/` (`alter_user_audit.sql`, `session_profiling.sql`) are now merged into `develop`.
    - `SHIPMENTS_LOG`: no `USER2` privilege is needed. The trigger runs with its owner's rights (General Rules §4, `docs/DATABASE_DESIGN.md` line 60), so `TRG-01` is demonstrated as `USER1`.
    - **CLOSED in `f9a44fe`:** `GRANT EXECUTE ON register_shipment TO user2;` now sits at the end of `sql/05_procedures/01_register_shipment.sql` (line 80), and `run_all.sql` contains no `GRANT` statements at all.
 
