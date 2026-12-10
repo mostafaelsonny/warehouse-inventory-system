@@ -48,7 +48,7 @@ This document serves as the team's single verification matrix from Day 1 through
 
 During Day 1 QA review aligned with the updated `develop` contract (`b2f6195`), the following items remain open for follow-up:
 
-1. **Missing Part (g) Script (`DB-14`):** `sql/07_reporting/02_analytical_queries.sql` does not exist yet in `develop`.
+1. **CLOSED in PR #9:** `sql/07_reporting/02_analytical_queries.sql` added in PR #9.
 2. **CLOSED in `f9a44fe`:** `sql/10_tests/01_automated_test_suite.sql` now covers negative quantity (`-5`), non-existent item (`-20003`, lines 107-121) and non-existent supplier (`-20004`, lines 122-138).
 3. **CLOSED in `f9a44fe`:** the suite runs `UPDATE shipments` (line 145) and verifies both the `INSERT` and the `UPDATE` rows in `SHIPMENTS_LOG`.
 4. **Missing Part (c), Privilege Verification & Remaining `USER2` Grants (`DB-07` / `DB-13` / `DB-16`):**
