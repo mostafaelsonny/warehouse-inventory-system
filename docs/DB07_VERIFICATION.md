@@ -1,8 +1,8 @@
 # DB-07 Runtime Verification
 
-**Run date:** 2026-12-10  
-**Database:** Oracle AI Database 26ai Free, release 23.26.4.0.0  
-**Container:** `FREEPDB1`  
+**Run date:** 2026-12-10
+**Database:** Oracle AI Database 26ai Free, release 23.26.4.0.0
+**Container:** `FREEPDB1`
 **Client:** SQL*Plus 23.26.4.0.0
 
 ## Results
