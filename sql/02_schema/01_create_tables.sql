@@ -12,17 +12,27 @@
 -- ==============================================================================
 
 PROMPT [02_SCHEMA] Creating Relational Schema Tables as USER1...
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK;
+SET SERVEROUTPUT ON SIZE UNLIMITED;
 
--- Drop tables/sequences safely if already exist
+-- Drop each object independently; only "not found" errors are safe to ignore.
+DECLARE
+    PROCEDURE drop_if_exists(p_statement VARCHAR2) IS
+    BEGIN
+        EXECUTE IMMEDIATE p_statement;
+    EXCEPTION
+        WHEN OTHERS THEN
+            IF SQLCODE NOT IN (-942, -2289) THEN
+                RAISE;
+            END IF;
+    END drop_if_exists;
 BEGIN
-    EXECUTE IMMEDIATE 'DROP TABLE shipments CASCADE CONSTRAINTS';
-    EXECUTE IMMEDIATE 'DROP TABLE items CASCADE CONSTRAINTS';
-    EXECUTE IMMEDIATE 'DROP TABLE suppliers CASCADE CONSTRAINTS';
-    EXECUTE IMMEDIATE 'DROP SEQUENCE seq_items';
-    EXECUTE IMMEDIATE 'DROP SEQUENCE seq_suppliers';
-    EXECUTE IMMEDIATE 'DROP SEQUENCE seq_shipments';
-EXCEPTION
-    WHEN OTHERS THEN NULL;
+    drop_if_exists('DROP TABLE shipments CASCADE CONSTRAINTS');
+    drop_if_exists('DROP TABLE items CASCADE CONSTRAINTS');
+    drop_if_exists('DROP TABLE suppliers CASCADE CONSTRAINTS');
+    drop_if_exists('DROP SEQUENCE seq_items');
+    drop_if_exists('DROP SEQUENCE seq_suppliers');
+    drop_if_exists('DROP SEQUENCE seq_shipments');
 END;
 /
 
@@ -74,5 +84,46 @@ CREATE INDEX idx_shipments_itemid ON shipments (itemid);
 CREATE INDEX idx_shipments_supplierid ON shipments (supplierid);
 CREATE INDEX idx_shipments_date ON shipments (shipdate);
 CREATE INDEX idx_items_category ON items (category);
+
+PROMPT [02_SCHEMA] Verifying six constraint rejections...
+DECLARE
+    PROCEDURE expect_ora(p_code NUMBER, p_label VARCHAR2, p_sql VARCHAR2) IS
+    BEGIN
+        EXECUTE IMMEDIATE p_sql;
+        RAISE_APPLICATION_ERROR(-20098, p_label || ': the constraint accepted the row.');
+    EXCEPTION
+        WHEN OTHERS THEN
+            IF SQLCODE = -20098 THEN
+                RAISE;
+            ELSIF SQLCODE <> p_code THEN
+                RAISE_APPLICATION_ERROR(
+                    -20097,
+                    p_label || ': expected ' || p_code || ', got ' || SQLCODE || ' ' || SQLERRM
+                );
+            END IF;
+            DBMS_OUTPUT.PUT_LINE('[PASS] ' || p_label || ' rejected the row with ' || p_code || '.');
+    END expect_ora;
+BEGIN
+    -- Literal IDs avoid consuming sequence values used by the seed data and tests.
+    EXECUTE IMMEDIATE 'INSERT INTO suppliers (supplierid, name, phone) VALUES (9005, ''Probe Supplier'', ''+20-100-000-0001'')';
+    EXECUTE IMMEDIATE 'INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued) VALUES (9007, ''Probe Item'', ''Test'', 1, 1, 0)';
+
+    expect_ora(-2290, 'chk_items_cost (unitcost = -50)',
+        'INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued) VALUES (9001, ''P'', ''Test'', -50, 1, 0)');
+    expect_ora(-2290, 'chk_items_stock (stockquantity = -1)',
+        'INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued) VALUES (9002, ''P'', ''Test'', 1, -1, 0)');
+    expect_ora(-2290, 'chk_items_discontinued (isdiscontinued = 2)',
+        'INSERT INTO items (itemid, name, category, unitcost, stockquantity, isdiscontinued) VALUES (9003, ''P'', ''Test'', 1, 1, 2)');
+    expect_ora(-2290, 'chk_shipments_qty (quantity = 0)',
+        'INSERT INTO shipments (shipmentid, itemid, supplierid, quantity, totalcost) VALUES (9004, 9007, 9005, 0, 10)');
+    expect_ora(-2291, 'fk_shipments_item (itemid 99999)',
+        'INSERT INTO shipments (shipmentid, itemid, supplierid, quantity, totalcost) VALUES (9008, 99999, 9005, 1, 10)');
+    expect_ora(-1, 'uq_suppliers_phone (duplicate phone)',
+        'INSERT INTO suppliers (supplierid, name, phone) VALUES (9006, ''P2'', ''+20-100-000-0001'')');
+END;
+/
+
+ROLLBACK;
+PROMPT [02_SCHEMA] Constraint probes complete: six rejections verified, no rows kept.
 
 PROMPT [02_SCHEMA] Tables, sequences, and indexes created successfully!
