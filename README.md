@@ -1,6 +1,6 @@
 # 📦 Warehouse Inventory System (Oracle Database 2 Project)
 
-[![Database](https://img.shields.io/badge/Oracle-23ai%20%7C%2021c%20%7C%2019c-F80000?logo=oracle&logoColor=white)](https://www.oracle.com/database/)
+[![Database](https://img.shields.io/badge/Oracle-26ai%20Free%20verified-F80000?logo=oracle&logoColor=white)](https://www.oracle.com/database/)
 [![Trello Board](https://img.shields.io/badge/Trello-Sprint%20Board-0052CC?logo=trello&logoColor=white)](https://trello.com/b/gDM77eYl/db-warehouse-inventory-system-7-day-sprint)
 [![Git Flow](https://img.shields.io/badge/GitFlow-main%20%7C%20develop-black?logo=git)](CONTRIBUTING.md)
 [![License](https://img.shields.io/badge/Academic-Project%2014-success)](#)
@@ -68,7 +68,8 @@ warehouse-inventory-system/
 ## 🚀 Quick Start & Deployment Guide
 
 ### Prerequisites
-- **Oracle Database:** 23ai Free, 21c XE, or 19c Enterprise Edition.
+- **Verified Oracle environment:** Oracle AI Database 26ai Free, release 23.26.4.0.0, with SQL*Plus 23.26.4.0.0 on `FREEPDB1`.
+- **Other intended targets:** 23ai Free, 21c XE, or 19c Enterprise Edition; these were not used for the recorded verification run.
 - **Pluggable Database:** Connected to `FREEPDB1` (or `XEPDB1`).
 - **Client Tools:** SQL*Plus, SQL Developer, DBeaver, or VS Code Oracle Developer Tools.
 
