@@ -1,7 +1,7 @@
 # 📦 Warehouse Inventory System (Oracle Database 2 Project)
 
 [![Database](https://img.shields.io/badge/Oracle-23ai%20%7C%2021c%20%7C%2019c-F80000?logo=oracle&logoColor=white)](https://www.oracle.com/database/)
-[![Trello Board](https://img.shields.io/badge/Trello-Sprint%20Board-0052CC?logo=trello&logoColor=white)](https://trello.com/b/6b0c7c4a6a7521de1ef01475)
+[![Trello Board](https://img.shields.io/badge/Trello-Sprint%20Board-0052CC?logo=trello&logoColor=white)](https://trello.com/b/gDM77eYl/db-warehouse-inventory-system-7-day-sprint)
 [![Git Flow](https://img.shields.io/badge/GitFlow-main%20%7C%20develop-black?logo=git)](CONTRIBUTING.md)
 [![License](https://img.shields.io/badge/Academic-Project%2014-success)](#)
 
@@ -44,7 +44,8 @@ warehouse-inventory-system/
 ├── run_all.sql                     # Master deployment script (Automated Pipeline)
 ├── docs/                           # Documentation & Specifications
 │   ├── specs/                      # Academic specifications and Section lab manuals
-│   ├── erd/                        # Entity Relationship Diagram & Schema maps
+│   ├── ERD.png                     # Entity Relationship Diagram (DB-03)
+│   ├── DATABASE_DESIGN.md          # Canonical data dictionary & table contracts
 │   ├── reports/                    # Sprint logs, testing matrices, and meeting minutes
 │   └── screenshots/                # Visual verification evidence (Parts a-j)
 ├── sql/                            # Modular SQL & PL/SQL Source Scripts
@@ -72,9 +73,9 @@ warehouse-inventory-system/
 - **Client Tools:** SQL*Plus, SQL Developer, DBeaver, or VS Code Oracle Developer Tools.
 
 ### One-Click Automated Deployment
-1. Open your terminal or SQL*Plus connected to your Pluggable Database as `user1` (or `SYSDBA`):
+1. Open your terminal or SQL*Plus connected to your Pluggable Database as `SYSDBA` (the pipeline automatically switches sessions across `SYSDBA` ➔ `MANAGER_USER` ➔ `USER1` ➔ `USER2` ➔ `USER1` per General Rules §2):
    ```sql
-   CONN user1/User1_Pass1234@localhost:1521/FREEPDB1
+   CONN sys/<password>@localhost:1521/FREEPDB1 AS SYSDBA
    ```
 2. Run the master pipeline script:
    ```sql
@@ -98,4 +99,4 @@ Do not assume that `main` or `develop` is protected until GitHub reports the rul
 
 ## 📊 Sprint Board
 Track sprint progress, tasks, checklists, and daily deadlines on Trello:
-👉 **[Warehouse Inventory System — Trello Sprint Board](https://trello.com/b/6b0c7c4a6a7521de1ef01475)**
+👉 **[Warehouse Inventory System — Trello Sprint Board](https://trello.com/b/gDM77eYl/db-warehouse-inventory-system-7-day-sprint)**

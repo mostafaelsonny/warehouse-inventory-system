@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>برج مراقبة قائد الفريق | Warehouse Inventory System (Project 14)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --parallel-bg: #ecfdf5;
+      --parallel-text: #047857;
+      --parallel-border: #a7f3d0;
+
+      --seq-bg: #fff7ed;
+      --seq-text: #c2410c;
+      --seq-border: #fed7aa;
+
+      --gate-bg: #eef2ff;
+      --gate-text: #4338ca;
+      --gate-border: #c7d2fe;
+
+      --warn-bg: #fef2f2;
+      --warn-text: #b91c1c;
+      --warn-border: #fecaca;
+
+      /* Member Badge Colors matching Trello Labels */
+      --mostafa-bg: #dcfce7; --mostafa-tx: #15803d; --mostafa-bd: #86efac;
+      --yousef-bg: #fef3c7;  --yousef-tx: #b45309;  --yousef-bd: #fcd34d;
+      --monzer-bg: #ffedd5;  --monzer-tx: #c2410c;  --monzer-bd: #fdba74;
+      --ebrahim-bg: #fee2e2; --ebrahim-tx: #b91c1c; --ebrahim-bd: #fca5a5;
+      --rovan-bg: #f3e8ff;   --rovan-tx: #7e22ce;   --rovan-bd: #d8b4fe;
+      --febronia-bg: #dbeafe;--febronia-tx: #1d4ed8;--febronia-bd: #93c5fd;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 9px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    /* Top Control Tower Banner */
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #ecfdf5 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 780px;
+      font-size: 1rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-link:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-link.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-link.primary:hover {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
+    /* Progress Bar Strip */
+    .progress-strip {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      min-width: 240px;
+      background: #e2e8f0;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-label {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Section Headers */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-desc {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-parallel { background: var(--parallel-bg); color: var(--parallel-text); border-color: var(--parallel-border); }
+    .badge-seq      { background: var(--seq-bg);      color: var(--seq-text);      border-color: var(--seq-border); }
+    .badge-gate     { background: var(--gate-bg);     color: var(--gate-text);     border-color: var(--gate-border); }
+    .badge-warn     { background: var(--warn-bg);     color: var(--warn-text);     border-color: var(--warn-border); }
+
+    .m-mostafa  { background: var(--mostafa-bg);  color: var(--mostafa-tx);  border-color: var(--mostafa-bd); }
+    .m-yousef   { background: var(--yousef-bg);   color: var(--yousef-tx);   border-color: var(--yousef-bd); }
+    .m-monzer   { background: var(--monzer-bg);   color: var(--monzer-tx);   border-color: var(--monzer-bd); }
+    .m-ebrahim  { background: var(--ebrahim-bg);  color: var(--ebrahim-tx);  border-color: var(--ebrahim-bd); }
+    .m-rovan    { background: var(--rovan-bg);    color: var(--rovan-tx);    border-color: var(--rovan-bd); }
+    .m-febronia { background: var(--febronia-bg); color: var(--febronia-tx); border-color: var(--febronia-bd); }
+
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.84em;
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+    }
+
+    /* Orchestra Flow Diagram (End-to-End Pipeline) */
+    .orchestra-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .stage-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stage-box.gate {
+      background: #f5f7ff;
+      border-color: var(--gate-border);
+    }
+
+    .stage-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .stage-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .stage-list {
+      margin: 0;
+      padding-right: 18px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .stage-list li { margin-bottom: 4px; }
+
+    /* Golden Rules Box */
+    .alert-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-right: 5px solid #d97706;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+
+    .alert-box strong { color: #92400e; }
+
+    /* Day Navigation Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 112px;
+    }
+
+    .tab-btn span.sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #ffffff;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .filter-label {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .pill-filter {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .pill-filter.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    /* Day Header Card inside View */
+    .day-banner {
+      background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .day-banner h3 {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .day-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: #ffffff;
+    }
+
+    thead th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 800;
+      text-align: right;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr.checked-row { background: #f0fdf4; opacity: 0.88; }
+
+    /* Dependency Cards per Member for selected day */
+    .dep-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .dep-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      background: #ffffff;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dep-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .dep-row {
+      font-size: 0.86rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .dep-row-label {
+      font-weight: 800;
+      color: var(--text-soft);
+      font-size: 0.78rem;
+    }
+
+    .chk-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-wrap input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #16a34a;
+      cursor: pointer;
+    }
+
+    /* Timeline Visual (7-Day Gantt) */
+    .gantt-table th, .gantt-table td {
+      text-align: center;
+      padding: 9px 8px;
+      font-size: 0.82rem;
+    }
+    .gantt-table td:first-child, .gantt-table th:first-child {
+      text-align: right;
+      min-width: 150px;
+      font-weight: 800;
+    }
+    .gantt-cell {
+      border-radius: 8px;
+      padding: 6px 7px;
+      font-weight: 700;
+      font-size: 0.77rem;
+      line-height: 1.35;
+      display: block;
+    }
+
+    /* Print / Responsive */
+    @media print {
+      body { background: #ffffff; }
+      .hero-actions, .tabs, .filter-bar { display: none; }
+      .section { box-shadow: none; break-inside: avoid; }
+    }
+
+    @media (max-width: 720px) {
+      .hero h1 { font-size: 1.4rem; }
+      .tab-btn { min-width: 90px; padding: 7px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HERO CONTROL TOWER -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-badge">🗼 برج مراقبة قائد الفريق (Team Leader Control Tower)</div>
+          <h1>لوحة قيادة وأوركسترا مشروع مستودع البضائع — Warehouse Inventory System</h1>
+          <p>
+            الدليل التنفيذي الخاص بـ <strong>Mostafa (Team Leader & Integration Engineer)</strong> لإدارة الفريق المكوّن من 6 أعضاء خلال 7 أيام:
+            ماذا تستلم كل يوم؟ من مَن؟ بأي ترتيب؟ مَن ينتظر مَن؟ متى يعمل الجميع <strong>Parallel (بالتوازي)</strong> ومتى يتوقف المسار <strong>Sequential (بالتتابع)</strong>، وكيف تدير الـ Pull Requests على GitHub وتتحقق من كل Deliverable قبل الدمج.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn-link" href="https://trello.com/b/6b0c7c4a6a7521de1ef01475" target="_blank">📋 لوحة Trello</a>
+          <a class="btn-link" href="https://github.com/mostafaelsonny/warehouse-inventory-system" target="_blank">🐙 مستودع GitHub</a>
+          <button class="btn-link primary" onclick="window.print()">🖨️ طباعة / PDF</button>
+          <button class="btn-link" onclick="resetProgress()" title="إعادة ضبط علامات الاستلام المحفوظة">↺ تصفير التقدم</button>
+        </div>
+      </div>
+
+      <div class="progress-strip">
+        <div class="progress-label" id="progressText">نسبة استلام واعتماد المهام: 0 / 26 (0%)</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+        <div style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">
+          🔒 قواعد GitHub: PR إلى <code>develop</code> فقط • موافقة <code>@mostafaelsonny</code> إجبارية للدمج
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">مدة التنفيذ الكلية</div>
+        <div class="kpi-value">7 أيام (30 Nov – 6 Dec)</div>
+        <div class="kpi-sub">Day 1–4 بناء وتطوير • Day 5–7 دمج واختبار وتسليم</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">حجم الفريق والمسار</div>
+        <div class="kpi-value">6 مهندسين • 26 بطاقة</div>
+        <div class="kpi-sub"><code>DB-01</code> إلى <code>DB-26</code> متطابقة مع Trello و GitHub</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">بوابات المراجعة الحرجة</div>
+        <div class="kpi-value">4 نقاط تحكم رئيسية</div>
+        <div class="kpi-sub">اليوم 1 (تصميم) • اليوم 2 (تأسيس) • اليوم 4 (منطق) • اليوم 7 (إطلاق)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">التقييم الأكاديمي (Project 14)</div>
+        <div class="kpi-value">11 متطلباً (Parts a–k)</div>
+        <div class="kpi-sub">12 درجة كاملة وفق General Rules Sections 1–5</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">مسار الدمج المعتمد</div>
+        <div class="kpi-value" style="font-size:1.05rem;"><code>feature/* ➔ develop ➔ main</code></div>
+        <div class="kpi-sub"><code>develop</code> و <code>main</code> محميان (protected: True)</div>
+      </div>
+    </section>
+
+    <!-- MASTER ORCHESTRA FLOW -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🎼 أولاً: خريطة الأوركسترا الشاملة (من الصفر حتى التسليم النهائي)</h2>
+          <p class="section-desc">كيف يبدأ كل التيم في نفس اللحظة ثم يندمجون عبر البوابات المتتابعة دون أن يعطّل أحدٌ الآخر.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-parallel">⚡ Parallel = شغل متوازي بلا انتظار</span>
+          <span class="badge badge-seq">⛓️ Sequential = ينتظر تسليم قبله</span>
+          <span class="badge badge-gate">🛡️ Gate = نقطة استلام ومراجعة مصطفى</span>
+        </div>
+      </div>
+
+      <div class="alert-box">
+        <strong>قاعدة قائد الفريق الذهبية (Zero-Idle Rule):</strong>
+        لا تجعل أحداً يجلس منتظراً اكتمال جداول منذر في Day 1 و Day 2! في اليوم الأول واليوم الثاني، يعمل كل عضو بالتوازي على التصميم والهيكل والاستعلامات التجريبية (Skeleton)، ولا تتوقف الخطوات إلا عند <strong>نقطة التشغيل والاختبار الفعلي على Oracle PDB</strong> (<code>FREEPDB1</code>).
+      </div>
+
+      <div class="orchestra-grid">
+        <div class="stage-box">
+          <div class="stage-num">المرحلة 1 • Day 1</div>
+          <div class="stage-title">⚡ انطلاقة متوازية بالكامل</div>
+          <span class="badge badge-parallel">6 أعضاء بالتوازي معاً</span>
+          <ul class="stage-list">
+            <li><strong>Mostafa:</strong> تأسيس الريبو و<code>CONTRIBUTING.md</code> وتوحيد التسميات (<code>DB-01</code>).</li>
+            <li><strong>Yousef:</strong> تخطيط هرم الصلاحيات (<code>DB-02</code>).</li>
+            <li><strong>Monzer:</strong> رسم <code>ERD</code> وقاموس البيانات (<code>DB-03</code>).</li>
+            <li><strong>Ebrahim:</strong> تصميم خوارزمية <code>REGISTER_SHIPMENT</code> (<code>DB-04</code>).</li>
+            <li><strong>Rovan:</strong> تصميم استعلامات الدوال الثلاث (<code>DB-05</code>).</li>
+            <li><strong>Febronia:</strong> تصميم الكورسر ومصفوفة الاختبارات (<code>DB-06</code>).</li>
+          </ul>
+        </div>
+
+        <div class="stage-box gate">
+          <div class="stage-num">المرحلة 2 • Day 2</div>
+          <div class="stage-title">⛓️ تأسيس الأمان ثم الجداول</div>
+          <span class="badge badge-seq">Yousef ➔ Monzer ➔ Mostafa</span>
+          <ul class="stage-list">
+            <li><strong>أولاً (Yousef):</strong> ينفذ <code>01_security_setup.sql</code> (إنشاء Manager, Role, User1, User2 والكوتا) (<code>DB-07</code>).</li>
+            <li><strong>ثانياً (Monzer):</strong> ينشئ الجداول والفهارس (<code>DB-08</code>) ثم <code>SHIPMENTS_LOG</code> والتريجر (<code>DB-09</code>) بحساب <code>USER1</code>.</li>
+            <li><strong>بالتوازي (Ebrahim/Rovan/Febronia):</strong> تجهيز الهياكل المبدئية للـ PL/SQL.</li>
+            <li><strong>🛡️ Gate 1 (Mostafa):</strong> مراجعة ودمج <code>feature/security-setup</code> و<code>feature/schema-tables</code> إلى <code>develop</code> (<code>DB-10</code>).</li>
+          </ul>
+        </div>
+
+        <div class="stage-box">
+          <div class="stage-num">المرحلة 3 • Day 3 (صباحاً)</div>
+          <div class="stage-title">⛓️ ترتيب البيانات التاريخية الحرج</div>
+          <span class="badge badge-seq">ترتيب صارم في DB-11</span>
+          <ul class="stage-list">
+            <li><strong>خطوة 1 (Monzer / USER1):</strong> إدخال 5+ Items و 5+ Suppliers.</li>
+            <li><strong>خطوة 2 (Yousef / USER2):</strong> إدخال 5+ Shipments بحساب <code>USER2</code> حصراً (التريجر يسجلها تلقائياً).</li>
+            <li><strong>خطوة 3 (Monzer / USER1):</strong> تنفيذ <code>UPDATE</code> لجعل الصنف 105 متوقفاً (<code>IsDiscontinued = 1</code>) <strong>بعد</strong> إدخال شحناته!</li>
+          </ul>
+        </div>
+
+        <div class="stage-box">
+          <div class="stage-num">المرحلة 4 • Day 3 (مساءً) & Day 4</div>
+          <div class="stage-title">⚡ انفجار التطوير والاختبار المتوازي</div>
+          <span class="badge badge-parallel">بمجرد دمج DB-11 الجميع ينطلق</span>
+          <ul class="stage-list">
+            <li><strong>Rovan:</strong> الدوال الثلاث (<code>DB-12</code>) + العرضين (<code>DB-15</code>).</li>
+            <li><strong>Ebrahim:</strong> الإجراء <code>REGISTER_SHIPMENT</code> (<code>DB-13</code>) + اختبارات الـ Exceptions (<code>DB-17</code>).</li>
+            <li><strong>Febronia:</strong> تقرير الكورسر والاستعلام الإضافي (<code>DB-14</code>).</li>
+            <li><strong>Yousef:</strong> تنفيذ <code>ALTER USER</code> ورصد <code>V$SESSION</code> (<code>DB-16</code>).</li>
+            <li><strong>🛡️ Gate 2 (Mostafa):</strong> مراجعة منتصف السبرنت وفحص <code>INVALID Objects</code> (<code>DB-18</code>).</li>
+          </ul>
+        </div>
+
+        <div class="stage-box gate">
+          <div class="stage-num">المرحلة 5 • Day 5–7</div>
+          <div class="stage-title">⛓️ الدمج، التزامن، والإطلاق</div>
+          <span class="badge badge-gate">قيادة مصطفى المباشرة</span>
+          <ul class="stage-list">
+            <li><strong>Day 5:</strong> أتمتة <code>@run_all.sql</code> (<code>DB-19</code>) ➔ الاختبار الوظيفي الشامل (<code>DB-20</code>) ➔ إصلاح أي ملاحظات على فرع كل مالك (<code>DB-21</code>).</li>
+            <li><strong>Day 6:</strong> تجربة الحجب Blocking (<code>DB-22</code>) + تجربة الـ Deadlock <code>ORA-00060</code> (<code>DB-23</code>) ➔ توثيق اللقطات والتقرير (<code>DB-24</code>).</li>
+            <li><strong>Day 7:</strong> حزم التسليم وفتح Release PR <code>develop ➔ main</code> (<code>DB-25</code>) ➔ محاكاة المناقشة والاعتماد (<code>DB-26</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-DAY GANTT TIMELINE -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">📅 ثانياً: الجدول الزمني البصري (7-Day Master Gantt Matrix)</h2>
+          <p class="section-desc">نظرة بانورامية من برج المراقبة توضح مسار كل عضو في كل يوم من الأسبوع.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="gantt-table">
+          <thead>
+            <tr>
+              <th>العضو / الفرع المعتمد</th>
+              <th>Day 1<br/><span style="font-weight:600;color:var(--text-soft)">30 Nov</span></th>
+              <th>Day 2<br/><span style="font-weight:600;color:var(--text-soft)">1 Dec</span></th>
+              <th>Day 3<br/><span style="font-weight:600;color:var(--text-soft)">2 Dec</span></th>
+              <th>Day 4<br/><span style="font-weight:600;color:var(--text-soft)">3 Dec</span></th>
+              <th>Day 5<br/><span style="font-weight:600;color:var(--text-soft)">4 Dec</span></th>
+              <th>Day 6<br/><span style="font-weight:600;color:var(--text-soft)">5 Dec</span></th>
+              <th>Day 7<br/><span style="font-weight:600;color:var(--text-soft)">6 Dec</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge m-mostafa">Mostafa (Lead)</span><br/><code>feature/integration-pipeline</code></td>
+              <td><span class="gantt-cell badge-parallel">DB-01<br/>الريبو والحوكمة</span></td>
+              <td><span class="gantt-cell badge-gate">DB-10<br/>Gate 1 PR Merge</span></td>
+              <td><span class="gantt-cell badge-parallel">مراجعة DB-11<br/>وتنسيق USER2</span></td>
+              <td><span class="gantt-cell badge-gate">DB-18<br/>Gate 2 Review</span></td>
+              <td><span class="gantt-cell badge-seq">DB-19 + DB-21<br/>run_all &amp; Fixes</span></td>
+              <td><span class="gantt-cell badge-seq">DB-22 + DB-23<br/>Blocking/Deadlock</span></td>
+              <td><span class="gantt-cell badge-gate">DB-25 + DB-26<br/>Release &amp; Sign-Off</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge m-yousef">Yousef (Security)</span><br/><code>feature/security-setup</code></td>
+              <td><span class="gantt-cell badge-parallel">DB-02<br/>خطة الأمان</span></td>
+              <td><span class="gantt-cell badge-seq">DB-07 (الأول!)<br/>إنشاء الحسابات</span></td>
+              <td><span class="gantt-cell badge-seq">دعم DB-11<br/>إدخال USER2</span></td>
+              <td><span class="gantt-cell badge-parallel">DB-16<br/>ALTER USER + SID</span></td>
+              <td><span class="gantt-cell badge-parallel">فحص الصلاحيات<br/>ودعم DB-21</span></td>
+              <td><span class="gantt-cell badge-seq">دعم DB-22<br/>مراقبة V$SESSION</span></td>
+              <td><span class="gantt-cell badge-gate">DB-26<br/>مراجعة الأمان</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge m-monzer">Monzer (Schema)</span><br/><code>feature/schema-tables</code></td>
+              <td><span class="gantt-cell badge-parallel">DB-03<br/>ERD والقاموس</span></td>
+              <td><span class="gantt-cell badge-seq">DB-08 + DB-09<br/>جداول + تريجر</span></td>
+              <td><span class="gantt-cell badge-seq">DB-11<br/>بيانات + Discontinued</span></td>
+              <td><span class="gantt-cell badge-parallel">فحص سلامة القيود<br/>والبيانات</span></td>
+              <td><span class="gantt-cell badge-parallel">اختبار Constraints<br/>ودعم DB-21</span></td>
+              <td><span class="gantt-cell badge-parallel">دعم DB-23<br/>والتحقق النهائي</span></td>
+              <td><span class="gantt-cell badge-gate">DB-26<br/>مراجعة Schema</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge m-ebrahim">Ebrahim (PL/SQL)</span><br/><code>feature/procedures</code></td>
+              <td><span class="gantt-cell badge-parallel">DB-04<br/>تصميم الإجراء</span></td>
+              <td><span class="gantt-cell badge-parallel">تجهيز هيكل<br/>REGISTER_SHIPMENT</span></td>
+              <td><span class="gantt-cell badge-seq">DB-13<br/>كتابة الإجراء</span></td>
+              <td><span class="gantt-cell badge-seq">DB-17<br/>اختبارات -20001</span></td>
+              <td><span class="gantt-cell badge-parallel">اختبار التكامل<br/>ودعم DB-21</span></td>
+              <td><span class="gantt-cell badge-parallel">مراجعة Edge Cases<br/>للمناقشة</span></td>
+              <td><span class="gantt-cell badge-gate">DB-26<br/>مراجعة الإجراء</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge m-rovan">Rovan (Funcs/Views)</span><br/><code>feature/functions-views</code></td>
+              <td><span class="gantt-cell badge-parallel">DB-05<br/>تصميم الدوال</span></td>
+              <td><span class="gantt-cell badge-parallel">تجهيز Queries<br/>الدوال والـ Views</span></td>
+              <td><span class="gantt-cell badge-seq">DB-12<br/>الدوال الثلاث</span></td>
+              <td><span class="gantt-cell badge-parallel">DB-15<br/>Views التفاصيل</span></td>
+              <td><span class="gantt-cell badge-parallel">مطابقة الحسابات<br/>ودعم DB-21</span></td>
+              <td><span class="gantt-cell badge-parallel">التحقق الرياضي<br/>النهائي</span></td>
+              <td><span class="gantt-cell badge-gate">DB-26<br/>مراجعة الدوال والـ Views</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge m-febronia">Febronia (QA/Report)</span><br/><code>feature/reporting-tests</code></td>
+              <td><span class="gantt-cell badge-parallel">DB-06<br/>تصميم التقرير</span></td>
+              <td><span class="gantt-cell badge-parallel">إعداد قوالب<br/>TEST_CASES</span></td>
+              <td><span class="gantt-cell badge-seq">DB-14<br/>تقرير Cursor + Query</span></td>
+              <td><span class="gantt-cell badge-parallel">اختبار التقرير<br/>وتجميع النتائج</span></td>
+              <td><span class="gantt-cell badge-seq">DB-20<br/>Functional Matrix</span></td>
+              <td><span class="gantt-cell badge-seq">DB-24<br/>لقطات الشاشة والتقرير</span></td>
+              <td><span class="gantt-cell badge-gate">DB-26<br/>تجهيز العرض والختام</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DAY-BY-DAY CONTROL TOWER -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🗼 ثالثاً: جدول القيادة اليومي التفصيلي (أستلم إيه؟ من مين؟ ومين مستني مين؟)</h2>
+          <p class="section-desc">اختر اليوم لعرض ترتيب الاستلام الدقيق لقائد الفريق، وبطاقة اعتمادية كل عضو من أعضاء الفريق الستة.</p>
+        </div>
+      </div>
+
+      <!-- Day Tabs -->
+      <div class="tabs" id="dayTabs"></div>
+
+      <!-- Member & Mode Filter -->
+      <div class="filter-bar">
+        <span class="filter-label">فلترة حسب العضو:</span>
+        <button class="pill-filter active" data-member="all" onclick="setMemberFilter('all', this)">الكل (6)</button>
+        <button class="pill-filter" data-member="Mostafa" onclick="setMemberFilter('Mostafa', this)">Mostafa</button>
+        <button class="pill-filter" data-member="Yousef" onclick="setMemberFilter('Yousef', this)">Yousef</button>
+        <button class="pill-filter" data-member="Monzer" onclick="setMemberFilter('Monzer', this)">Monzer</button>
+        <button class="pill-filter" data-member="Ebrahim" onclick="setMemberFilter('Ebrahim', this)">Ebrahim</button>
+        <button class="pill-filter" data-member="Rovan" onclick="setMemberFilter('Rovan', this)">Rovan</button>
+        <button class="pill-filter" data-member="Febronia" onclick="setMemberFilter('Febronia', this)">Febronia</button>
+
+        <span class="filter-label" style="margin-right:16px;">نوع المسار:</span>
+        <button class="pill-filter active" data-mode="all" onclick="setModeFilter('all', this)">الكل</button>
+        <button class="pill-filter" data-mode="parallel" onclick="setModeFilter('parallel', this)">⚡ Parallel فقط</button>
+        <button class="pill-filter" data-mode="sequential" onclick="setModeFilter('sequential', this)">⛓️ Sequential فقط</button>
+      </div>
+
+      <!-- Dynamic Day View Container -->
+      <div id="dayContent"></div>
+    </section>
+
+    <!-- MOSTAFA PR & TECHNICAL CONFLICT GUARDRAILS -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🛡️ رابعاً: قائمة فحص قائد الفريق قبل الموافقة على أي Pull Request إلى <code>develop</code></h2>
+          <p class="section-desc">بصفتك الوحيد المخوّل باعتماد الـ PRs عبر <code>CODEOWNERS</code>، راجع هذه النقاط السبع في 60 ثانية قبل ضغط Approve &amp; Merge.</p>
+        </div>
+      </div>
+
+      <div class="dep-cards">
+        <div class="dep-card">
+          <div class="dep-card-head">
+            <strong>1️⃣ التحقق من الفرع والملكية</strong>
+            <span class="badge badge-gate">Git Governance</span>
+          </div>
+          <div class="dep-row">
+            تأكد أن الـ PR قادم من الفرع المخصص لصاحب التاسك في <code>CONTRIBUTING.md</code> وموجه إلى <code>develop</code> (وليس <code>main</code>)، ولم يعدّل أي ملف يخص عضواً آخر بدون تنسيق.
+          </div>
+        </div>
+
+        <div class="dep-card">
+          <div class="dep-card-head">
+            <strong>2️⃣ التحقق من أسماء الأعمدة الرسمية</strong>
+            <span class="badge badge-warn">خطأ شائع</span>
+          </div>
+          <div class="dep-row">
+            تأكد أن الجدول <code>SUPPLIERS</code> يستخدم <code>phone</code> (وليس <code>contactnumber</code>) وأن <code>SHIPMENTS</code> يستخدم <code>shipdate</code> (وليس <code>shipmentdate</code>) طبقاً لـ General Rules §1.4.
+          </div>
+        </div>
+
+        <div class="dep-card">
+          <div class="dep-card-head">
+            <strong>3️⃣ مراجعة كود إبراهيم (Part e)</strong>
+            <span class="badge m-ebrahim">PL/SQL</span>
+          </div>
+          <div class="dep-row">
+            تأكد أن <code>REGISTER_SHIPMENT(p_item_id, p_supplier_id, p_quantity)</code> يأخذ 3 معاملات فقط، يقرأ <code>UnitCost</code> من <code>ITEMS</code>، يرفع <code>-20001</code> للمتوقف، و<strong>لا يحتوي على <code>COMMIT</code></strong> داخلي.
+          </div>
+        </div>
+
+        <div class="dep-card">
+          <div class="dep-card-head">
+            <strong>4️⃣ مراجعة كود روان (Parts d, h)</strong>
+            <span class="badge m-rovan">Functions &amp; Views</span>
+          </div>
+          <div class="dep-row">
+            تأكد من وجود <code>NVL(..., 0)</code>، وكسر التعادل بـ <code>MIN(ItemID)</code>، وأن <code>V_SHIPMENTS_SUMMARY</code> مجمّع حسب <code>Category</code> فقط (per Item Category).
+          </div>
+        </div>
+
+        <div class="dep-card">
+          <div class="dep-card-head">
+            <strong>5️⃣ مراجعة تقرير فيبرونيا (Part f)</strong>
+            <span class="badge m-febronia">Reporting</span>
+          </div>
+          <div class="dep-row">
+            تأكد من أن الـ Cursor يضم <code>SHIPMENTS + ITEMS + SUPPLIERS</code>، وأن ترتيب الأولوية هو: <code>DISCONTINUED ITEM</code> أولاً ثم <code>LOW STOCK (&lt; 20)</code> ثم <code>IN STOCK</code>.
+          </div>
+        </div>
+
+        <div class="dep-card">
+          <div class="dep-card-head">
+            <strong>6️⃣ ترتيب البيانات والتزامن (Parts b, i, j)</strong>
+            <span class="badge m-yousef">Security &amp; Concurrency</span>
+          </div>
+          <div class="dep-row">
+            الشحنات التاريخية يدخلها <code>USER2</code> قبل إيقاف الصنف 105؛ الـ Blocking على <code>SHIPMENTS</code> بـ 3 جلسات؛ والـ Deadlock بين <code>SHIPMENTS</code> و<code>ITEMS</code> مع <code>ROLLBACK</code> في الجلستين.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const DAYS_DATA = [
+      {
+        day: 1,
+        date: "30 نوفمبر 2026",
+        title: "Day 1 — التأسيس المعماري، دراسة المتطلبات، وتوحيد العقد الهندسي",
+        goal: "توحيد فهم الفريق للـ 3 جداول وقواعد General Rules، وتجهيز مستودع GitHub وبيئة Oracle PDB، بحيث لا يضطر أي عضو للانتظار في بداية اليوم الثاني.",
+        parallelSummary: "اليوم الأول كله Parallel (100% بالتوازي) — كل الأعضاء الستة يبدأون معاً في نفس الساعة!",
+        sequentialSummary: "شرط الانتقال الوحيد لـ Day 2 (Gate): مراجعتك واعتمادك للـ ERD وأسماء الأعمدة + خطة الصلاحيات بنهاية اليوم.",
+        receiveOrder: [
+          {
+            seq: 1,
+            card: "DB-01",
+            member: "Mostafa",
+            cls: "m-mostafa",
+            mode: "parallel",
+            modeText: "⚡ أولاً / تأسيس",
+            deliverable: "هيكل الريبو الموحد، CONTRIBUTING.md، CODEOWNERS، وميثاق التسميات الرسمية",
+            path: "README.md, CONTRIBUTING.md, .github/*",
+            branch: "feature/integration-pipeline ➔ develop",
+            verify: "التأكد من تفعيل protect-develop و protect-main وقدرة جميع الأعضاء على عمل Clone & Branch."
+          },
+          {
+            seq: 2,
+            card: "DB-03",
+            member: "Monzer",
+            cls: "m-monzer",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي (الأهم للباقين)",
+            deliverable: "مخطط العلاقات ERD وقاموس البيانات بأعمدة Project 14 الحرفية (Phone, ShipDate)",
+            path: "docs/ERD.png & docs/DATABASE_DESIGN.md",
+            branch: "feature/schema-tables ➔ develop",
+            verify: "مطابقة كل جدول وعمود ونوع بيانات حرفياً مع Page 26 من PDF وعدم استخدام كلمات محجوزة."
+          },
+          {
+            seq: 3,
+            card: "DB-02",
+            member: "Yousef",
+            cls: "m-yousef",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي",
+            deliverable: "خطة الأمان الثلاثية (DBA ➔ Manager ➔ User1 ➔ User2) ومسودة السكربت",
+            path: "docs/SECURITY_PLAN.md & sql/01_security/01_security_setup.sql",
+            branch: "feature/security-setup ➔ develop",
+            verify: "تضمين Direct Grants لـ User1 و Quota و ADMIN OPTION و GRANT OPTION والعمل داخل FREEPDB1."
+          },
+          {
+            seq: 4,
+            card: "DB-04",
+            member: "Ebrahim",
+            cls: "m-ebrahim",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي",
+            deliverable: "مخطط منطق REGISTER_SHIPMENT(p_item_id, p_supplier_id, p_quantity) وحالات الرفض",
+            path: "docs/PROCEDURE_LOGIC.md",
+            branch: "feature/procedures ➔ develop",
+            verify: "التأكد من اعتماد 3 معاملات فقط وقراءة UnitCost من ITEMS ورفع -20001 بدون COMMIT داخلي."
+          },
+          {
+            seq: 5,
+            card: "DB-05",
+            member: "Rovan",
+            cls: "m-rovan",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي",
+            deliverable: "تصميم استعلامات الدوال الثلاث ومعادلات التجميع + كسر التعادل",
+            path: "docs/FUNCTIONS_DESIGN.md",
+            branch: "feature/functions-views ➔ develop",
+            verify: "التأكد من استخدام NVL(..., 0) وكسر التعادل بأصغر ItemID وتجميع View 2 حسب Category."
+          },
+          {
+            seq: 6,
+            card: "DB-06",
+            member: "Febronia",
+            cls: "m-febronia",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي",
+            deliverable: "تصميم كورسور التقرير المضموم + الاستعلام الإضافي + قالب مصفوفة الاختبارات",
+            path: "docs/REPORT_DESIGN.md & docs/TEST_CASES.md",
+            branch: "feature/reporting-tests ➔ develop",
+            verify: "أولوية التقرير (DISCONTINUED أولاً ثم LOW STOCK < 20 ثم IN STOCK) وعدم تكرار View 1 في Part g."
+          }
+        ],
+        memberDeps: [
+          {
+            member: "Mostafa", cls: "m-mostafa", card: "DB-01", mode: "parallel",
+            waitingFor: "لا ينتظر أحداً — يبدأ فوراً بتهيئة الريبو وتوضيح قواعد التسمية.",
+            waitedBy: "جميع الأعضاء الخمسة ينتظرون منه رابط الريبو وتأكيد أسماء الأعمدة والفروع.",
+            canParallel: "نعم — يجهز الريبو والـ PR Rules بينما الأعضاء يدرسون ملفات المشروع.",
+            action: "اجتماع 20 دقيقة لتوزيع الفروع وشرح علاقات الجداول الثلاثة، ثم مراجعة ERD منذر وخطة يوسف بنهاية اليوم."
+          },
+          {
+            member: "Yousef", cls: "m-yousef", card: "DB-02", mode: "parallel",
+            waitingFor: "ينتظر فقط تأكيد الـ PDB (`FREEPDB1`) ورابط الريبو من مصطفى.",
+            waitedBy: "منذر (غداً في Day 2 يحتاج حساب USER1 جاهزاً لإنشاء الجداول).",
+            canParallel: "نعم — يكتب مسودة أوامر الأمان بالتوازي مع رسم منذر للـ ERD.",
+            action: "تسليم مسودة خطة الأمان والتحقق من اتصال PDB بنجاح."
+          },
+          {
+            member: "Monzer", cls: "m-monzer", card: "DB-03", mode: "parallel",
+            waitingFor: "لا ينتظر أحداً للبدء — يقرأ Page 26 ويرسم ERD فوراً.",
+            waitedBy: "إبراهيم وروان وفيبرونيا (يعتمدون على أسماء الجداول والأعمدة النهائية التي يثبتها منذر مع مصطفى).",
+            canParallel: "نعم — يعمل بالتوازي تماماً في اليوم الأول.",
+            action: "مشاركة الـ ERD المعتمد في نهاية اليوم ليبدأ الجميع كتابة الـ Skeleton غداً بلا أخطاء أسماء."
+          },
+          {
+            member: "Ebrahim", cls: "m-ebrahim", card: "DB-04", mode: "parallel",
+            waitingFor: "اعتماد أسماء الأعمدة من منذر ومصطفى قبل تثبيت اسم العمود في الكود النهائي.",
+            waitedBy: "لا أحد في Day 1 (ينسق مبكراً مع فيبرونيا على حالات اختبار الإجراء).",
+            canParallel: "نعم — يرسم الـ Flowchart ويكتب الخوارزمية بناءً على الـ Schema الرسمي.",
+            action: "تسليم وثيقة منطق الإجراء وقائمة أكواد الأخطاء (-20001 إلى -20004)."
+          },
+          {
+            member: "Rovan", cls: "m-rovan", card: "DB-05", mode: "parallel",
+            waitingFor: "اعتماد أسماء الأعمدة من منذر ومصطفى.",
+            waitedBy: "لا أحد في Day 1.",
+            canParallel: "نعم — تكتب استعلامات SQL أولية (Pure SQL) للدوال الثلاث بالتوازي.",
+            action: "تسليم وثيقة تصميم الدوال وقواعد الـ NVL والـ Tie-breaker."
+          },
+          {
+            member: "Febronia", cls: "m-febronia", card: "DB-06", mode: "parallel",
+            waitingFor: "اعتماد أسماء الأعمدة من منذر ومصطفى.",
+            waitedBy: "الفريق كله ينتظر قالب `TEST_CASES.md` لتسجيل نتائج اختباراتهم فيه لاحقاً.",
+            canParallel: "نعم — تجهز تصميم استعلام الكورسر والاستعلام الإضافي وقالب الاختبارات بالتوازي.",
+            action: "تسليم مسودة التقرير وقالب جدول الاختبارات."
+          }
+        ]
+      },
+      {
+        day: 2,
+        date: "1 ديسمبر 2026",
+        title: "Day 2 — البنية التحتية: تأسيس الأمان أولاً ثم الجداول والتريجر (Gate 1)",
+        goal: "خروج بنية Oracle الفعلية للنور: إنشاء الحسابات والصلاحيات (Yousef)، ثم إنشاء الجداول والتريجر بحساب USER1 (Monzer)، بينما يكمل المطورون كتابة هياكل PL/SQL بالتوازي.",
+        parallelSummary: "مسار Yousef ➔ Monzer تسلسلي (Sequential)، بينما Ebrahim و Rovan و Febronia يعملون Parallel في كتابة هياكل الأكواد.",
+        sequentialSummary: "الحظر الحرج اليوم: Monzer لا يقدر يشغل DDL بحساب USER1 إلا بعد أن ينفذ Yousef DB-07! وبعدهما يستلم Mostafa في Gate 1 (DB-10).",
+        receiveOrder: [
+          {
+            seq: 1,
+            card: "DB-07",
+            member: "Yousef",
+            cls: "m-yousef",
+            mode: "sequential",
+            modeText: "⛓️ الأول إجبارياً!",
+            deliverable: "تنفيذ حسابات MANAGER_USER, USER1, USER2 والمنح المباشرة + الكوتا وإثباتات القاموس",
+            path: "sql/01_security/01_security_setup.sql & privilege_verification.sql",
+            branch: "feature/security-setup ➔ PR إلى develop",
+            verify: "اختبار دخول USER1 وإنشاء جدول تجريبي بدون ORA-01950، وظهور ADMIN_OPTION='YES'."
+          },
+          {
+            seq: 2,
+            card: "DB-08",
+            member: "Monzer",
+            cls: "m-monzer",
+            mode: "sequential",
+            modeText: "⛓️ الثاني (بعد DB-07)",
+            deliverable: "إنشاء جداول ITEMS, SUPPLIERS, SHIPMENTS + المتتاليات + فهارس FK بحساب USER1",
+            path: "sql/02_schema/01_create_tables.sql",
+            branch: "feature/schema-tables ➔ PR إلى develop",
+            verify: "وجود الـ 3 جداول و3 Sequences و4 B-Tree Indexes تحت مالك Schema USER1 وقيود CHECK كاملة."
+          },
+          {
+            seq: 3,
+            card: "DB-09",
+            member: "Monzer",
+            cls: "m-monzer",
+            mode: "sequential",
+            modeText: "⛓️ الثالث (بعد DB-08 مباشرة)",
+            deliverable: "جدول التدقيق SHIPMENTS_LOG والتريجر TRG_SHIPMENTS_LOG + إثبات INSERT و UPDATE",
+            path: "sql/02_schema/02_create_log_table_and_trigger.sql",
+            branch: "feature/schema-tables ➔ PR إلى develop",
+            verify: "حالة التريجر VALID و ENABLED، وظهور سجلي INSERT و UPDATE بالوقت في SHIPMENTS_LOG."
+          },
+          {
+            seq: 4,
+            card: "Skeleton",
+            member: "Ebrahim / Rovan / Febronia",
+            cls: "m-ebrahim",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي (بدون انتظار)",
+            deliverable: "مسودات SQL جاهزة للتجميع فور فتح الجداول (Skeleton PRs اختيارية أو مراجعة أولية)",
+            path: "sql/04_functions/, 05_procedures/, 07_reporting/",
+            branch: "فروع المالكين المعتمدة",
+            verify: "عدم وجود أسماء أعمدة مخالفة للـ Contract قبل تجربة التشغيل غداً."
+          },
+          {
+            seq: 5,
+            card: "DB-10",
+            member: "Mostafa",
+            cls: "m-mostafa",
+            mode: "sequential",
+            modeText: "🛡️ Gate 1 (نهاية اليوم)",
+            deliverable: "مراجعة ودمج PRs الأمان والجداول في develop + تفعيل منح USER2 على الجداول",
+            path: "docs/reports/integration_gate_day2.md",
+            branch: "دمج إلى develop + فرع feature/integration-pipeline",
+            verify: "0 Invalid Objects + نجاح استعلام USER2 على USER1.ITEMS + دمج الفرعين في develop."
+          }
+        ],
+        memberDeps: [
+          {
+            member: "Yousef", cls: "m-yousef", card: "DB-07", mode: "sequential",
+            waitingFor: "لا ينتظر أحداً — يبدأ في الساعة الأولى من Day 2 بتنفيذ سكربت الأمان.",
+            waitedBy: "منذر (لا يستطيع تشغيل create_tables بحساب USER1 بدون هذا)، ومصطفى (Gate 1).",
+            canParallel: "جزئياً: أثناء انتظار الجداول من منذر، يجهز أوامر GRANT OBJECT PRIVILEGES للمرحلة التالية.",
+            action: "رفع PR على develop من feature/security-setup فور انتهاء الحسابات وإخطار منذر فوراً."
+          },
+          {
+            member: "Monzer", cls: "m-monzer", card: "DB-08 & DB-09", mode: "sequential",
+            waitingFor: "ينتظر يوسف لفتح حساب USER1 بالكوتا والصلاحيات المباشرة (يكتب السكربت محلياً أثناء الانتظار).",
+            waitedBy: "الفريق بالكامل ينتظر اكتمال DB-08 و DB-09 لكي تنطلق تغذية البيانات والـ PL/SQL غداً!",
+            canParallel: "يكتب سكربت 01_create_tables.sql و 02_create_log_table_and_trigger.sql قبل وصول الحساب.",
+            action: "تنفيذ السكربتين بحساب USER1، اختبار القيود والتريجر، ثم رفع PR لفرع feature/schema-tables."
+          },
+          {
+            member: "Ebrahim", cls: "m-ebrahim", card: "Prep DB-13", mode: "parallel",
+            waitingFor: "ينتظر دمج DB-08 في develop لاختبار تجميع الإجراء فعلياً (لا ينتظر في الكتابة).",
+            waitedBy: "لا أحد اليوم.",
+            canParallel: "نعم — يكتب هيكل REGISTER_SHIPMENT الكامل بناءً على الـ ERD.",
+            action: "تجهيز كود الإجراء 90% قبل انتهاء اليوم الثاني."
+          },
+          {
+            member: "Rovan", cls: "m-rovan", card: "Prep DB-12", mode: "parallel",
+            waitingFor: "تنتظر دمج DB-08 + DB-11 لتجربة الدوال على بيانات حقيقية.",
+            waitedBy: "لا أحد اليوم.",
+            canParallel: "نعم — تكتب كود الدوال الثلاث والـ Views جاهزاً للتجميع.",
+            action: "تجهيز مسودات 01_analytical_functions.sql و 01_relational_views.sql."
+          },
+          {
+            member: "Febronia", cls: "m-febronia", card: "Prep DB-14", mode: "parallel",
+            waitingFor: "تنتظر الجداول والبيانات غداً لتنفيذ التقرير فعلياً.",
+            waitedBy: "لا أحد اليوم.",
+            canParallel: "نعم — تكتب كود Cursor FOR LOOP والاستعلام الإضافي وتراجع التنسيق.",
+            action: "تجهيز مسودة 01_inventory_cursor_report.sql و 02_analytical_queries.sql."
+          },
+          {
+            member: "Mostafa", cls: "m-mostafa", card: "DB-10", mode: "sequential",
+            waitingFor: "ينتظر PR يوسف (DB-07) ثم PR منذر (DB-08 + DB-09).",
+            waitedBy: "منذر ويوسف وإبراهيم وروان وفيبرونيا ينتظرون دمج الأساس في develop ليبدأوا Day 3.",
+            canParallel: "يراجع كود يوسف أولاً فور رفعه بينما منذر يكمل الجداول والتريجر.",
+            action: "Approve & Merge إلى develop ثم إعطاء إشارة خضراء للفريق لبدء تغذية البيانات في Day 3."
+          }
+        ]
+      },
+      {
+        day: 3,
+        date: "2 ديسمبر 2026",
+        title: "Day 3 — تغذية البيانات التاريخية عبر USER2، ثم انطلاق الدوال والإجراء والتقرير",
+        goal: "ضمان إدخال البيانات المرجعية والشحنات التاريخية بالترتيب الإلزامي الصارم (DB-11)، وفور وجودها يعمل المطورون الثلاثة (Rovan, Ebrahim, Febronia) بالتوازي لإنتاج المكونات الأساسية.",
+        parallelSummary: "بعد انتهاء DB-11، ينطلق Rovan (DB-12) و Ebrahim (DB-13) و Febronia (DB-14) في نفس اللحظة Parallel 100%!",
+        sequentialSummary: "داخل DB-11 تسلسل خطير: 1) USER1 يدخل Items/Suppliers ➔ 2) USER2 يدخل 5+ Shipments ➔ 3) USER1 يحدّث Item 105 إلى Discontinued=1.",
+        receiveOrder: [
+          {
+            seq: 1,
+            card: "DB-11",
+            member: "Monzer + Yousef",
+            cls: "m-monzer",
+            mode: "sequential",
+            modeText: "⛓️ الأول إجبارياً في Day 3!",
+            deliverable: "5+ موردين، 6 أصناف، 5+ شحنات عبر USER2، ثم إيقاف الصنف 105",
+            path: "sql/03_data/01_seed_reference_data.sql",
+            branch: "feature/schema-tables ➔ PR إلى develop",
+            verify: "التأكد أن الشحنات أُدخلت بـ USER2 وأن إيقاف 105 تم بعد شحناته وأن SHIPMENTS_LOG سجّل 5+ صفوف INSERT."
+          },
+          {
+            seq: 2,
+            card: "DB-12",
+            member: "Rovan",
+            cls: "m-rovan",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي بعد DB-11",
+            deliverable: "الدوال الإحصائية الثلاث + لقطات شاشة SELECT fn(...) FROM dual",
+            path: "sql/04_functions/01_analytical_functions.sql",
+            branch: "feature/functions-views ➔ PR إلى develop",
+            verify: "رجوع 0 عند عدم المطابقة (NVL)، وكسر التعادل بأصغر ItemID، وعمل DUAL بدون أخطاء."
+          },
+          {
+            seq: 3,
+            card: "DB-13",
+            member: "Ebrahim",
+            cls: "m-ebrahim",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي بعد DB-11",
+            deliverable: "الإجراء المخزن REGISTER_SHIPMENT(p_item_id, p_supplier_id, p_quantity)",
+            path: "sql/05_procedures/01_register_shipment.sql",
+            branch: "feature/procedures ➔ PR إلى develop",
+            verify: "خلو الكود من COMMIT، زيادة StockQuantity في تجربة النجاح، ورفع -20001 على الصنف 105."
+          },
+          {
+            seq: 4,
+            card: "DB-14",
+            member: "Febronia",
+            cls: "m-febronia",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي بعد DB-11",
+            deliverable: "تقرير الكورسر المضموم (Part f) + الاستعلام الإضافي للموردين (Part g)",
+            path: "sql/07_reporting/01_inventory_cursor_report.sql & 02_analytical_queries.sql",
+            branch: "feature/reporting-tests ➔ PR إلى develop",
+            verify: "ظهور الحالات الثلاث بالأولوية الصحيحة (Discontinued قبل Low Stock < 20) وتغطية 3 جداول في الكورسر."
+          }
+        ],
+        memberDeps: [
+          {
+            member: "Monzer", cls: "m-monzer", card: "DB-11", mode: "sequential",
+            waitingFor: "ينتظر فقط اعتماد Gate 1 (DB-10) وبقاء USER2 مستعداً مع يوسف.",
+            waitedBy: "يوسف (لتنفيذ إدخال USER2) ثم روان وإبراهيم وفيبرونيا (للاختبار على بيانات حقيقية).",
+            canParallel: "تجهيز البيانات في ملف واحد ومشاركتها مع يوسف للاعتماد الفوري.",
+            action: "تحميل الأصناف والموردين بـ USER1 ➔ تسليم الجلسة ليوسف (USER2) ➔ عمل UPDATE للصنف 105 ➔ رفع PR إلى develop."
+          },
+          {
+            member: "Yousef", cls: "m-yousef", card: "DB-11 (USER2)", mode: "sequential",
+            waitingFor: "ينتظر انتهاء منذر من تحميل Items و Suppliers وإعطاء USER2 صلاحية INSERT ON SHIPMENTS.",
+            waitedBy: "منذر (لإكمال تحديث الصنف 105) وبقية المطورين.",
+            canParallel: "أثناء تحميل منذر، يجهز أوامر INSERT الخاصة بـ USER2 ويتحقق من الصلاحيات.",
+            action: "تسجيل الدخول بـ USER2، إدخال 5+ شحنات صالحة، حفظ لقطة الشاشة لإثبات Part (a)، وإبلاغ منذر ومصطفى."
+          },
+          {
+            member: "Rovan", cls: "m-rovan", card: "DB-12", mode: "parallel",
+            waitingFor: "تنتظر دمج DB-11 في develop لتشغيل اختبارات DUAL الفعلية على البيانات الحقيقية.",
+            waitedBy: "فيبرونيا (لمطابقة الأرقام في الاختبارات) ومصطفى (للمراجعة).",
+            canParallel: "نعم — تعمل بالتوازي مع إبراهيم وفيبرونيا بمجرد جاهزية البيانات.",
+            action: "تجميع الدوال بحساب USER1، اختبار الحالات الفارغة وحالة التعادل، ورفع PR من feature/functions-views."
+          },
+          {
+            member: "Ebrahim", cls: "m-ebrahim", card: "DB-13", mode: "parallel",
+            waitingFor: "ينتظر DB-11 (خصوصاً تحديث الصنف 105 لـ Discontinued=1) لاختبار ORA-20001.",
+            waitedBy: "يوسف (لمنح EXECUTE ON register_shipment TO user2) وفيبرونيا ومصطفى.",
+            canParallel: "نعم — يعمل بالتوازي التام مع روان وفيبرونيا.",
+            action: "تجميع الإجراء، اختباره على صنف نشط وصنف 105، ورفع PR من feature/procedures."
+          },
+          {
+            member: "Febronia", cls: "m-febronia", card: "DB-14", mode: "parallel",
+            waitingFor: "تنتظر DB-11 لكي ترى الثلاث حالات في بيانات ITEMS والشحنات التاريخية.",
+            waitedBy: "مصطفى والفريق للمراجعة.",
+            canParallel: "نعم — تعمل بالتوازي مع روان وإبراهيم.",
+            action: "تشغيل التقرير وطباعة المخرجات وحفظ 01_inventory_cursor_report.sql و 02_analytical_queries.sql ورفع PR."
+          },
+          {
+            member: "Mostafa", cls: "m-mostafa", card: "Review Day 3", mode: "sequential",
+            waitingFor: "يستلم DB-11 أولاً ويدمجه سريعاً، ثم يستلم DB-12 و DB-13 و DB-14 بالتتابع حسب وصول الـ PRs.",
+            waitedBy: "الفريق يعتمد عليه في دمج DB-11 سريعاً لعدم تعطيل باقي اليوم الثالث.",
+            canParallel: "بمجرد دمج DB-11، يراجع PRs المطورين الثلاثة أولاً بأول.",
+            action: "اعتماد دمج البيانات ثم الدوال والإجراء والتقرير في develop قبل نهاية Day 3."
+          }
+        ]
+      },
+      {
+        day: 4,
+        date: "3 ديسمبر 2026",
+        title: "Day 4 — إكمال العروض (Views)، تدقيق الجلسات (Part c)، واختبارات الاستثناءات (Gate 2)",
+        goal: "إغلاق كل كائنات قاعدة البيانات الأساسية من Part (a) إلى Part (h) و Part (k) قبل الدخول لمرحلة التكامل الآلي والاختبار المتقدم.",
+        parallelSummary: "اليوم الرابع Parallel بدرجة عالية بين Rovan (DB-15) و Yousef (DB-16) و Ebrahim (DB-17)!",
+        sequentialSummary: "كل الأعمال تصب في النهاية عند Mostafa لإغلاق بوابة منتصف السبرنت Gate 2 (DB-18).",
+        receiveOrder: [
+          {
+            seq: 1,
+            card: "DB-15",
+            member: "Rovan",
+            cls: "m-rovan",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي",
+            deliverable: "العرضين V_SHIPMENTS_DETAILS و V_SHIPMENTS_SUMMARY ومنح SELECT لـ USER2",
+            path: "sql/06_views/01_relational_views.sql",
+            branch: "feature/functions-views ➔ PR إلى develop",
+            verify: "V_SHIPMENTS_SUMMARY مجمّع حسب Category فقط، و USER2 قادر على الاستعلام عن العرضين."
+          },
+          {
+            seq: 2,
+            card: "DB-16",
+            member: "Yousef",
+            cls: "m-yousef",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي",
+            deliverable: "تنفيذ ALTER USER على USER2 + عرض USERNAME, SID, SERIAL# + تدقيق قاموس البيانات",
+            path: "sql/09_admin_audit/alter_user_audit.sql & session_profiling.sql",
+            branch: "feature/security-setup ➔ PR إلى develop",
+            verify: "عدم ترك USER2 مقفولاً، واستعلام V$SESSION مصفى بـ SYS_CONTEXT('USERENV','SID') من نفس جلسة المدير."
+          },
+          {
+            seq: 3,
+            card: "DB-17",
+            member: "Ebrahim",
+            cls: "m-ebrahim",
+            mode: "parallel",
+            modeText: "⚡ بالتوازي (بعد DB-13)",
+            deliverable: "حزمة اختبارات الاستثناءات الكاملة لـ REGISTER_SHIPMENT (-20001 إلى -20004)",
+            path: "sql/10_tests/01_automated_test_suite.sql",
+            branch: "feature/procedures ➔ PR إلى develop",
+            verify: "ثبات رصيد المخزون بعد كل محاولة فاشلة وعدم حدوث Partial Update."
+          },
+          {
+            seq: 4,
+            card: "DB-18",
+            member: "Mostafa",
+            cls: "m-mostafa",
+            mode: "sequential",
+            modeText: "🛡️ Gate 2 (ختام Day 4)",
+            deliverable: "اعتماد كل الـ PRs في develop وفحص عدم وجود أي INVALID Object في النظام",
+            path: "docs/reports/mid_sprint_review.md",
+            branch: "develop (مراجَع ومدمج بالكامل)",
+            verify: "جميع الكائنات (Tables, Triggers, Functions, Procedure, Views) بحالة VALID = 100%."
+          }
+        ],
+        memberDeps: [
+          {
+            member: "Rovan", cls: "m-rovan", card: "DB-15", mode: "parallel",
+            waitingFor: "لا تنتظر أحداً اليوم (الجداول والبيانات مدمجة من Day 3).",
+            waitedBy: "يوسف (لتدقيق الـ Views في القاموس) ومصطفى (Gate 2).",
+            canParallel: "نعم — تعمل بالتوازي الكامل مع يوسف وإبراهيم.",
+            action: "إنشاء العرضين، اختبارهما بحساب USER1 و USER2، ورفع PR لـ develop."
+          },
+          {
+            member: "Yousef", cls: "m-yousef", card: "DB-16", mode: "parallel",
+            waitingFor: "لعمل Data Dictionary Audit النهائي ينتظر دمج DB-15 فقط (ويمكنه بدء ALTER USER و V$SESSION فوراً).",
+            waitedBy: "مصطفى (لاعتماد ملف الأمان والتدقيق في Gate 2) وتأكيد أن USER2 يملك EXECUTE على REGISTER_SHIPMENT.",
+            canParallel: "نعم — يبدأ فوراً بالتوازي.",
+            action: "تنفيذ ALTER USER بحساب MANAGER_USER، استخراج SID & SERIAL#، وفحص USER_OBJECTS ورفع PR."
+          },
+          {
+            member: "Ebrahim", cls: "m-ebrahim", card: "DB-17", mode: "parallel",
+            waitingFor: "إجراءه نفسه DB-13 مدمج وجاهز.",
+            waitedBy: "فيبرونيا (تستفيد من حالات الاختبار في اختبار التكامل غداً) ومصطفى (Gate 2).",
+            canParallel: "نعم — يعمل بالتوازي الكامل.",
+            action: "تغطية اختبار نجاح واختبار فشل لكل قاعدة وإثبات عمل TRG_SHIPMENTS_LOG ورفع PR."
+          },
+          {
+            member: "Monzer", cls: "m-monzer", card: "Integrity Check", mode: "parallel",
+            waitingFor: "لا ينتظر أحداً — يراجع جودة البيانات والقيود بعد اختبارات إبراهيم.",
+            waitedBy: "مصطفى في Gate 2 لتأكيد استقرار الـ Schema.",
+            canParallel: "نعم — مراجعة وتوثيق بالتوازي.",
+            action: "التحقق من عدم بقاء أي بيانات تجريبية مكسورة قبل يوم الدمج الآلي."
+          },
+          {
+            member: "Febronia", cls: "m-febronia", card: "Docs & Prep", mode: "parallel",
+            waitingFor: "دمج Gate 2 نهاية اليوم لتجهيز تشغيل التكامل الكامل غداً في DB-20.",
+            waitedBy: "الفريق لتحديث مصفوفة الاختبارات.",
+            canParallel: "نعم — توثق لقطات شاشة التقارير والوظائف المنجزة.",
+            action: "تحديث TEST_CASES.md وتحضير بيئة اختبار Day 5."
+          },
+          {
+            member: "Mostafa", cls: "m-mostafa", card: "DB-18 (Gate 2)", mode: "sequential",
+            waitingFor: "يستلم PRs DB-15 و DB-16 و DB-17.",
+            waitedBy: "الفريق بأكمله ينتظر اعتماد Gate 2 للدخول في مرحلة الأتمتة الشاملة Day 5.",
+            canParallel: "يراجع كل PR فور وصوله دون انتظار اكتمال البقية.",
+            action: "دمج كافة الأعمال في develop، التأكد من عدم وجود INVALID Objects، وتحديث لوحة Trello."
+          }
+        ]
+      },
+      {
+        day: 5,
+        date: "4 ديسمبر 2026",
+        title: "Day 5 — التكامل المؤتمت (run_all.sql)، الاختبار الشامل، ومعالجة الثغرات",
+        goal: "تجميع المشروع في خط أنابيب واحد يعمل بضغطة زر (@run_all.sql)، واختباره من طرف لآخر عبر فيبرونيا، ثم توزيع أي ملاحظات على المالكين لإغلاقها فوراً.",
+        parallelSummary: "في DB-21 إذا وُجدت ملاحظات على أكثر من مكون، يصلح كل مالك مكونه Parallel على فرعه الخاص دون تداخل!",
+        sequentialSummary: "تسلسل صارم: Mostafa يجهز run_all.sql (DB-19) ➔ Febronia تختبره بالكامل (DB-20) ➔ الإصلاحات (DB-21).",
+        receiveOrder: [
+          {
+            seq: 1,
+            card: "DB-19",
+            member: "Mostafa",
+            cls: "m-mostafa",
+            mode: "sequential",
+            modeText: "⛓️ الأول (تجهيز البناء)",
+            deliverable: "تحقق وتحديث السكربت المجمع run_all.sql ودمجه في develop عبر PR يفتحه زميل",
+            path: "run_all.sql & logs/run_all_execution.log",
+            branch: "feature/integration-pipeline ➔ develop",
+            verify: "إعادة التشغيل مرتين متتاليتين (Idempotent) بدون أي خطأ ORA- أو SP2- في الـ Log."
+          },
+          {
+            seq: 2,
+            card: "DB-20",
+            member: "Febronia",
+            cls: "m-febronia",
+            mode: "sequential",
+            modeText: "⛓️ الثاني (بعد DB-19)",
+            deliverable: "تقرير الاختبار الوظيفي الشامل وترابط المكونات (Functional Test Matrix)",
+            path: "sql/10_tests/01_automated_test_suite.sql & docs/reports/functional_test_matrix.md",
+            branch: "feature/reporting-tests ➔ PR إلى develop",
+            verify: "انعكاس استدعاء REGISTER_SHIPMENT فوراً على المخزون، التريجر، الدوال، Views، وتقرير الكورسر."
+          },
+          {
+            seq: 3,
+            card: "DB-21",
+            member: "All Team (بقيادة Mostafa)",
+            cls: "m-mostafa",
+            mode: "parallel",
+            modeText: "⚡ مهام موزعة بدون تعارض",
+            deliverable: "سجل إصلاح أي ملاحظات مكتشفة عبر PR من فرع مالك كل مكون فقط",
+            path: "docs/reports/bug_fixes_log.md + ملفات المكونات المعدلة",
+            branch: "كل مالك على فرعه ➔ PR إلى develop",
+            verify: "إعادة تشغيل @run_all.sql من أحدث develop بنسبة نجاح 100%."
+          }
+        ],
+        memberDeps: [
+          {
+            member: "Mostafa", cls: "m-mostafa", card: "DB-19 & DB-21", mode: "sequential",
+            waitingFor: "ينتظر موافقة دمج DB-19 (يفتح زميل له PR ليراجعه مصطفى ويدمجه)، ثم يستلم تقرير DB-20.",
+            waitedBy: "فيبرونيا (لا تبدأ اختبار التكامل الشامل إلا بعد استقرار run_all.sql على develop).",
+            canParallel: "أثناء اختبار فيبرونيا، يراجع مصطفى تحضير سيناريوهات الـ Concurrency للغد.",
+            action: "تشغيل @run_all.sql، تسليمه لفيبرونيا، توزيع أي Bugs في DB-21 على المالكين ومراجعة PRs الإصلاح."
+          },
+          {
+            member: "Febronia", cls: "m-febronia", card: "DB-20", mode: "sequential",
+            waitingFor: "تنتظر مصطفى (DB-19) لدمج run_all.sql المحدّث على develop.",
+            waitedBy: "الفريق بالكامل ينتظر مصفوفة الاختبارات لمعرفة وجود أخطاء من عدمه.",
+            canParallel: "تستطيع إعداد هيكل مصفوفة الاختبارات مسبقاً.",
+            action: "تشغيل 01_automated_test_suite.sql و @run_all.sql، تسجيل Pass/Fail، ورفع PR."
+          },
+          {
+            member: "Yousef", cls: "m-yousef", card: "DB-21 Support", mode: "parallel",
+            waitingFor: "ينتظر نتائج DB-20 إن وُجدت ملاحظات أمنية.",
+            waitedBy: "مصطفى لتأكيد جاهزية صلاحيات USER2 للـ Blocking والـ Deadlock غداً.",
+            canParallel: "نعم — يراجع صلاحيات UPDATE على SHIPMENTS و ITEMS واختبار الاتصال بـ 3 جلسات.",
+            action: "إصلاح أي نقص صلاحيات فوراً وتأكيد جاهزية حسابات Day 6."
+          },
+          {
+            member: "Monzer", cls: "m-monzer", card: "DB-21 Support", mode: "parallel",
+            waitingFor: "ينتظر تقرير DB-20.",
+            waitedBy: "المطورون إذا احتاج قيد CHECK أو بيانات عينة تعديلاً.",
+            canParallel: "نعم — يجهز صفين نظيفين ومؤكدين (Shipment 1001 & Item 101) لتجربة Day 6.",
+            action: "إصلاح أي ملاحظات Schema على feature/schema-tables ورفع PR."
+          },
+          {
+            member: "Ebrahim", cls: "m-ebrahim", card: "DB-21 Support", mode: "parallel",
+            waitingFor: "ينتظر تقرير DB-20.",
+            waitedBy: "لا أحد إذا نجحت اختبارات الإجراء.",
+            canParallel: "نعم — يعالج أي Edge Case في الإجراء على feature/procedures.",
+            action: "رفع PR إصلاح إن وُجد، وإلا يتأكد من نظافة اختبارات الإجراء."
+          },
+          {
+            member: "Rovan", cls: "m-rovan", card: "DB-21 Support", mode: "parallel",
+            waitingFor: "تنتظر تقرير DB-20.",
+            waitedBy: "لا أحد إذا تطابقت الحسابات.",
+            canParallel: "نعم — تتحقق من مطابقة الدوال والـ Views يدوياً مع استعلامات مباشرة.",
+            action: "معالجة أي فرق عشري أو تسمية على feature/functions-views."
+          }
+        ]
+      },
+      {
+        day: 6,
+        date: "5 ديسمبر 2026",
+        title: "Day 6 — تجارب التزامن الحرجة (Blocking & Deadlock ORA-00060) والتوثيق البصري",
+        goal: "تنفيذ وتوثيق أهم نقطتي تميّز في المشروع: إثبات الحجب Blocking (Part i) وإثبات القفل المميت Deadlock (Part j) عبر جلسات حية متزامنة، وأرشفة كل الأدلة واللقطات.",
+        parallelSummary: "أثناء قيام Mostafa و Yousef (و Monzer) بتجارب الجلسات الحية، يكمل Ebrahim و Rovan مراجعة أدلتهم وتجمع Febronia اللقطات في التوازي.",
+        sequentialSummary: "تسلسل حساس جداً: إغلاق كل المعاملات المفتوحة أولاً ➔ تجربة Blocking (DB-22) ➔ التحرير بـ COMMIT/ROLLBACK ➔ تجربة Deadlock (DB-23) ➔ توثيق اللقطات (DB-24).",
+        receiveOrder: [
+          {
+            seq: 1,
+            card: "DB-22",
+            member: "Mostafa + Yousef",
+            cls: "m-mostafa",
+            mode: "sequential",
+            modeText: "⛓️ عرض حي (3 جلسات)",
+            deliverable: "سكربت ولقطة شاشة لإثبات Blocking على جدول SHIPMENTS ومراقبة V$SESSION",
+            path: "sql/08_concurrency/01_row_level_blocking_demo.sql",
+            branch: "feature/integration-pipeline ➔ develop",
+            verify: "ظهور USERNAME, SID, SERIAL#, EVENT ('enq: TX - row lock contention'), BLOCKING_SESSION وتمييز Blocker عن Waiting، ثم إتمام Session B بعد COMMIT."
+          },
+          {
+            seq: 2,
+            card: "DB-23",
+            member: "Mostafa (+ Monzer)",
+            cls: "m-mostafa",
+            mode: "sequential",
+            modeText: "⛓️ الثاني (بعد تنظيف الجلسات)",
+            deliverable: "سكربت ولقطة شاشة حية لظهور خطأ ORA-00060 بين SHIPMENTS و ITEMS",
+            path: "sql/08_concurrency/02_deadlock_simulation.sql",
+            branch: "feature/integration-pipeline ➔ develop",
+            verify: "تنفيذ الترتيب المتقاطع (User1: Shipments->Items, User2: Items->Shipments)، ظهور ORA-00060، ثم ROLLBACK في كلتا الجلستين!"
+          },
+          {
+            seq: 3,
+            card: "DB-24",
+            member: "Febronia",
+            cls: "m-febronia",
+            mode: "sequential",
+            modeText: "⛓️ يجمع مخرجات الجميع",
+            deliverable: "مجلد لقطات الشاشة الكامل (Parts a–k) + مسودة التقرير الفني النهائي",
+            path: "docs/screenshots/* & docs/reports/Final_Project_Report.md",
+            branch: "feature/reporting-tests ➔ PR إلى develop",
+            verify: "تغطية 100% من المتطلبات من (a) إلى (k) بوضوح تام في اللقطات ومخرجات DBMS_OUTPUT."
+          }
+        ],
+        memberDeps: [
+          {
+            member: "Mostafa", cls: "m-mostafa", card: "DB-22 & DB-23", mode: "sequential",
+            waitingFor: "تأكيد استقرار develop من Day 5 وتفرغ جلسة Yousef للعمل معاً في نفس الوقت.",
+            waitedBy: "فيبرونيا (تنتظر لقطات شاشة Blocking و Deadlock لإدراجها في التقرير النهائي DB-24).",
+            canParallel: "ينفذ Blocking ثم Deadlock بالتسلسل لكي لا يتداخل القفلان.",
+            action: "قيادة الجلسات الثلاث للـ Blocking ثم الجلستين للـ Deadlock وتصوير كل خطوة بوضوح."
+          },
+          {
+            member: "Yousef", cls: "m-yousef", card: "DB-22 Monitor", mode: "sequential",
+            waitingFor: "يتزامن مع مصطفى لحظة بلحظة في Session B و Session C.",
+            waitedBy: "مصطفى وفيبرونيا (لقطة استعلام V$SESSION والـ Privileges Evidence).",
+            canParallel: "بعد انتهاء DB-22، يراجع ملفات الأمان والأدلة النهائية بالتوازي.",
+            action: "تشغيل استعلام V$SESSION وتوضيح الـ Blocker والـ Waiting وتصوير أدلة قاموس البيانات."
+          },
+          {
+            member: "Monzer", cls: "m-monzer", card: "DB-23 & Validation", mode: "parallel",
+            waitingFor: "يساعد مصطفى في التأكد من وجود سجل SHIPMENTS(1001) و ITEMS(101) نظيفين.",
+            waitedBy: "فيبرونيا (تحتاج منه لقطة ERD النهائية ولقطات الجداول والـ LOG).",
+            canParallel: "نعم — يراجع سلامة البيانات النهائية بعد التجارب.",
+            action: "تسليم آخر لقطات الـ DDL والبيانات و SHIPMENTS_LOG لفيبرونيا."
+          },
+          {
+            member: "Ebrahim", cls: "m-ebrahim", card: "Evidence Prep", mode: "parallel",
+            waitingFor: "لا ينتظر أحداً.",
+            waitedBy: "فيبرونيا (تحتاج لقطات النجاح و ORA-20001 النهائية لإدراجها في DB-24).",
+            canParallel: "نعم — يجهز لقطات اختبار الإجراء ويسلمها لفيبرونيا.",
+            action: "تسليم أدلة Part (e) والتحقق من أسئلة المناقشة الخاصة بالمعاملات."
+          },
+          {
+            member: "Rovan", cls: "m-rovan", card: "Evidence Prep", mode: "parallel",
+            waitingFor: "لا تنتظر أحداً.",
+            waitedBy: "فيبرونيا (تحتاج لقطات DUAL و SELECT * من الـ Views لضمها في DB-24).",
+            canParallel: "نعم — تتحقق من تطابق الأرقام وتسلّم اللقطات لفيبرونيا.",
+            action: "تسليم أدلة Parts (d, h) لفيبرونيا."
+          },
+          {
+            member: "Febronia", cls: "m-febronia", card: "DB-24", mode: "sequential",
+            waitingFor: "تنتظر لقطات الأعضاء (خصوصاً Blocking و Deadlock من مصطفى ويوسف) لإكمال DB-24.",
+            waitedBy: "مصطفى (DB-25 Packaging وتجهيز المناقشة).",
+            canParallel: "تبدأ بتنسيق التقرير وإدراج لقطاتها ولقطات منذر وإبراهيم وروان أولاً، ثم تضيف i و j.",
+            action: "رفع المجلد الكامل للقطات والتقرير الفني عبر PR على feature/reporting-tests."
+          }
+        ]
+      },
+      {
+        day: 7,
+        date: "6 ديسمبر 2026",
+        title: "Day 7 — المراجعة النهائية، إطلاق Release PR ➔ main، ومحاكاة المناقشة",
+        goal: "يُمنع إضافة أي ميزة جديدة اليوم! اليوم مخصص لفحص التشغيل النظيف النهائي، دمج develop إلى main، التأكد من إتقان كل عضو لملفه، وإغلاق Trello بالكامل في Done.",
+        parallelSummary: "يراجع كل عضو ملفاته وأسئلة المناقشة بالتوازي، ثم يجتمع الكل في جلسة Sign-Off واحدة.",
+        sequentialSummary: "آخر PRs تُدمج في develop ➔ فحص @run_all.sql ➔ زميل يفتح Release PR (develop ➔ main) ➔ Mostafa يراجع ويدمج في main ➔ إغلاق Trello (Done).",
+        receiveOrder: [
+          {
+            seq: 1,
+            card: "DB-25",
+            member: "Mostafa (+ Review كل عضو لملفه)",
+            cls: "m-mostafa",
+            mode: "sequential",
+            modeText: "⛓️ خطوة الإطلاق النهائية",
+            deliverable: "اختبار @run_all.sql النهائي، حزم التسليم، وإتمام Release PR من develop إلى main",
+            path: "develop ➔ Release PR ➔ main + أرشيف التسليم",
+            branch: "develop ➔ PR إلى main (يفتحه زميل، يعتمده ويدمجه Mostafa)",
+            verify: "فك ضغط أرشيف التسليم في مجلد جديد وتشغيل @run_all.sql للتأكد من عدم وجود أي مسار مكسور."
+          },
+          {
+            seq: 2,
+            card: "DB-26",
+            member: "All 6 Members",
+            cls: "m-mostafa",
+            mode: "gate",
+            modeText: "🛡️ الاعتماد والختام الرسمي",
+            deliverable: "محاكاة مناقشة (Dry-Run) لكل عضو + محضر الاعتماد + نقل كل البطاقات إلى Done",
+            path: "docs/reports/signoff_meeting_minutes.md & Trello Done",
+            branch: "main (نهائي ومستقر 100%)",
+            verify: "كل عضو يشرح كوده بثقة ويجيب على أسئلة اللجنة (لماذا Direct Grants؟ لماذا لا COMMIT؟ لماذا Blocking على Shipments؟)."
+          }
+        ],
+        memberDeps: [
+          {
+            member: "Mostafa", cls: "m-mostafa", card: "DB-25 & DB-26", mode: "sequential",
+            waitingFor: "ينتظر دمج DB-24 في develop، وقيام أحد الأعضاء بفتح Release PR من develop إلى main.",
+            waitedBy: "الفريق بأكمله لإجراء محاكاة المناقشة وإغلاق المشروع رسمياً.",
+            canParallel: "ينسق أسئلة الـ Dry-Run لكل عضو أثناء مراجعة الوثائق النهائية.",
+            action: "فحص التشغيل الأخير، Approve & Merge للـ Release PR إلى main، قيادة محاكاة المناقشة، ونقل بطاقات Trello إلى Done."
+          },
+          {
+            member: "Yousef", cls: "m-yousef", card: "Security Review (DB-26)", mode: "parallel",
+            waitingFor: "يستطيع فتح Release PR من develop إلى main نيابة عن الفريق (أو أي زميل) لكي يسجل مصطفى الـ Approval.",
+            waitedBy: "مصطفى لتأكيد الجاهزية.",
+            canParallel: "نعم — يراجع أسئلة ADMIN OPTION vs GRANT OPTION و Direct Grants لـ PL/SQL.",
+            action: "مراجعة نهائية لملفات الأمان والمشاركة في محاكاة المناقشة."
+          },
+          {
+            member: "Monzer", cls: "m-monzer", card: "Schema Review (DB-26)", mode: "parallel",
+            waitingFor: "لا ينتظر أحداً.",
+            waitedBy: "مصطفى لتأكيد الجاهزية.",
+            canParallel: "نعم — يراجع القيود وفهارس المفاتيح الأجنبية وآلية Definer's Rights في التريجر.",
+            action: "التأكد من سلامة ERD وملفات Schema والمشاركة في الـ Dry-Run."
+          },
+          {
+            member: "Ebrahim", cls: "m-ebrahim", card: "Procedure Review (DB-26)", mode: "parallel",
+            waitingFor: "لا ينتظر أحداً.",
+            waitedBy: "مصطفى لتأكيد الجاهزية.",
+            canParallel: "نعم — يراجع سبب منع COMMIT داخل الإجراء وكيف يعمل ROLLBACK عند ORA-20001.",
+            action: "شرح خطوات REGISTER_SHIPMENT واختباراته في الـ Dry-Run."
+          },
+          {
+            member: "Rovan", cls: "m-rovan", card: "Functions/Views Review (DB-26)", mode: "parallel",
+            waitingFor: "لا تنتظر أحداً.",
+            waitedBy: "مصطفى لتأكيد الجاهزية.",
+            canParallel: "نعم — تراجع دور NVL وكسر التعادل بـ MIN(ItemID) والفرق بين View 1 و View 2.",
+            action: "شرح الدوال الثلاث والعرضين في الـ Dry-Run."
+          },
+          {
+            member: "Febronia", cls: "m-febronia", card: "Docs/Report Review (DB-26)", mode: "parallel",
+            waitingFor: "لا تنتظر أحداً بعد دمج DB-24.",
+            waitedBy: "مصطفى لتجهيز حزمة التسليم والتقرير النهائي.",
+            canParallel: "نعم — تراجع التقرير النهائي والـ Cursor FOR LOOP ولماذا لا يكرر Query (g) عرض View 1.",
+            action: "تسليم النسخة النهائية للتقرير وشرح التقرير والاختبارات في الـ Dry-Run."
+          }
+        ]
+      }
+    ];
+
+    let activeDay = 1;
+    let memberFilter = "all";
+    let modeFilter = "all";
+    const STORAGE_KEY = "mostafa_db2_control_tower_done_v1";
+
+    function loadDoneMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveDoneMap(map) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+      } catch {}
+    }
+
+    function toggleTask(id, checkbox) {
+      const map = loadDoneMap();
+      map[id] = checkbox.checked;
+      saveDoneMap(map);
+      updateProgress();
+      renderDay();
+    }
+
+    function resetProgress() {
+      if (confirm("هل تريد تصفير جميع علامات الاستلام المحفوظة محلياً؟")) {
+        localStorage.removeItem(STORAGE_KEY);
+        updateProgress();
+        renderDay();
+      }
+    }
+
+    function updateProgress() {
+      const map = loadDoneMap();
+      const allCards = [];
+      DAYS_DATA.forEach(d => {
+        d.receiveOrder.forEach(r => {
+          if (r.card.startsWith("DB-")) allCards.push(r.card);
+        });
+      });
+      const uniqueCards = [...new Set(allCards)];
+      const doneCount = uniqueCards.filter(c => map[c]).length;
+      const pct = Math.round((doneCount / 26) * 100);
+      document.getElementById("progressText").textContent =
+        `نسبة استلام واعتماد البطاقات الرسمية: ${doneCount} / 26 (${pct}%)`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById("dayTabs");
+      container.innerHTML = DAYS_DATA.map(d => `
+        <button class="tab-btn ${d.day === activeDay ? "active" : ""}" onclick="selectDay(${d.day})">
+          <span>اليوم ${d.day}</span>
+          <span class="sub">${d.date}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectDay(day) {
+      activeDay = day;
+      renderTabs();
+      renderDay();
+    }
+
+    function setMemberFilter(member, btn) {
+      memberFilter = member;
+      document.querySelectorAll('.pill-filter[data-member]').forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderDay();
+    }
+
+    function setModeFilter(mode, btn) {
+      modeFilter = mode;
+      document.querySelectorAll('.pill-filter[data-mode]').forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderDay();
+    }
+
+    function matchesFilters(itemMember, itemMode) {
+      const memberOk = memberFilter === "all" || itemMember.toLowerCase().includes(memberFilter.toLowerCase()) || itemMember.includes("All");
+      const modeOk = modeFilter === "all" || (modeFilter === "parallel" && itemMode === "parallel") || (modeFilter === "sequential" && (itemMode === "sequential" || itemMode === "gate"));
+      return memberOk && modeOk;
+    }
+
+    function renderDay() {
+      const d = DAYS_DATA.find(x => x.day === activeDay);
+      const map = loadDoneMap();
+      const container = document.getElementById("dayContent");
+
+      const filteredReceives = d.receiveOrder.filter(r => matchesFilters(r.member, r.mode));
+      const filteredDeps = d.memberDeps.filter(m => matchesFilters(m.member, m.mode));
+
+      const receiveRowsHtml = filteredReceives.length
+        ? filteredReceives.map(r => {
+            const isChecked = !!map[r.card];
+            const modeClass = r.mode === "parallel" ? "badge-parallel" : (r.mode === "gate" ? "badge-gate" : "badge-seq");
+            return `
+              <tr class="${isChecked ? "checked-row" : ""}">
+                <td><strong>${r.seq}</strong></td>
+                <td>
+                  <label class="chk-wrap">
+                    <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleTask('${r.card}', this)" />
+                    <strong><code>${r.card}</code></strong>
+                  </label>
+                </td>
+                <td><span class="badge ${r.cls}">${r.member}</span></td>
+                <td><span class="badge ${modeClass}">${r.modeText}</span></td>
+                <td>${r.deliverable}</td>
+                <td><code>${r.path}</code><br/><small style="color:var(--text-soft)">${r.branch}</small></td>
+                <td>${r.verify}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="7" style="text-align:center;color:var(--text-soft);padding:18px;">لا توجد تسليمات مطابقة للفلتر الحالي في هذا اليوم.</td></tr>`;
+
+      const depCardsHtml = filteredDeps.length
+        ? filteredDeps.map(m => {
+            const modeBadge = m.mode === "parallel"
+              ? `<span class="badge badge-parallel">⚡ يشتغل Parallel</span>`
+              : `<span class="badge badge-seq">⛓️ مرتبط بتسلسل (Sequential)</span>`;
+            return `
+              <div class="dep-card">
+                <div class="dep-card-head">
+                  <div>
+                    <span class="badge ${m.cls}">${m.member}</span>
+                    <code style="margin-right:6px;">${m.card}</code>
+                  </div>
+                  ${modeBadge}
+                </div>
+                <div class="dep-row">
+                  <span class="dep-row-label">⏳ مستني مين وفي إيه؟ (ينتظر قبله)</span>
+                  <span>${m.waitingFor}</span>
+                </div>
+                <div class="dep-row">
+                  <span class="dep-row-label">👀 مين مستنيه في شغله؟ (يعتمد عليه)</span>
+                  <span>${m.waitedBy}</span>
+                </div>
+                <div class="dep-row">
+                  <span class="dep-row-label">⚡ هل يقدر يمشي Parallel بدون ما يتعطل؟</span>
+                  <span>${m.canParallel}</span>
+                </div>
+                <div class="dep-row" style="background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
+                  <span class="dep-row-label" style="color:var(--primary);">✅ خطوة التنفيذ والتسليم المطلوبة اليوم</span>
+                  <span>${m.action}</span>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p style="color:var(--text-soft);">لا توجد بطاقات أعضاء مطابقة للفلتر الحالي في هذا اليوم.</p>`;
+
+      container.innerHTML = `
+        <div class="day-banner">
+          <div>
+            <h3>${d.title}</h3>
+            <p><strong>الهدف اليومي:</strong> ${d.goal}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;max-width:460px;">
+            <span class="badge badge-parallel" style="white-space:normal;">⚡ ${d.parallelSummary}</span>
+            <span class="badge badge-seq" style="white-space:normal;">⛓️ ${d.sequentialSummary}</span>
+          </div>
+        </div>
+
+        <h4 style="margin:0 0 10px; font-size:1.05rem; font-weight:800;">📥 1. جدول استلامات مصطفى (قائد الفريق) — بالترتيب الصحيح في اليوم ${d.day}</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الترتيب</th>
+                <th>البطاقة (علّم عند الاستلام)</th>
+                <th>استلم من</th>
+                <th>حالة المسار</th>
+                <th>ماذا أستلم بالضبط؟</th>
+                <th>المسار والـ PR على GitHub</th>
+                <th>كيف أتأكد أنه صحيح قبل الدمج؟</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${receiveRowsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <h4 style="margin:18px 0 10px; font-size:1.05rem; font-weight:800;">🕸️ 2. خريطة انتظار الأعضاء في اليوم ${d.day} (مين مستني مين؟ ومين يقدر يمشي Parallel؟)</h4>
+        <div class="dep-cards">
+          ${depCardsHtml}
+        </div>
+      `;
+    }
+
+    renderTabs();
+    updateProgress();
+    renderDay();
+  </script>
+</body>
+</html>
