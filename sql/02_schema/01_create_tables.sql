@@ -14,6 +14,8 @@
 PROMPT [02_SCHEMA] Creating Relational Schema Tables as USER1...
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK;
 SET SERVEROUTPUT ON SIZE UNLIMITED;
+SET LINESIZE 200;
+SET PAGESIZE 100;
 
 -- Drop each object independently; only "not found" errors are safe to ignore.
 DECLARE
@@ -122,6 +124,29 @@ BEGIN
         'INSERT INTO suppliers (supplierid, name, phone) VALUES (9006, ''P2'', ''+20-100-000-0001'')');
 END;
 /
+
+PROMPT [02_SCHEMA] Dictionary verification as USER1...
+PROMPT === TABLES ===
+SELECT table_name
+FROM user_tables
+ORDER BY table_name;
+
+PROMPT === SEQUENCES (LAST_NUMBER must remain 101 / 201 / 1001) ===
+SELECT sequence_name, last_number
+FROM user_sequences
+ORDER BY sequence_name;
+
+PROMPT === CONSTRAINTS (all eleven must be ENABLED) ===
+SELECT table_name, constraint_name, constraint_type, status
+FROM user_constraints
+WHERE table_name IN ('ITEMS', 'SUPPLIERS', 'SHIPMENTS')
+ORDER BY table_name, constraint_name;
+
+PROMPT === INDEXES ===
+SELECT index_name, table_name
+FROM user_indexes
+WHERE table_name IN ('ITEMS', 'SUPPLIERS', 'SHIPMENTS')
+ORDER BY table_name, index_name;
 
 ROLLBACK;
 PROMPT [02_SCHEMA] Constraint probes complete: six rejections verified, no rows kept.
