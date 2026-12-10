@@ -9,13 +9,25 @@
 -- ==============================================================================
 
 PROMPT [02_SCHEMA] Creating Audit Table and Trigger...
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK;
+SET SERVEROUTPUT ON SIZE UNLIMITED;
+SET LINESIZE 200;
+SET PAGESIZE 100;
 
--- Drop log table if exists
+-- Drop each object independently; only "not found" errors are safe to ignore.
+DECLARE
+    PROCEDURE drop_if_exists(p_statement VARCHAR2) IS
+    BEGIN
+        EXECUTE IMMEDIATE p_statement;
+    EXCEPTION
+        WHEN OTHERS THEN
+            IF SQLCODE NOT IN (-942, -2289) THEN
+                RAISE;
+            END IF;
+    END drop_if_exists;
 BEGIN
-    EXECUTE IMMEDIATE 'DROP TABLE shipments_log CASCADE CONSTRAINTS';
-    EXECUTE IMMEDIATE 'DROP SEQUENCE seq_shipments_log';
-EXCEPTION
-    WHEN OTHERS THEN NULL;
+    drop_if_exists('DROP TABLE shipments_log CASCADE CONSTRAINTS');
+    drop_if_exists('DROP SEQUENCE seq_shipments_log');
 END;
 /
 
@@ -49,4 +61,46 @@ BEGIN
 END trg_shipments_log;
 /
 
+PROMPT === TRG_SHIPMENTS_LOG status and triggering events ===
+SELECT t.trigger_name, t.status, t.triggering_event, o.status AS object_status
+FROM user_triggers t
+JOIN user_objects o
+  ON o.object_name = t.trigger_name
+ AND o.object_type = 'TRIGGER'
+WHERE t.trigger_name = 'TRG_SHIPMENTS_LOG';
+
+PROMPT === CHK_LOG_ACTION definition and status ===
+SELECT constraint_name, constraint_type, search_condition, status
+FROM user_constraints
+WHERE table_name = 'SHIPMENTS_LOG'
+  AND constraint_name = 'CHK_LOG_ACTION';
+
+PROMPT === CHK_LOG_ACTION must reject actiontype = DELETE ===
+DECLARE
+BEGIN
+    -- Use a literal log ID; a rejected row must not consume SEQ_SHIPMENTS_LOG.NEXTVAL.
+    INSERT INTO shipments_log (logid, shipmentid, actiontype, actiontime)
+    VALUES (999999, 1001, 'DELETE', SYSTIMESTAMP);
+
+    RAISE_APPLICATION_ERROR(-20097, 'CHK_LOG_ACTION accepted actiontype = DELETE.');
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE = -20097 THEN
+            RAISE;
+        ELSIF SQLCODE <> -2290 THEN
+            RAISE_APPLICATION_ERROR(
+                -20096,
+                'Expected ORA-02290, got ' || SQLCODE || ' ' || SQLERRM
+            );
+        END IF;
+        DBMS_OUTPUT.PUT_LINE('[PASS] CHK_LOG_ACTION rejected actiontype = DELETE with ORA-02290.');
+END;
+/
+
+PROMPT === SEQ_SHIPMENTS_LOG remains at its initial value ===
+SELECT sequence_name, last_number
+FROM user_sequences
+WHERE sequence_name = 'SEQ_SHIPMENTS_LOG';
+
+ROLLBACK;
 PROMPT [02_SCHEMA] Audit table and trigger compiled successfully!
