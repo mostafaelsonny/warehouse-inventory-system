@@ -14,8 +14,10 @@
   Part (c)      : demonstrated separately in privilege_verification.sql
 
   HOW TO RUN (SQL*Plus): from the repository root, run:
-      sqlplus /nolog
+      <Oracle Home>\bin\sqlplus.exe /nolog
       SQL> @sql/01_security/01_security_setup.sql
+  Replace <Oracle Home> with the installed Oracle home path if sqlplus is
+  not on PATH.
   IMPORTANT: everything runs inside the PDB FREEPDB1, never CDB$ROOT.
   This bootstrap drops the project's MANAGER_USER, USER1, USER2, and role
   before recreating them. Run only in the project's development PDB. Edit the
