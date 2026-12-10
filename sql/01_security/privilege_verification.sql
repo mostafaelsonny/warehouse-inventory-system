@@ -84,6 +84,10 @@ SET ECHO OFF
 CONNECT user1/"&u1_pwd"@&conn
 SET ECHO ON
 
+PROMPT === B0. Verify USER1 can create and drop a table ===
+CREATE TABLE db07_user1_ddl_test (id NUMBER PRIMARY KEY);
+DROP TABLE db07_user1_ddl_test PURGE;
+
 PROMPT === B1. System privileges held by USER1 (ADMIN_OPTION) ===
 SELECT username, privilege, admin_option
 FROM   user_sys_privs
