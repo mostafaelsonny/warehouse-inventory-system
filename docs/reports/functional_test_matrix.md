@@ -2,13 +2,29 @@
 
 - **Trello Card:** `DB-20` (Functional Testing & Cross-Component Verification)
 - **Assigned Member:** Febronia Adel (`febroniaadel`)
-- **Baseline Commit:** `7897622` (`develop`)
+- **Baseline Commit:** `2cc47fb` (`develop`)
 - **Execution Date:** 2026-12-11
 - **Environment:** Oracle SQL*Plus (live execution)
 
 ---
 
-## 1. Reporting Verification (`sql/07_reporting/`)
+## 1. End-to-End `@run_all.sql` Pipeline (Steps 1–9)
+
+| Step | Script / Component | Status | Notes / Evidence |
+|---|---|---|---|
+| 1 | `sql/01_security/01_security_setup.sql` | Pending post-`2cc47fb` re-run | Verified earlier in `DB-07` (`docs/DB07_VERIFICATION.md`) |
+| 2 | `sql/02_schema/01_create_tables.sql` | Pending post-`2cc47fb` re-run | Updated in PR #12 (`DB-08`) |
+| 3 | `sql/02_schema/02_create_log_table_and_trigger.sql` | Pending post-`2cc47fb` re-run | Updated in PR #12 (`DB-09`) |
+| 4 | `sql/03_data/01_seed_reference_data.sql` | Pending post-`2cc47fb` re-run | Seeded 6 shipments & 6 items |
+| 5 | `sql/04_functions/01_analytical_functions.sql` | Pending post-`2cc47fb` re-run | Updated in PR #10 (`DB-12`); scalar outputs verified in Test 1 |
+| 6 | `sql/05_procedures/01_register_shipment.sql` | Pending post-`2cc47fb` re-run | Verified in Tests 2–5 & 8 |
+| 7 | `sql/06_views/01_relational_views.sql` | **PASS** | Verified in Test 7 (`v_shipments_details`, `v_shipments_summary`) |
+| 8 | `sql/07_reporting/01_inventory_cursor_report.sql` | **PASS** | 6 shipments (`IN STOCK: 3`, `LOW STOCK: 2`, `DISCONTINUED ITEM: 1`) |
+| 9 | `sql/10_tests/01_automated_test_suite.sql` | **PASS** | All 8 test groups `[PASS]` in live SQL*Plus |
+
+---
+
+## 2. Reporting Verification (`sql/07_reporting/`)
 
 ### 1.1 `01_inventory_cursor_report.sql` (Part f)
 - **Status:** PASS (`PL/SQL procedure successfully completed`)
@@ -42,5 +58,10 @@
 
 ---
 
-## 3. Conclusion
-All functional tests in `DB-20` passed on live Oracle SQL*Plus. Remaining work for `DB-24` is attaching `.png` terminal screenshots if required by the team.
+## 4. Visual Evidence (`DB-24`)
+- `docs/screenshots/05_cursor_report.png` — `01_inventory_cursor_report.sql` output (PR #18)
+- `docs/screenshots/06_additional_query.png` — `02_analytical_queries.sql` output (PR #18)
+- `docs/screenshots/07_automated_test_suite.png` — `01_automated_test_suite.sql` output (PR #18)
+
+## 5. Conclusion
+All functional tests in `01_automated_test_suite.sql` and reporting scripts passed on live Oracle SQL*Plus. Full `@run_all.sql` (Steps 1–9) post-`2cc47fb` re-run table is ready for final sign-off.
