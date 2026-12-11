@@ -48,7 +48,7 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 
 ## 3. System Architecture & Entity Relationship Diagram (ERD)
 
-![Entity Relationship Diagram — Warehouse Inventory System](ERD.png)
+![Figure 1 — Entity Relationship Diagram for the Warehouse Inventory System](ERD.png)
 
 - **Reference Tables:** `ITEMS (ItemID PK, Name, Category, UnitCost, StockQuantity, IsDiscontinued)` and `SUPPLIERS (SupplierID PK, Name, Phone UNIQUE)`.
 - **Transaction Table:** `SHIPMENTS (ShipmentID PK, ItemID FK, SupplierID FK, ShipDate, Quantity, TotalCost)`.
@@ -63,11 +63,11 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 - **Execution Chain:** `DBA (SYSDBA @ FREEPDB1)` creates `MANAGER_USER` and `MANAGER_ROLE` (`CREATE SESSION`, `CREATE USER`, `ALTER USER`, `GRANT ANY PRIVILEGE`, `SELECT ON SYS.V_$SESSION`, `SELECT ON SYS.V_$LOCK`) → `MANAGER_USER` creates `USER1` (direct grants + `CREATE SESSION WITH ADMIN OPTION` + `QUOTA UNLIMITED ON USERS`) and `USER2` → `USER1` grants `CREATE SESSION` to `USER2` and grants object privileges (`SELECT ON ITEMS WITH GRANT OPTION`, `SELECT ON SUPPLIERS`, `SELECT/INSERT/UPDATE ON SHIPMENTS`, `UPDATE ON ITEMS`, `SELECT ON SEQ_SHIPMENTS`, `EXECUTE ON REGISTER_SHIPMENT`).
 - **Least Privilege Proof:** `USER2` has **zero privileges on `SHIPMENTS_LOG`** because `TRG_SHIPMENTS_LOG` executes with owner (`USER1`) rights (General Rules §4).
 
-![Part (a) — DBA & Role Privilege Dictionary Verification](screenshots/db07_privilege_log.png)
+![Figure 2 — Part (a): DBA, Role, System, and Object Privilege Dictionary Verification (ADMIN_OPTION=YES and GRANTABLE=YES)](screenshots/db07_privilege_log.png)
 
-![Part (a) — USER1 & USER2 Privilege Dictionary Verification (ADMIN_OPTION & GRANTABLE)](screenshots/db07_user_grants.png)
+![Figure 3 — Part (a): USER1 and USER2 Privilege Dictionary Verification (Zero Privileges on SHIPMENTS_LOG for USER2)](screenshots/db07_user_grants.png)
 
-![Part (a) — USER2 Inserting 6 Valid Historical Shipments](screenshots/01_user2_shipments.png)
+![Figure 4 — Part (a): USER2 Inserting 6 Valid Historical Shipments into USER1.SHIPMENTS (6 rows created and verified)](screenshots/01_user2_shipments.png)
 
 ---
 
@@ -76,16 +76,16 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 - Six automated negative constraint probes verify rejection of negative `UnitCost` (`-2290`), negative `StockQuantity` (`-2290`), invalid `IsDiscontinued = 2` (`-2290`), zero `Quantity` (`-2290`), invalid `ItemID` FK (`-2291`), and duplicate `Phone` (`-1`).
 - Reference data loads 5 suppliers and 6 items; `USER2` loads 6 historical shipments (`TotalCost = Quantity * UnitCost`); then `USER1` marks Item `105` (`Legacy Dot-Matrix Printer`) as `IsDiscontinued = 1`.
 
-![Part (b) — DDL Creation, Constraint Rejections & Dictionary Verification](screenshots/01_tables_creation.png)
+![Figure 5 — Part (b): Dictionary Verification of Tables, Sequences (101/201/1001), Enabled Constraints, and Indexes](screenshots/01_tables_creation.png)
 
-![Part (b) — Seed Reference Data & Shipments Verification](screenshots/02_seed_data.png)
+![Figure 6 — Part (b): Seeded SUPPLIERS (5), ITEMS (6, Item 105 Marked IsDiscontinued=1), and SHIPMENTS (6 Historical + Shipment 1007)](screenshots/02_seed_data.png)
 
 ---
 
 ### Part (c): `ALTER USER` Administration & `V$SESSION` Profiling [0.5 Marks]
 - `MANAGER_USER` executes `ALTER USER user2 QUOTA 25M ON USERS` (keeping `USER2` `OPEN` and preserving the pipeline password), then immediately queries `V$SESSION WHERE sid = SYS_CONTEXT('USERENV', 'SID')` in the same session, and `session_profiling.sql` audits all 15 `USER1` objects (`15 / 15 VALID`).
 
-![Part (c) — ALTER USER, Manager V$SESSION & 15/15 Valid Objects Audit](screenshots/db16_audit_log.png)
+![Figure 7 — Part (c): ALTER USER, Manager V$SESSION Profiling, and 15/15 Valid Objects Audit](screenshots/db16_audit_log.png)
 
 ---
 
@@ -95,7 +95,7 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 3. `fn_most_shipped_item()` — aggregates total `Quantity` per item, orders by `total_qty DESC, itemid ASC FETCH FIRST 1 ROW ONLY`, returning `'NO_SHIPMENTS_FOUND'` on `NO_DATA_FOUND`.
 - Verified live via `SELECT ... FROM dual`, including zero-match inputs (`0`) and an explicit **tie-breaker test** (`Item 101` vs `Item 102` tied at `50` units → deterministically returns `'Enterprise Laptop 15-inch'`, smallest `ItemID = 101`, then rolls back cleanly).
 
-![Part (d) — Analytical Functions Compilation, DUAL Queries & Tie-Breaker PASS](screenshots/04_functions_execution.png)
+![Figure 8 — Part (d): Analytical Functions Compilation (VALID), DUAL Queries, Zero-Match NVL, and Tie-Breaker PASS](screenshots/04_functions_execution.png)
 
 ---
 
@@ -104,11 +104,11 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 - Computes `TotalCost = p_quantity * v_unit_cost`, inserts into `SHIPMENTS` with `ShipDate = SYSDATE`, fires `TRG_SHIPMENTS_LOG`, and increments `ITEMS.StockQuantity` by `p_quantity` with **no internal `COMMIT`**.
 - Verified with valid calls by both `USER1` (`25 -> 40`) and `USER2` (`40 -> 42` with `ROLLBACK`), plus all 4 negative error codes (`ORA-20001`..`ORA-20004`).
 
-![Part (e) — Valid REGISTER_SHIPMENT Execution](screenshots/05_procedure_valid_and_exception_positive.png)
+![Figure 9 — Part (e): USER_SOURCE Proof (Zero Internal COMMIT/ROLLBACK) and Valid REGISTER_SHIPMENT Execution](screenshots/05_procedure_valid_and_exception_positive.png)
 
-![Part (e) — Discontinued Item Rejection (ORA-20001)](screenshots/05_procedure_valid_and_exception_ora20001.png)
+![Figure 10 — Part (e): Discontinued Item 105 Rejected with ORA-20001 (Zero Partial DML)](screenshots/05_procedure_valid_and_exception_ora20001.png)
 
-![Part (e) & Full Automated Test Suite (Tests 1–8 including USER2 Execute)](screenshots/07_automated_test_suite.png)
+![Figure 11 — Part (e) & Full Automated Test Suite (Tests 1–8: Stock 25->40, ORA-20001..20004, Trigger, Views, and USER2 Execute 40->42)](screenshots/07_automated_test_suite.png)
 
 ---
 
@@ -116,14 +116,14 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 - Uses `SET SERVEROUTPUT ON SIZE UNLIMITED` and an explicit `CURSOR c_shipment_report` with a `Cursor FOR LOOP` over `SHIPMENTS JOIN ITEMS JOIN SUPPLIERS`.
 - Enforces strict priority: `IF isdiscontinued = 1` → `'DISCONTINUED ITEM'`, `ELSIF stockquantity < 20` → `'LOW STOCK'`, `ELSE` → `'IN STOCK'`. All three branches appear in the output (`3 In Stock`, `2 Low Stock`, `1 Discontinued`).
 
-![Part (f) — Explicit Cursor FOR LOOP Status Report](screenshots/05_cursor_report.png)
+![Figure 12 — Part (f): Explicit Cursor FOR LOOP Status Report Showing All 3 Branches (3 In Stock, 2 Low Stock, 1 Discontinued)](screenshots/05_cursor_report.png)
 
 ---
 
 ### Part (g): Additional Analytical SQL Query (Supplier Performance) [0.5 Marks]
 - Joins `SUPPLIERS LEFT JOIN SHIPMENTS` (`sql/07_reporting/02_analytical_queries.sql`) to compute per-supplier shipment count, total quantity supplied, total cost supplied, and average cost per shipment — distinct from both `V_SHIPMENTS_DETAILS` (row-level) and `V_SHIPMENTS_SUMMARY` (grouped by Category).
 
-![Part (g) — Supplier Delivery Performance Analytical Query](screenshots/06_additional_query.png)
+![Figure 13 — Part (g): Supplier Delivery Performance Analytical Query (SUPPLIERS LEFT JOIN SHIPMENTS)](screenshots/06_additional_query.png)
 
 ---
 
@@ -131,7 +131,7 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 - Both views are owned by `USER1` and granted `SELECT` to `USER2`.
 - Verified live with `SELECT *` from both `USER1` and `USER2` sessions, showing all 7 shipment detail rows and all 3 category summary rows (`Electronics: 4 / 80 / 33750`, `Furniture: 2 / 20 / 4440`, `Storage: 1 / 20 / 6400`).
 
-![Part (h) — Both Relational Views Verified as USER1 and USER2](screenshots/07_views_output.png)
+![Figure 14 — Part (h): V_SHIPMENTS_DETAILS and V_SHIPMENTS_SUMMARY Verified Under Both USER1 and USER2](screenshots/07_views_output.png)
 
 ---
 
@@ -140,9 +140,9 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 - **Session C (`MANAGER_USER`)** queries `V$SESSION`, displaying `USERNAME`, `SID`, `SERIAL#`, `EVENT`, and `BLOCKING_SESSION` with explicit `BLOCKER` vs. `WAITING` labels.
 - When `USER1` executes `ROLLBACK`, `USER2`'s update immediately resumes and completes cleanly.
 
-![Part (i) — 3-Session Row-Level Blocking Monitor (V$SESSION)](screenshots/08_concurrency_blocking.png)
+![Figure 15 — Part (i): 3-Session Row-Level Blocking Monitor (V$SESSION Showing BLOCKER vs. WAITING)](screenshots/08_concurrency_blocking.png)
 
-![Part (i) — Session B (USER2) Resumed After USER1 Rollback](screenshots/db22_concurrency_user2_resumed.png)
+![Figure 16 — Part (i): Session B (USER2) Resuming Cleanly After Session A (USER1) Releases Lock via ROLLBACK](screenshots/db22_concurrency_user2_resumed.png)
 
 ---
 
@@ -153,23 +153,23 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 - Oracle automatically detects the circular wait and aborts Session A's waiting statement with **`ORA-00060: deadlock detected while waiting for resource`**.
 - Both sessions execute explicit **`ROLLBACK;`** (because Oracle only rolls back the failed statement, not the whole transaction), restoring `SHIPMENTS(1001).quantity = 10` and `ITEMS(101).stockquantity = 40`.
 
-![Part (j) — Live Circular Deadlock & ORA-00060 Recovery](screenshots/09_deadlock_ora00060.png)
+![Figure 17 — Part (j): Live Circular Deadlock Between SHIPMENTS(1001) and ITEMS(101) — ORA-00060 in Session A & Clean ROLLBACK in Both Sessions](screenshots/09_deadlock_ora00060.png)
 
 ---
 
 ### Part (k): Audit Log Table & Row-Level Trigger (`TRG_SHIPMENTS_LOG`) [1 Mark]
 - `TRG_SHIPMENTS_LOG` (`AFTER INSERT OR UPDATE ON shipments FOR EACH ROW`) logs every shipment insert and update into `SHIPMENTS_LOG (LogID, ShipmentID, ActionType, ActionTime)` using `INSERTING` / `UPDATING`.
-- Verified with `CHK_LOG_ACTION` rejecting `'DELETE'` (`ORA-02290`), probe `INSERT` + `UPDATE` rows, and production Shipment `1007` recording both `LOGID 7 (INSERT)` and `LOGID 8 (UPDATE)`.
+- Verified with probe `INSERT` + `UPDATE` rows for `ShipmentID 9001` (`LOGID 1 INSERT`, `LOGID 2 UPDATE`) and sequence reset (`Figure 18`), `CHK_LOG_ACTION` rejecting `'DELETE'` with `ORA-02290` (`Figure 19`), and production Shipment `1007` recording both `LOGID 7 (INSERT)` and `LOGID 8 (UPDATE)` (`Figure 11`).
 
-![Part (k) — Audit Table, Trigger Compilation & INSERT/UPDATE Verification](screenshots/02_trigger_execution.png)
+![Figure 18 — Part (k): Probe INSERT/UPDATE Audit Logging, Sequence Reset, Trigger VALID Status, and CHK_LOG_ACTION Enabled](screenshots/02_trigger_execution.png)
 
 ---
 
 ## 5. End-to-End Automated Deployment Pipeline (`@run_all.sql`)
 
-Running `@run_all.sql` from `SYS AS SYSDBA` on `FREEPDB1` executes all 9 stages deterministically with `WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK`, masks all `CONNECT` credentials (`0` password leaks in `logs/run_all_execution.log`), and passes **two consecutive full executions** (proving 100% idempotency).
+Running `@run_all.sql` from `SYS AS SYSDBA` on `FREEPDB1` executes all 9 stages deterministically with `WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK`, prevents `CONNECT` credentials from echoing into `logs/run_all_execution.log` (`0` password matches in the spooled log), and passes **two consecutive full executions** (proving 100% idempotency).
 
-![End-to-End @run_all.sql Automated Pipeline Verification (2x Idempotent)](screenshots/10_run_all_success.png)
+![Figure 19 — Complete 9-Step @run_all.sql Output (6 Constraint Rejections, DELETE Check, Cursor Report, Part g Query, Tests 1–8, and Completion Banner)](screenshots/10_run_all_success.png)
 
 ---
 
@@ -177,5 +177,5 @@ Running `@run_all.sql` from `SYS AS SYSDBA` on `FREEPDB1` executes all 9 stages 
 
 1. **Direct Grants vs. Roles (`ORA-01031` Prevention):** Granted all object-creation privileges to `USER1` directly because PL/SQL definer's-rights compilation disables roles; kept `MANAGER_ROLE` exclusively for `MANAGER_USER`'s plain SQL admin work.
 2. **No Internal `COMMIT` in `REGISTER_SHIPMENT`:** Transaction control remains exclusively with callers, enabling clean `ROLLBACK` in `USER2`'s automated test and transactional composability.
-3. **Password Hygiene in Spooled Logs:** Wrapped all `CONNECT` statements across `01_security_setup.sql`, `01_seed_reference_data.sql`, `02_verify_views.sql`, `01_automated_test_suite.sql`, and all `08_concurrency/*.sql` scripts with `SET ECHO OFF` / `SET ECHO ON` (`0` password leaks verified).
+3. **Spooled Log Password Hygiene:** Wrapped all `CONNECT` statements across `01_security_setup.sql`, `01_seed_reference_data.sql`, `02_verify_views.sql`, `01_automated_test_suite.sql`, and all `08_concurrency/*.sql` scripts with `SET ECHO OFF` / `SET ECHO ON` so `logs/run_all_execution.log` contains `0` password strings (test-only lab passwords in local SQL scripts are documented as non-production per `01_security_setup.sql`, and documentation guides use `<PASSWORD>` placeholders).
 4. **Canonical Contract Alignment:** Enforced `Suppliers.Phone VARCHAR2(20)`, `UnitCost`/`TotalCost NUMBER(10,2)`, `ShipDate DATE`, and `IsDiscontinued NUMBER(1) CHECK (IN (0,1))` identically across all scripts and documentation.

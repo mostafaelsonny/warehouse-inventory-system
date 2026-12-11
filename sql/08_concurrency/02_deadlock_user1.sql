@@ -10,7 +10,9 @@
 --   1. Terminal A: @sql/08_concurrency/02_deadlock_user1.sql  (pauses after Step 1)
 --   2. Terminal B: @sql/08_concurrency/02_deadlock_user2.sql  (pauses after Step 2)
 --   3. Terminal A: press Enter -> USER1 requests ITEMS(101) and WAITS
---   4. Terminal B: press Enter -> USER2 requests SHIPMENTS(1001) -> ORA-00060!
+--   4. Terminal B: press Enter -> USER2 requests SHIPMENTS(1001), completing the
+--      circular wait; Oracle aborts one session (Session A USER1 in our recorded
+--      run) with ORA-00060: deadlock detected while waiting for resource.
 --   5. Both terminals: ROLLBACK restores clean data.
 -- ==============================================================================
 

@@ -38,7 +38,7 @@ CONN sys/<SYS_PASSWORD>@localhost:1521/FREEPDB1 AS SYSDBA
 
 ### Step 3 — Tie-Breaker & Cross-User View Proof (`Parts d & h`)
 ```sql
-CONN user1/User1_Pass1234@localhost:1521/FREEPDB1
+CONN user1/<USER1_PASSWORD>@localhost:1521/FREEPDB1
 @sql/04_functions/02_verify_functions.sql
 @sql/06_views/02_verify_views.sql
 ```
@@ -53,7 +53,7 @@ CONN user1/User1_Pass1234@localhost:1521/FREEPDB1
 1. **Terminal A (`USER1`):** `@sql/08_concurrency/02_deadlock_user1.sql` *(locks `SHIPMENTS 1001`, pauses)*.
 2. **Terminal B (`USER2`):** `@sql/08_concurrency/02_deadlock_user2.sql` *(locks `ITEMS 101`, pauses)*.
 3. **Terminal A:** Press **Enter** → `USER1` tries to update `ITEMS 101` and **WAITS**.
-4. **Terminal B:** Press **Enter** → `USER2` tries to update `SHIPMENTS 1001` → within ~3 seconds Oracle raises **`ORA-00060: deadlock detected while waiting for resource`**.
+4. **Terminal B:** Press **Enter** → `USER2` tries to update `SHIPMENTS 1001`, completing the circular wait → within ~3 seconds Oracle detects the deadlock and raises **`ORA-00060: deadlock detected while waiting for resource`** in one of the two sessions (in our recorded run, **Session A `USER1`** receives `ORA-00060` on its waiting `UPDATE items`, and **Session B `USER2`** completes `1 row updated` once Session A rolls back).
 5. Both terminals execute **`ROLLBACK;`** to clean up both uncommitted transactions.
 
 ---

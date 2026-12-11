@@ -10,7 +10,10 @@
 --   1. Terminal A: @sql/08_concurrency/02_deadlock_user1.sql  (locks SHIPMENTS 1001)
 --   2. Terminal B: @sql/08_concurrency/02_deadlock_user2.sql  (locks ITEMS 101, pauses)
 --   3. Terminal A: press Enter -> USER1 requests ITEMS(101) and WAITS
---   4. Terminal B: press Enter -> USER2 requests SHIPMENTS(1001) -> DEADLOCK (ORA-00060)!
+--   4. Terminal B: press Enter -> USER2 requests SHIPMENTS(1001), completing the
+--      circular wait; Oracle detects the deadlock and raises ORA-00060 in one of
+--      the two sessions (Session A USER1 in our recorded run; Session B completes
+--      once Session A rolls back).
 --   5. Both terminals: ROLLBACK restores clean data.
 -- ==============================================================================
 
@@ -32,9 +35,9 @@ SET stockquantity = stockquantity + 1
 WHERE itemid = 101;
 
 PROMPT [DB-23] USER2 now holds lock on ITEMS(101).
-PAUSE Press Enter in Terminal A first (so USER1 waits on ITEMS 101), then press Enter here to trigger ORA-00060...
+PAUSE Press Enter in Terminal A first (so USER1 waits on ITEMS 101), then press Enter here to complete the circular wait...
 
-PROMPT [DB-23 / STEP 4] USER2 now requests Row A (USER1.SHIPMENTS.shipmentid = 1001) -> DEADLOCK!
+PROMPT [DB-23 / STEP 4] USER2 now requests Row A (USER1.SHIPMENTS.shipmentid = 1001), triggering Oracle deadlock detection (ORA-00060 in one session):
 UPDATE user1.shipments
 SET quantity = quantity + 1
 WHERE shipmentid = 1001;

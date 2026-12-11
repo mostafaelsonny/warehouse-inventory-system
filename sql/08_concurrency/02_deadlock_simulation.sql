@@ -32,7 +32,8 @@ PROMPT Run the two companion scripts in separate SQL*Plus terminals on FREEPDB1:
 PROMPT   1. Terminal A: @sql/08_concurrency/02_deadlock_user1.sql  (locks SHIPMENTS 1001)
 PROMPT   2. Terminal B: @sql/08_concurrency/02_deadlock_user2.sql  (locks ITEMS 101)
 PROMPT   3. Terminal A: press Enter -> USER1 attempts UPDATE ITEMS(101) and WAITS
-PROMPT   4. Terminal B: press Enter -> USER2 attempts UPDATE SHIPMENTS(1001) -> ORA-00060
+PROMPT   4. Terminal B: press Enter -> USER2 attempts UPDATE SHIPMENTS(1001), completing the cycle;
+PROMPT      Oracle raises ORA-00060 in one session (Session A USER1 in the recorded run)
 PROMPT   5. Both terminals execute ROLLBACK to undo the open transactions cleanly.
 PROMPT
 PROMPT Checking current baseline values of Row A (SHIPMENTS 1001) and Row R (ITEMS 101):
