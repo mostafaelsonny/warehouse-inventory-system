@@ -107,7 +107,7 @@ ORDER BY total_shipment_cost DESC, sp.supplierid ASC;
 
 | Artifact | Card | Current Status in Repo | Action Planned |
 |---|---|---|---|
-| `docs/REPORT_DESIGN.md` | `DB-06` | Created in this PR | Complete Part (f) & (g) design reference |
-| `docs/TEST_CASES.md` | `DB-06` | Created in this PR | Unified team test matrix (`Parts a–k`) |
-| `sql/07_reporting/01_inventory_cursor_report.sql` | `DB-14` | Starter template present in `develop` | Verify & capture output once `DB-08`/`DB-11` merge |
-| `sql/07_reporting/02_analytical_queries.sql` | `DB-14` | Implemented in `sql/07_reporting/02_analytical_queries.sql` | Verify & capture output screenshot (`DB-24`) |
+| `docs/REPORT_DESIGN.md` | `DB-06` | Approved & merged in `develop` | Complete Part (f) & (g) design reference |
+| `docs/TEST_CASES.md` | `DB-06` | Approved & merged in `develop` | Unified team test matrix (`Parts a–k`) |
+| `sql/07_reporting/01_inventory_cursor_report.sql` | `DB-14` | Implemented, merged & verified | Executed in `run_all.sql` Step 8 (`docs/screenshots/05_cursor_report.png`) |
+| `sql/07_reporting/02_analytical_queries.sql` | `DB-14` | Implemented, merged & verified | Executed in `run_all.sql` Step 8 (`docs/screenshots/06_additional_query.png`) |

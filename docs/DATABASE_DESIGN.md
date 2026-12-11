@@ -92,7 +92,7 @@ Oracle stores these unquoted names in uppercase. Index both shipment foreign key
 - Keep the required table and column names from Project 14. In particular, the canonical supplier contact column is `PHONE` and the canonical transaction date column is `SHIPDATE`.
 - All monetary columns, including `UNITCOST` and `SHIPMENTS.TOTALCOST`, use `NUMBER(10,2)` under General Rules Section 3. This team-lead decision supersedes DB-03's `TOTALCOST NUMBER(12,2)` specification.
 - Use `DATE` for `SHIPDATE`, `NUMBER(1)` plus a `CHECK` for the discontinued flag, and `VARCHAR2` for phone values.
-- `PHONE VARCHAR2(20)` is canonical per DB-03. General Rules Section 3 specifies the type family `VARCHAR2` without prescribing a length. The DDL at the PR base used `VARCHAR2(25)`; DB-08 is being aligned to `VARCHAR2(20)` in this change. The five seeded phone values are 16 characters long.
+- `PHONE VARCHAR2(20)` is canonical per DB-03. General Rules Section 3 specifies the type family `VARCHAR2` without prescribing a length. DB-08 is aligned to `VARCHAR2(20)`. The five seeded phone values are 16 characters long.
 - The current DDL matches this design's table and column set, uses `SHIPDATE`, and restricts audit actions to `INSERT` and `UPDATE`. Do not add columns or tables unless a requirement needs them. DB-13 and DB-15 must use the canonical `SHIPDATE` and `PHONE` names.
 - The DDL defaults are part of the contract: `UNITCOST` defaults to `0.00`, `STOCKQUANTITY` to `0`, `ISDISCONTINUED` to `0`, `SHIPDATE` to `SYSDATE`, and `ACTIONTIME` to `SYSTIMESTAMP`.
 
@@ -103,4 +103,4 @@ Oracle stores these unquoted names in uppercase. Index both shipment foreign key
 - [x] Define the audit table and four ID sequences.
 - [x] Show one-to-many relationships and the transaction-table role.
 - [x] Record the resolved phone-length discrepancy and the `TOTALCOST NUMBER(10,2)` decision.
-- [ ] Lead review and approval before subsequent DDL work.
+- [x] Lead review and approval before subsequent DDL work.

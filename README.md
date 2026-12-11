@@ -46,8 +46,10 @@ warehouse-inventory-system/
 │   ├── specs/                      # Academic specifications and Section lab manuals
 │   ├── ERD.png                     # Entity Relationship Diagram (DB-03)
 │   ├── DATABASE_DESIGN.md          # Canonical data dictionary & table contracts
-│   ├── reports/                    # Sprint logs, testing matrices, and meeting minutes
-│   └── screenshots/                # Visual verification evidence (Parts a-j)
+│   ├── Final_Project_Report.md     # Complete academic report covering Parts (a)-(k)
+│   ├── DEFENSE_GUIDE.md            # Live 5-minute demo script & professor Q&A prep
+│   ├── reports/                    # Sprint logs, testing matrices, and bug-fix audit
+│   └── screenshots/                # Visual verification evidence (Parts a-k)
 ├── sql/                            # Modular SQL & PL/SQL Source Scripts
 │   ├── 01_security/                # User creation, direct grants, and quota configuration
 │   ├── 02_schema/                  # Tables, sequences, indexes, and audit trigger

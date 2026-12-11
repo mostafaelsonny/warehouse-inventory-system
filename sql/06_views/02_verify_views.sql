@@ -8,10 +8,16 @@
 --              criteria. Verifies:
 --                1. SELECT * on both views as owner (USER1)
 --                2. SELECT * on both views as USER2 (proving GRANT SELECT works)
---                3. Summary totals against clean seed baseline (before test suite):
---                   - Electronics: 3 shipments, total qty 65, total cost 15750.00
---                   - Furniture:   2 shipments, total qty 20, total cost 4440.00
---                   - Storage:     1 shipment,  total qty 20, total cost 6400.00
+--                3. Summary totals by execution state:
+--                   a) Clean seed baseline (before Step 9 automated test suite):
+--                      - Electronics: 3 shipments, total qty 65, total cost 15750.00
+--                      - Furniture:   2 shipments, total qty 20, total cost 4440.00
+--                      - Storage:     1 shipment,  total qty 20, total cost 6400.00
+--                   b) Post-@run_all.sql state (after Test 2 commits Shipment 1007:
+--                      Item 101, qty 15, total cost 18000.00):
+--                      - Electronics: 4 shipments, total qty 80, total cost 33750.00
+--                      - Furniture:   2 shipments, total qty 20, total cost 4440.00
+--                      - Storage:     1 shipment,  total qty 20, total cost 6400.00
 --              Run in SQL*Plus / SQLcl / SQL Developer as USER1 on FREEPDB1,
 --              capture screenshot as docs/screenshots/07_views_output.png.
 -- ==============================================================================
