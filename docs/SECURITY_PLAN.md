@@ -4,7 +4,7 @@
 |---|---|
 | **Owner** | Yousef (youssefahmed36) — Database Security Engineer |
 | **Branch** | `feature/security-setup` → PR to `develop` |
-| **Status** | Draft v1 — pending Team Lead approval |
+| **Status** | Approved & Verified (Implemented and verified on Oracle Free `FREEPDB1`) |
 | **Scope** | General Rules Section 2 + Parts (a), (b) prerequisites, (c) |
 | **Related files** | `sql/01_security/01_security_setup.sql`, `sql/01_security/privilege_verification.sql`, `sql/09_admin_audit/alter_user_audit.sql`, `sql/09_admin_audit/session_profiling.sql` |
 
@@ -183,4 +183,4 @@ All of USER1's creation privileges (`CREATE PROCEDURE`, `CREATE TRIGGER`, `CREAT
 - [x] General Rules Section 2 requirements understood
 - [x] Draft SQL written for DBA, Manager, User 1 and User 2
 - [x] ADMIN OPTION vs. GRANT OPTION documented with examples
-- [ ] Security plan draft approved by the Team Lead (Mostafa)
+- [x] Security plan draft approved by the Team Lead (Mostafa)

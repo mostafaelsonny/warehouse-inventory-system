@@ -1,42 +1,50 @@
 -- ==============================================================================
 -- File: sql/08_concurrency/02_deadlock_simulation.sql
 -- Project: Warehouse Inventory System (Project 14)
--- Assigned Member: Mostafa (Team Lead)
+-- Assigned Member: Mostafa (Team Leader and Project Manager)
 -- Branch: feature/integration-pipeline
--- Trello Task: DB-23
--- Description: Interactive guide demonstrating deadlock between SHIPMENTS (row A)
---              and ITEMS (row R) triggering ORA-00060 (Part j).
+-- Trello Task: DB-23 (Part j)
+-- Description: Master guide and verification script for the circular deadlock
+--              demonstration between SHIPMENTS (Row A = 1001) and ITEMS
+--              (Row R = 101) triggering ORA-00060 per General Rules Section 5.
+--
+-- Companion runnable session scripts:
+--   - Terminal A (USER1): @sql/08_concurrency/02_deadlock_user1.sql
+--   - Terminal B (USER2): @sql/08_concurrency/02_deadlock_user2.sql
+--
+-- Why USER2 needs UPDATE on both SHIPMENTS and ITEMS:
+--   General Rules Section 2 Step 4 requires USER1 to grant UPDATE on the
+--   transaction table (SHIPMENTS) and the reference table named in Part (j)
+--   (ITEMS) so USER2 can participate in both blocking (Part i) and deadlock
+--   (Part j). Both grants are applied in sql/03_data/01_seed_reference_data.sql.
 -- ==============================================================================
 
+SET FEEDBACK ON
+SET VERIFY OFF
+SET LINESIZE 200
+SET PAGESIZE 50
+
 PROMPT ==============================================================================
-PROMPT [08_CONCURRENCY] Part (j): Deadlock Demo (SHIPMENTS and ITEMS -> ORA-00060)
+PROMPT [08_CONCURRENCY] Part (j): Deadlock Verification Guide (SHIPMENTS <-> ITEMS)
 PROMPT ==============================================================================
+PROMPT
+PROMPT Run the two companion scripts in separate SQL*Plus terminals on FREEPDB1:
+PROMPT   1. Terminal A: @sql/08_concurrency/02_deadlock_user1.sql  (locks SHIPMENTS 1001)
+PROMPT   2. Terminal B: @sql/08_concurrency/02_deadlock_user2.sql  (locks ITEMS 101)
+PROMPT   3. Terminal A: press Enter -> USER1 attempts UPDATE ITEMS(101) and WAITS
+PROMPT   4. Terminal B: press Enter -> USER2 attempts UPDATE SHIPMENTS(1001) -> ORA-00060
+PROMPT   5. Both terminals execute ROLLBACK to undo the open transactions cleanly.
+PROMPT
+PROMPT Checking current baseline values of Row A (SHIPMENTS 1001) and Row R (ITEMS 101):
 
-/*
--- INSTRUCTIONS FOR LIVE DEADLOCK DEMO (General Rules Section 5 and Project 14 Part j):
--- Ensure no uncommitted transactions exist before starting.
--- Row A = SHIPMENTS(shipmentid = 1001), Row R = ITEMS(itemid = 101).
+SET ECHO OFF
+CONNECT user1/User1_Pass1234@localhost:1521/FREEPDB1
+SET ECHO ON
 
--- STEP 1: Session 1 (USER1) updates Row A in SHIPMENTS (do NOT commit)
-   CONN user1/User1_Pass1234@localhost:1521/FREEPDB1;
-   UPDATE shipments SET quantity = quantity + 1 WHERE shipmentid = 1001;
+SELECT shipmentid, itemid, supplierid, quantity, totalcost
+FROM shipments
+WHERE shipmentid = 1001;
 
--- STEP 2: Session 2 (USER2) updates Row R in ITEMS (do NOT commit)
-   CONN user2/User2_Pass1234@localhost:1521/FREEPDB1;
-   UPDATE user1.items SET stockquantity = stockquantity + 1 WHERE itemid = 101;
-
--- STEP 3: Session 1 (USER1) tries to update Row R in ITEMS -> WAITS!
-   UPDATE items SET stockquantity = stockquantity + 1 WHERE itemid = 101;
-
--- STEP 4: Session 2 (USER2) tries to update Row A in SHIPMENTS -> DEADLOCK!
-   UPDATE user1.shipments SET quantity = quantity + 1 WHERE shipmentid = 1001;
-
--- EXPECTED RESULT:
-   -- Within a few seconds, one session receives:
-   -- ORA-00060: deadlock detected while waiting for resource
-
--- STEP 5: CLEANUP IN BOTH SESSIONS
-   -- Oracle only rolls back the failed statement, NOT the whole transaction!
-   -- In Session 1: ROLLBACK;
-   -- In Session 2: ROLLBACK;
-*/
+SELECT itemid, name, stockquantity, isdiscontinued
+FROM items
+WHERE itemid = 101;

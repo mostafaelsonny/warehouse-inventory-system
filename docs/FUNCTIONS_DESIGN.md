@@ -241,4 +241,4 @@ During repository inspection, naming differences were found between the **DB-05*
 - [x] Designed all three analytical functions and Pure SQL verification queries.
 - [x] Handled `NULL` / empty-result cases via `NVL` and tie-breaking via `i.ItemID ASC`.
 - [x] Verified mathematical accuracy against the project seed dataset (`01_seed_reference_data.sql`).
-- [ ] Team Leader (`mostafaelsonny`) review and approval via PR to `develop`.
+- [x] Team Leader (`mostafaelsonny`) review and approval via PR to `develop`.
