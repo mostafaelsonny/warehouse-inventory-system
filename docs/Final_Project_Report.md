@@ -59,6 +59,8 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 
 ## 4. Detailed Part-by-Part Technical Verification (`Parts a–k`)
 
+> **Evidence Capture Methodology:** All 19 figures below originate directly from live **Oracle AI Database 26ai Free (`23.26.4.0.0`, `FREEPDB1`)** SQL*Plus executions. Figures `5` and `18` are direct VS Code integrated SQL*Plus terminal screenshots; Figures `2–4`, `6–17`, and `19` are full-output PNG renderings of saved SQL*Plus execution transcripts (including combined multi-session transcripts for Figures `16` and `17`) so that every output row, error code, and verification check is preserved without cropping or exposing connection passwords.
+
 ### Part (a): Multi-Level Security, Roles, Privileges, ADMIN/GRANT Options & `USER2` Ingestion [2 Marks]
 - **Execution Chain:** `DBA (SYSDBA @ FREEPDB1)` creates `MANAGER_USER` and `MANAGER_ROLE` (`CREATE SESSION`, `CREATE USER`, `ALTER USER`, `GRANT ANY PRIVILEGE`, `SELECT ON SYS.V_$SESSION`, `SELECT ON SYS.V_$LOCK`) → `MANAGER_USER` creates `USER1` (direct grants + `CREATE SESSION WITH ADMIN OPTION` + `QUOTA UNLIMITED ON USERS`) and `USER2` → `USER1` grants `CREATE SESSION` to `USER2` and grants object privileges (`SELECT ON ITEMS WITH GRANT OPTION`, `SELECT ON SUPPLIERS`, `SELECT/INSERT/UPDATE ON SHIPMENTS`, `UPDATE ON ITEMS`, `SELECT ON SEQ_SHIPMENTS`, `EXECUTE ON REGISTER_SHIPMENT`).
 - **Least Privilege Proof:** `USER2` has **zero privileges on `SHIPMENTS_LOG`** because `TRG_SHIPMENTS_LOG` executes with owner (`USER1`) rights (General Rules §4).
@@ -104,9 +106,9 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 - Computes `TotalCost = p_quantity * v_unit_cost`, inserts into `SHIPMENTS` with `ShipDate = SYSDATE`, fires `TRG_SHIPMENTS_LOG`, and increments `ITEMS.StockQuantity` by `p_quantity` with **no internal `COMMIT`**.
 - Verified with valid calls by both `USER1` (`25 -> 40`) and `USER2` (`40 -> 42` with `ROLLBACK`), plus all 4 negative error codes (`ORA-20001`..`ORA-20004`).
 
-![Figure 9 — Part (e): USER_SOURCE Proof (Zero Internal COMMIT/ROLLBACK) and Valid REGISTER_SHIPMENT Execution](screenshots/05_procedure_valid_and_exception_positive.png)
+![Figure 9 — Part (e): USER_SOURCE Proof (Zero Internal COMMIT/ROLLBACK) and Valid REGISTER_SHIPMENT Execution (Stock 25->40, Shipment 1007, LOGID 7 INSERT)](screenshots/05_procedure_valid_and_exception_positive.png)
 
-![Figure 10 — Part (e): Discontinued Item 105 Rejected with ORA-20001 (Zero Partial DML)](screenshots/05_procedure_valid_and_exception_ora20001.png)
+![Figure 10 — Part (e): Discontinued Item 105 Rejected with ORA-20001 (Shipments & Log Unchanged at 7 -> 7)](screenshots/05_procedure_valid_and_exception_ora20001.png)
 
 ![Figure 11 — Part (e) & Full Automated Test Suite (Tests 1–8: Stock 25->40, ORA-20001..20004, Trigger, Views, and USER2 Execute 40->42)](screenshots/07_automated_test_suite.png)
 
@@ -140,9 +142,9 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 - **Session C (`MANAGER_USER`)** queries `V$SESSION`, displaying `USERNAME`, `SID`, `SERIAL#`, `EVENT`, and `BLOCKING_SESSION` with explicit `BLOCKER` vs. `WAITING` labels.
 - When `USER1` executes `ROLLBACK`, `USER2`'s update immediately resumes and completes cleanly.
 
-![Figure 15 — Part (i): 3-Session Row-Level Blocking Monitor (V$SESSION Showing BLOCKER vs. WAITING)](screenshots/08_concurrency_blocking.png)
+![Figure 15 — Part (i): MANAGER_USER V$SESSION Blocking Monitor Showing USER1 (BLOCKER, SID 60) vs. USER2 (WAITING on enq: TX - row lock contention, SID 220)](screenshots/08_concurrency_blocking.png)
 
-![Figure 16 — Part (i): Session B (USER2) Resuming Cleanly After Session A (USER1) Releases Lock via ROLLBACK](screenshots/db22_concurrency_user2_resumed.png)
+![Figure 16 — Part (i): Combined Two-Session SQL*Plus Transcript Showing Session A (USER1) ROLLBACK and Session B (USER2) Resuming Cleanly](screenshots/db22_concurrency_user2_resumed.png)
 
 ---
 
@@ -153,13 +155,13 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 - Oracle automatically detects the circular wait and aborts Session A's waiting statement with **`ORA-00060: deadlock detected while waiting for resource`**.
 - Both sessions execute explicit **`ROLLBACK;`** (because Oracle only rolls back the failed statement, not the whole transaction), restoring `SHIPMENTS(1001).quantity = 10` and `ITEMS(101).stockquantity = 40`.
 
-![Figure 17 — Part (j): Live Circular Deadlock Between SHIPMENTS(1001) and ITEMS(101) — ORA-00060 in Session A & Clean ROLLBACK in Both Sessions](screenshots/09_deadlock_ora00060.png)
+![Figure 17 — Part (j): Combined Two-Session SQL*Plus Transcript of Live Circular Deadlock Between SHIPMENTS(1001) and ITEMS(101) — ORA-00060 in Session A & Clean ROLLBACK in Both Sessions](screenshots/09_deadlock_ora00060.png)
 
 ---
 
 ### Part (k): Audit Log Table & Row-Level Trigger (`TRG_SHIPMENTS_LOG`) [1 Mark]
 - `TRG_SHIPMENTS_LOG` (`AFTER INSERT OR UPDATE ON shipments FOR EACH ROW`) logs every shipment insert and update into `SHIPMENTS_LOG (LogID, ShipmentID, ActionType, ActionTime)` using `INSERTING` / `UPDATING`.
-- Verified with probe `INSERT` + `UPDATE` rows for `ShipmentID 9001` (`LOGID 1 INSERT`, `LOGID 2 UPDATE`) and sequence reset (`Figure 18`), `CHK_LOG_ACTION` rejecting `'DELETE'` with `ORA-02290` (`Figure 19`), and production Shipment `1007` recording both `LOGID 7 (INSERT)` and `LOGID 8 (UPDATE)` (`Figure 11`).
+- Verified with probe `INSERT` + `UPDATE` rows for `ShipmentID 9001` (`LOGID 1 INSERT`, `LOGID 2 UPDATE`), sequence reset, and `CHK_LOG_ACTION ENABLED` (`Figure 18`); `CHK_LOG_ACTION` rejecting `'DELETE'` with `ORA-02290` (`Figure 19`, Step 3); and production Shipment `1007` recording both `LOGID 7 (INSERT)` and `LOGID 8 (UPDATE)` (`Figure 11`).
 
 ![Figure 18 — Part (k): Probe INSERT/UPDATE Audit Logging, Sequence Reset, Trigger VALID Status, and CHK_LOG_ACTION Enabled](screenshots/02_trigger_execution.png)
 
@@ -167,9 +169,9 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 
 ## 5. End-to-End Automated Deployment Pipeline (`@run_all.sql`)
 
-Running `@run_all.sql` from `SYS AS SYSDBA` on `FREEPDB1` executes all 9 stages deterministically with `WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK`, prevents `CONNECT` credentials from echoing into `logs/run_all_execution.log` (`0` password matches in the spooled log), and passes **two consecutive full executions** (proving 100% idempotency).
+Running `@run_all.sql` from `SYS AS SYSDBA` on `FREEPDB1` executes all 9 stages deterministically with `WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK`, prevents `CONNECT` credentials from echoing into `logs/run_all_execution.log` (`0` password matches in the spooled log), and passes **two consecutive full executions** (proving 100% idempotency, shown in `Figure 19`).
 
-![Figure 19 — Complete 9-Step @run_all.sql Output (6 Constraint Rejections, DELETE Check, Cursor Report, Part g Query, Tests 1–8, and Completion Banner)](screenshots/10_run_all_success.png)
+![Figure 19 — Live Consecutive 2x @run_all.sql Idempotency Run (Run 1 Full Output Including Constraint Probes, DELETE Rejection, Cursor Report & Part g Query + Run 2 Re-Execution Completing with Zero Errors)](screenshots/10_run_all_success.png)
 
 ---
 

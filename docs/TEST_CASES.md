@@ -58,7 +58,7 @@ During Day 1 QA review aligned with the updated `develop` contract (`b2f6195`), 
 
 ---
 
-## 4. Planned Evidence Package (`DB-24`)
+## 4. Completed Evidence Package (`DB-24`)
 
 Final visual evidence is archived under `docs/screenshots/` and linked in `docs/reports/functional_test_matrix.md` and `docs/Final_Project_Report.md`:
 - `docs/screenshots/db07_privilege_log.png` / `docs/screenshots/db07_user_grants.png` / `docs/screenshots/01_user2_shipments.png` — Part `(a)`
