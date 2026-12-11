@@ -11,7 +11,7 @@
 --              - Computes TotalCost = Quantity * UnitCost from ITEMS
 --              - Inserts shipment with ShipDate = SYSDATE
 --              - Increases item's StockQuantity by p_quantity
---              - NO COMMIT inside the procedure (caller controls transactions)
+--              - Transaction control is handled strictly by the caller
 -- ==============================================================================
 
 PROMPT [05_PROCEDURES] Compiling Core Stored Procedure REGISTER_SHIPMENT...
@@ -69,7 +69,7 @@ BEGIN
     SET stockquantity = stockquantity + p_quantity
     WHERE itemid = p_item_id;
 
-    -- NOTE: Do NOT issue COMMIT inside the procedure (General Rules Section 4).
+    -- NOTE: Transaction control is handled strictly by the caller (General Rules Section 4).
 
 EXCEPTION
     WHEN OTHERS THEN
