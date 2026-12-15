@@ -42,7 +42,7 @@ BEGIN
     IF v_stock_after = (v_stock_before + 15) THEN
         DBMS_OUTPUT.PUT_LINE('[PASS] Valid Shipment Registered. Stock updated: ' || v_stock_before || ' -> ' || v_stock_after);
     ELSE
-        DBMS_OUTPUT.PUT_LINE('[FAIL] Stock quantity was not incremented correctly!');
+        RAISE_APPLICATION_ERROR(-20099, '[FAIL] Stock quantity was not incremented correctly!');
     END IF;
     
     COMMIT;
@@ -57,13 +57,15 @@ BEGIN
         p_supplier_id => 202,
         p_quantity    => 10
     );
-    DBMS_OUTPUT.PUT_LINE('[FAIL] Procedure should have raised ORA-20001 for discontinued item!');
+    RAISE_APPLICATION_ERROR(-20098, '[FAIL] Procedure should have raised ORA-20001 for discontinued item!');
 EXCEPTION
     WHEN OTHERS THEN
         IF SQLCODE = -20001 THEN
             DBMS_OUTPUT.PUT_LINE('[PASS] Caught expected ORA-20001 error: ' || SQLERRM);
+        ELSIF SQLCODE = -20098 THEN
+            RAISE;
         ELSE
-            DBMS_OUTPUT.PUT_LINE('[FAIL] Unexpected error code: ' || SQLCODE || ' - ' || SQLERRM);
+            RAISE_APPLICATION_ERROR(-20099, '[FAIL] Unexpected error code: ' || SQLCODE || ' - ' || SQLERRM);
         END IF;
 END;
 /
@@ -76,13 +78,15 @@ BEGIN
         p_supplier_id => 201,
         p_quantity    => 0
     );
-    DBMS_OUTPUT.PUT_LINE('[FAIL] Procedure should have raised ORA-20002 for zero quantity!');
+    RAISE_APPLICATION_ERROR(-20098, '[FAIL] Procedure should have raised ORA-20002 for zero quantity!');
 EXCEPTION
     WHEN OTHERS THEN
         IF SQLCODE = -20002 THEN
             DBMS_OUTPUT.PUT_LINE('[PASS] Zero qty caught expected ORA-20002 error: ' || SQLERRM);
+        ELSIF SQLCODE = -20098 THEN
+            RAISE;
         ELSE
-            DBMS_OUTPUT.PUT_LINE('[FAIL] Unexpected error code: ' || SQLCODE || ' - ' || SQLERRM);
+            RAISE_APPLICATION_ERROR(-20099, '[FAIL] Unexpected error code: ' || SQLCODE || ' - ' || SQLERRM);
         END IF;
 END;
 /
@@ -93,13 +97,15 @@ BEGIN
         p_supplier_id => 201,
         p_quantity    => -5
     );
-    DBMS_OUTPUT.PUT_LINE('[FAIL] Procedure should have raised ORA-20002 for negative quantity!');
+    RAISE_APPLICATION_ERROR(-20098, '[FAIL] Procedure should have raised ORA-20002 for negative quantity!');
 EXCEPTION
     WHEN OTHERS THEN
         IF SQLCODE = -20002 THEN
             DBMS_OUTPUT.PUT_LINE('[PASS] Negative qty caught expected ORA-20002 error: ' || SQLERRM);
+        ELSIF SQLCODE = -20098 THEN
+            RAISE;
         ELSE
-            DBMS_OUTPUT.PUT_LINE('[FAIL] Unexpected error code: ' || SQLCODE || ' - ' || SQLERRM);
+            RAISE_APPLICATION_ERROR(-20099, '[FAIL] Unexpected error code: ' || SQLCODE || ' - ' || SQLERRM);
         END IF;
 END;
 /
@@ -112,13 +118,15 @@ BEGIN
         p_supplier_id => 201,
         p_quantity    => 5
     );
-    DBMS_OUTPUT.PUT_LINE('[FAIL] Procedure should have raised ORA-20003 for missing item!');
+    RAISE_APPLICATION_ERROR(-20098, '[FAIL] Procedure should have raised ORA-20003 for missing item!');
 EXCEPTION
     WHEN OTHERS THEN
         IF SQLCODE = -20003 THEN
             DBMS_OUTPUT.PUT_LINE('[PASS] Caught expected ORA-20003 error: ' || SQLERRM);
+        ELSIF SQLCODE = -20098 THEN
+            RAISE;
         ELSE
-            DBMS_OUTPUT.PUT_LINE('[FAIL] Unexpected error code: ' || SQLCODE || ' - ' || SQLERRM);
+            RAISE_APPLICATION_ERROR(-20099, '[FAIL] Unexpected error code: ' || SQLCODE || ' - ' || SQLERRM);
         END IF;
 END;
 /
@@ -129,13 +137,15 @@ BEGIN
         p_supplier_id => 9999,
         p_quantity    => 5
     );
-    DBMS_OUTPUT.PUT_LINE('[FAIL] Procedure should have raised ORA-20004 for missing supplier!');
+    RAISE_APPLICATION_ERROR(-20098, '[FAIL] Procedure should have raised ORA-20004 for missing supplier!');
 EXCEPTION
     WHEN OTHERS THEN
         IF SQLCODE = -20004 THEN
             DBMS_OUTPUT.PUT_LINE('[PASS] Caught expected ORA-20004 error: ' || SQLERRM);
+        ELSIF SQLCODE = -20098 THEN
+            RAISE;
         ELSE
-            DBMS_OUTPUT.PUT_LINE('[FAIL] Unexpected error code: ' || SQLCODE || ' - ' || SQLERRM);
+            RAISE_APPLICATION_ERROR(-20099, '[FAIL] Unexpected error code: ' || SQLCODE || ' - ' || SQLERRM);
         END IF;
 END;
 /
@@ -181,7 +191,7 @@ BEGIN
     IF v_stock_after = (v_stock_before + 2) THEN
         DBMS_OUTPUT.PUT_LINE('[PASS] USER2 executed user1.register_shipment (Stock: ' || v_stock_before || ' -> ' || v_stock_after || ').');
     ELSE
-        DBMS_OUTPUT.PUT_LINE('[FAIL] USER2 execution did not increment stock cleanly!');
+        RAISE_APPLICATION_ERROR(-20099, '[FAIL] USER2 execution did not increment stock cleanly!');
     END IF;
 
     -- Roll back temporary USER2 check so committed dataset stays at Seed + TC-01

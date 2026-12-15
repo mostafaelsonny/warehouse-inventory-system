@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Database 2 — Project Cover Sheet (Project 14)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 18mm 18mm 14mm 18mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .page {
+      width: 100%;
+      page-break-after: always;
+      position: relative;
+      min-height: 252mm;
+      padding-bottom: 24px;
+    }
+    .page:last-child {
+      page-break-after: auto;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .course-tag {
+      letter-spacing: 3.5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #163a5f;
+      margin: 0 0 4px 0;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #64748b;
+      margin: 0 0 12px 0;
+    }
+    .red-rule {
+      height: 2.5px;
+      background: #b91c1c;
+      border: none;
+      margin: 0 0 18px 0;
+    }
+    h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #163a5f;
+      margin: 16px 0 8px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 11px;
+      vertical-align: middle;
+    }
+    .info-table td.label {
+      background: #eef3f8;
+      color: #163a5f;
+      font-weight: 700;
+      width: 22%;
+    }
+    .info-table td.val {
+      background: #ffffff;
+      font-weight: 600;
+      width: 28%;
+    }
+    .ta-line {
+      margin: 18px 0 22px 0;
+      font-weight: 700;
+      color: #163a5f;
+      font-size: 13.5px;
+    }
+    .ta-dots {
+      display: inline-block;
+      min-width: 250px;
+      border-bottom: 1.5px dotted #475569;
+      padding: 0 8px 2px 8px;
+      font-weight: 500;
+      color: #64748b;
+    }
+    .members-table thead th,
+    .rubric-table thead th {
+      background: #163a5f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center;
+      padding: 10px 8px;
+      font-size: 12.5px;
+    }
+    .members-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .members-table td {
+      height: 50px;
+    }
+    .members-table td.num {
+      text-align: center;
+      font-weight: 700;
+      width: 8%;
+    }
+    .members-table td.id-col {
+      width: 28%;
+      text-align: center;
+      font-family: Consolas, monospace;
+    }
+    .members-table td.name-col {
+      width: 44%;
+      direction: rtl;
+      text-align: right;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    .members-table td.grade-col {
+      width: 20%;
+      text-align: center;
+    }
+    .placeholder {
+      color: #94a3b8;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 11.5px;
+    }
+    .role-hint {
+      display: block;
+      font-size: 10px;
+      color: #64748b;
+      direction: ltr;
+      text-align: left;
+      margin-top: 2px;
+    }
+    .rubric-table tbody td {
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .rubric-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    .rubric-table tbody tr.individual-row {
+      background: #fdf2f2;
+    }
+    .rubric-table tbody tr.individual-row td.crit-title {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+    .rubric-table td.code-cell {
+      text-align: center;
+      font-weight: 700;
+      color: #163a5f;
+      width: 7%;
+    }
+    .rubric-table td.max-cell {
+      text-align: center;
+      font-weight: 700;
+      color: #1e293b;
+      width: 9%;
+    }
+    .rubric-table td.grade-cell,
+    .rubric-table td.notes-cell {
+      width: 11%;
+    }
+    .rubric-table td.notes-cell {
+      width: 21%;
+    }
+    .crit-sub {
+      display: block;
+      color: #64748b;
+      font-size: 11.5px;
+      font-weight: 400;
+      margin-top: 1px;
+    }
+    .total-box-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+    .total-box {
+      width: 110px;
+      border: 2px solid #1e293b;
+      border-radius: 8px;
+      padding: 12px 14px 10px 14px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #163a5f;
+    }
+    .total-line {
+      border-bottom: 1.8px solid #1e293b;
+      height: 22px;
+      margin-bottom: 4px;
+    }
+    .page-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+    @media screen {
+      body { background: #e2e8f0; padding: 20px; }
+      .page {
+        max-width: 210mm;
+        margin: 0 auto 24px auto;
+        background: #ffffff;
+        padding: 18mm;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
+      }
+      [contenteditable="true"]:hover {
+        outline: 1.5px dashed #3b82f6;
+        background: #eff6ff;
+      }
+    }
+    @media print {
+      .role-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1: PROJECT COVER SHEET -->
+  <div class="page">
+    <div class="header">
+      <div class="course-tag">DATABASE 2</div>
+      <h1 class="title">Project Cover Sheet</h1>
+      <p class="subtitle">Oracle Database Practical Project</p>
+    </div>
+    <hr class="red-rule" />
+
+    <h2>Project Information</h2>
+    <table class="info-table">
+      <tr>
+        <td class="label">Project Name</td>
+        <td class="val" colspan="3" contenteditable="true">Warehouse Inventory System (Project 14)</td>
+      </tr>
+      <tr>
+        <td class="label">Team ID</td>
+        <td class="val" contenteditable="true"><span class="placeholder">[Enter Team ID]</span></td>
+        <td class="label">Discussion Time</td>
+        <td class="val" contenteditable="true"><span class="placeholder">[Enter Date &amp; Time]</span></td>
+      </tr>
+    </table>
+
+    <div class="ta-line">
+      Instructor / TA Name:
+      <span class="ta-dots" contenteditable="true"><span class="placeholder">[Enter Instructor / TA Name]</span></span>
+    </div>
+
+    <h2>Team Members</h2>
+    <table class="members-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>ID (Ebn El-Haitham)</th>
+          <th>Full Name (In Arabic)</th>
+          <th>Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">1</td>
+          <td class="id-col" contenteditable="true"><span class="placeholder">[Ebn El-Haitham ID #1]</span></td>
+          <td class="name-col" contenteditable="true"><span class="placeholder">[الاسم بالكامل بالعربي — مصطفى]</span><span class="role-hint">Mostafa (@mostafaelsonny) — Team Leader &amp; Integration</span></td>
+          <td class="grade-col"></td>
+        </tr>
+        <tr>
+          <td class="num">2</td>
+          <td class="id-col" contenteditable="true"><span class="placeholder">[Ebn El-Haitham ID #2]</span></td>
+          <td class="name-col" contenteditable="true"><span class="placeholder">[الاسم بالكامل بالعربي — يوسف]</span><span class="role-hint">Yousef (@youssefahmed36) — Database Security Engineer (DBA)</span></td>
+          <td class="grade-col"></td>
+        </tr>
+        <tr>
+          <td class="num">3</td>
+          <td class="id-col" contenteditable="true"><span class="placeholder">[Ebn El-Haitham ID #3]</span></td>
+          <td class="name-col" contenteditable="true"><span class="placeholder">[الاسم بالكامل بالعربي — منذر]</span><span class="role-hint">Monzer (@montherhassan) — Database Design &amp; Schema</span></td>
+          <td class="grade-col"></td>
+        </tr>
+        <tr>
+          <td class="num">4</td>
+          <td class="id-col" contenteditable="true"><span class="placeholder">[Ebn El-Haitham ID #4]</span></td>
+          <td class="name-col" contenteditable="true"><span class="placeholder">[الاسم بالكامل بالعربي — إبراهيم]</span><span class="role-hint">Ebrahim (@elgeneral) — PL/SQL Developer</span></td>
+          <td class="grade-col"></td>
+        </tr>
+        <tr>
+          <td class="num">5</td>
+          <td class="id-col" contenteditable="true"><span class="placeholder">[Ebn El-Haitham ID #5]</span></td>
+          <td class="name-col" contenteditable="true"><span class="placeholder">[الاسم بالكامل بالعربي — روفان]</span><span class="role-hint">Rovan (@rovanrafaat) — Functions &amp; Views Developer</span></td>
+          <td class="grade-col"></td>
+        </tr>
+        <tr>
+          <td class="num">6</td>
+          <td class="id-col" contenteditable="true"><span class="placeholder">[Ebn El-Haitham ID #6]</span></td>
+          <td class="name-col" contenteditable="true"><span class="placeholder">[الاسم بالكامل بالعربي — فيبرونيا]</span><span class="role-hint">Febronia (@febroniaadel) — QA &amp; Reporting Lead</span></td>
+          <td class="grade-col"></td>
+        </tr>
+        <tr>
+          <td class="num">7</td>
+          <td class="id-col" contenteditable="true"></td>
+          <td class="name-col" contenteditable="true"></td>
+          <td class="grade-col"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">Page 1 of 2</div>
+  </div>
+
+  <!-- PAGE 2: GRADING CRITERIA -->
+  <div class="page">
+    <h2>Grading Criteria</h2>
+    <table class="rubric-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Criteria</th>
+          <th>Max</th>
+          <th>Grade</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="code-cell">A</td>
+          <td><strong>Users, Roles &amp; Privileges</strong><span class="crit-sub">System / object privileges, ADMIN &amp; GRANT OPTION, data dictionary</span></td>
+          <td class="max-cell">2</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr>
+          <td class="code-cell">B</td>
+          <td><strong>Tables, Constraints &amp; Data</strong><span class="crit-sub">PK / FK / CHECK, sequences, log table, reference data</span></td>
+          <td class="max-cell">1</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr>
+          <td class="code-cell">C</td>
+          <td><strong>ALTER USER + Session Info</strong><span class="crit-sub">Manager modifies User 2; username, SID, SERIAL#</span></td>
+          <td class="max-cell">0.5</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr>
+          <td class="code-cell">D</td>
+          <td><strong>Functions (3)</strong><span class="crit-sub">Tested with SELECT fn(...) FROM dual</span></td>
+          <td class="max-cell">1.5</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr>
+          <td class="code-cell">E</td>
+          <td><strong>Stored Procedure</strong><span class="crit-sub">Validations with RAISE_APPLICATION_ERROR; success &amp; failing calls</span></td>
+          <td class="max-cell">1.5</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr>
+          <td class="code-cell">F</td>
+          <td><strong>Report Block</strong><span class="crit-sub">Cursor FOR LOOP over joined query + IF / ELSIF</span></td>
+          <td class="max-cell">1</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr>
+          <td class="code-cell">G</td>
+          <td><strong>Additional SQL Query</strong><span class="crit-sub">Joins at least two tables, useful output</span></td>
+          <td class="max-cell">0.5</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr>
+          <td class="code-cell">H</td>
+          <td><strong>Views (2)</strong><span class="crit-sub">V_..._DETAILS and V_..._SUMMARY</span></td>
+          <td class="max-cell">1</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr>
+          <td class="code-cell">I</td>
+          <td><strong>Blocking Demonstration</strong><span class="crit-sub">User 1 / User 2 / third session with SID &amp; SERIAL#</span></td>
+          <td class="max-cell">1</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr>
+          <td class="code-cell">J</td>
+          <td><strong>Deadlock Demonstration</strong><span class="crit-sub">Transaction table vs reference table, ORA-00060</span></td>
+          <td class="max-cell">1</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr>
+          <td class="code-cell">K</td>
+          <td><strong>Trigger &amp; Log Table</strong><span class="crit-sub">AFTER INSERT OR UPDATE, one INSERT + one UPDATE logged</span></td>
+          <td class="max-cell">1</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+        <tr class="individual-row">
+          <td class="code-cell" style="color:#b91c1c;">+</td>
+          <td class="crit-title">Individual Question<span class="crit-sub">Answered by each student during the discussion</span></td>
+          <td class="max-cell">3</td>
+          <td class="grade-cell"></td>
+          <td class="notes-cell"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="total-box-wrap">
+      <div class="total-box">
+        <div class="total-line"></div>
+        15
+      </div>
+    </div>
+
+    <div class="page-footer">Page 2 of 2</div>
+  </div>
+
+</body>
+</html>
