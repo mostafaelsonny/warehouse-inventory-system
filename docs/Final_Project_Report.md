@@ -1,5 +1,5 @@
 # 📦 Warehouse Inventory System — Final Technical Project Report
-**Oracle Database 2 Practical Project (Project 14 — 12 Marks)**
+**Oracle Database 2 Practical Project (Project 14 — 15-Mark Official Grading Rubric)**
 
 | Field | Details |
 |---|---|
@@ -8,7 +8,8 @@
 | **Client & Verification** | Oracle SQL*Plus (`23.26.4.0.0`) — Live End-to-End Verification |
 | **Repository** | `https://github.com/mostafaelsonny/warehouse-inventory-system` |
 | **Trello Sprint Board** | `https://trello.com/b/gDM77eYl/db-warehouse-inventory-system-7-day-sprint` |
-| **Date** | December 11, 2026 |
+| **Date** | December 15, 2026 |
+| **Cover Sheet** | [`Project_Cover_Sheet.pdf`](Project_Cover_Sheet.pdf) (Official Format: [`specs/Database2_Project_Cover_Sheet.pdf`](specs/Database2_Project_Cover_Sheet.pdf)) |
 
 ---
 
@@ -25,7 +26,7 @@
 
 ---
 
-## 2. Executive Summary & Grading Rubric Coverage (12 / 12 Marks)
+## 2. Executive Summary & Grading Rubric Coverage (15 Marks Total)
 
 The **Warehouse Inventory System** implements a complete enterprise Oracle database architecture for inbound supplier shipments, automated audit logging, transactional stock control, analytical reporting, and multi-session concurrency control inside Pluggable Database **`FREEPDB1`**.
 
@@ -42,7 +43,8 @@ The **Warehouse Inventory System** implements a complete enterprise Oracle datab
 | **(i)** | **1.0** | 3-session Row-Level Blocking demo on `SHIPMENTS` (`enq: TX - row lock contention`, `V$SESSION` blocker/waiter, clean resume) | `sql/08_concurrency/01_row_level_blocking_*.sql` | `08_concurrency_blocking.png`, `db22_concurrency_user2_resumed.png` | ✅ **PASS** |
 | **(j)** | **1.0** | 2-session Circular Deadlock between `SHIPMENTS` and `ITEMS` producing `ORA-00060` + `ROLLBACK` in both sessions | `sql/08_concurrency/02_deadlock_*.sql` | `09_deadlock_ora00060.png` | ✅ **PASS** |
 | **(k)** | **1.0** | `SHIPMENTS_LOG` table and `TRG_SHIPMENTS_LOG` (`AFTER INSERT OR UPDATE FOR EACH ROW`) with `INSERT` and `UPDATE` audit proof | `sql/02_schema/02_create_log_table_and_trigger.sql`, `sql/10_tests/01_automated_test_suite.sql` | `02_trigger_execution.png`, `07_automated_test_suite.png` | ✅ **PASS** |
-| **Total** | **12.0** | **15 / 15 Oracle Objects `VALID` · 0 Unhandled Errors · 2x Idempotent Pipeline Verified** | **`run_all.sql`** | **`10_run_all_success.png`** | ✅ **12 / 12** |
+| **(+)** | **3.0** | **Individual Question** — Answered live by each student during the project discussion (concept + code walkthrough + on-the-spot SQL modification) | `docs/DEFENSE_GUIDE.md` | Role-by-Role Viva Q&A + Live Challenge Drills | 🎯 **DEFENSE READY** |
+| **Total** | **15.0** | **15 / 15 Oracle Objects `VALID` · 0 Unhandled Errors · 2x Idempotent Pipeline Verified (`12.0` Demo + `3.0` Individual)** | **`run_all.sql`** | **`10_run_all_success.png`** | ✅ **12 / 12 + 3 Viva** |
 
 ---
 

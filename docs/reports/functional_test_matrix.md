@@ -74,4 +74,4 @@
 ---
 
 ## 5. Conclusion
-All 11 project requirements (**Parts `a`–`k`**, **12 / 12 Marks**) and all 9 automated pipeline stages have been verified live on Oracle AI Database 26ai Free (`23.26.4.0.0`, `FREEPDB1`) with **zero invalid objects**, **zero unhandled errors**, and **zero password leaks**.
+All 11 technical project requirements (**Parts `a`–`k`**, **12 / 12 Technical & Live Demo Marks**) and all 9 automated pipeline stages have been verified live on Oracle AI Database 26ai Free (`23.26.4.0.0`, `FREEPDB1`) with **zero invalid objects**, **zero unhandled errors**, and **zero password leaks** — paired with [DEFENSE_GUIDE.md](../DEFENSE_GUIDE.md) for the **+3 Marks Individual Question** (**15 Marks Total**).

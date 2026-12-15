@@ -1,6 +1,6 @@
 # 🎓 Live Defense Guide & Professor Q&A Cheatsheet — Warehouse Inventory System (Project 14)
 
-> **Purpose:** Prepare all 6 team members to deliver a confident, zero-hesitation live demonstration and answer every technical question from the professor to guarantee **12 / 12 Marks**.
+> **Purpose:** Prepare all 6 team members to deliver a confident, zero-hesitation live demonstration and answer every technical & individual discussion question from the professor/TA to guarantee **15 / 15 Marks** (**12 Marks** Criteria `A`–`K` + **3 Marks** Individual Question).
 
 ---
 
@@ -111,3 +111,47 @@ CONN user1/<USER1_PASSWORD>@localhost:1521/FREEPDB1
   - **A:** Item `105` (`Legacy Dot-Matrix Printer`) has `StockQuantity = 5` (which is `< 20`) AND `IsDiscontinued = 1`. Checking `IsDiscontinued = 1` first guarantees it prints `'DISCONTINUED ITEM'` instead of being misclassified as `'LOW STOCK'`, matching Project 14 Part (f) priority rules.
 - **Q20: How is the Part (g) additional query different from `V_SHIPMENTS_DETAILS` and `V_SHIPMENTS_SUMMARY`?**
   - **A:** `V_SHIPMENTS_DETAILS` is unaggregated per-shipment detail; `V_SHIPMENTS_SUMMARY` aggregates per **Item Category**; our Part (g) query (`sql/07_reporting/02_analytical_queries.sql`) uses `SUPPLIERS LEFT JOIN SHIPMENTS` to aggregate performance per **Supplier** (total shipments, total quantity supplied, total cost supplied, average cost per shipment), preserving even zero-shipment suppliers via `LEFT JOIN`.
+
+---
+
+## 3. Official 15-Mark Grading Rubric & Quick Code Locator
+
+| Criterion | Official Rubric Requirement | Max | Quick File Locator (Exact Script to Open in Discussion) |
+|:---:|---|:---:|---|
+| **A** | Users, Roles & Privileges (`ADMIN` & `GRANT OPTION`, Data Dictionary) | **2.0** | `sql/01_security/01_security_setup.sql`, `sql/01_security/privilege_verification.sql` |
+| **B** | Tables, Constraints & Data (`PK/FK/CHECK`, sequences, log table, seed data) | **1.0** | `sql/02_schema/01_create_tables.sql`, `sql/03_data/01_seed_reference_data.sql` |
+| **C** | `ALTER USER` + Session Info (`MANAGER_USER` modifies `USER2`; `username, SID, SERIAL#`) | **0.5** | `sql/09_admin_audit/alter_user_audit.sql`, `sql/09_admin_audit/session_profiling.sql` |
+| **D** | Functions (3) (`SELECT fn(...) FROM dual`) | **1.5** | `sql/04_functions/01_analytical_functions.sql`, `sql/04_functions/02_verify_functions.sql` |
+| **E** | Stored Procedure (`RAISE_APPLICATION_ERROR`; valid & failing calls) | **1.5** | `sql/05_procedures/01_register_shipment.sql`, `sql/10_tests/01_automated_test_suite.sql` |
+| **F** | Report Block (`Cursor FOR LOOP` over joined query + `IF / ELSIF`) | **1.0** | `sql/07_reporting/01_inventory_cursor_report.sql` |
+| **G** | Additional SQL Query (Joins `>= 2` tables, useful output) | **0.5** | `sql/07_reporting/02_analytical_queries.sql` |
+| **H** | Views (2) (`V_SHIPMENTS_DETAILS` & `V_SHIPMENTS_SUMMARY`) | **1.0** | `sql/06_views/01_relational_views.sql`, `sql/06_views/02_verify_views.sql` |
+| **I** | Blocking Demonstration (`USER1` / `USER2` / `MANAGER_USER` with `SID & SERIAL#`) | **1.0** | `sql/08_concurrency/01_row_level_blocking_*.sql` |
+| **J** | Deadlock Demonstration (Transaction table vs Reference table, `ORA-00060`) | **1.0** | `sql/08_concurrency/02_deadlock_*.sql` |
+| **K** | Trigger & Log Table (`AFTER INSERT OR UPDATE`, 1 `INSERT` + 1 `UPDATE` logged) | **1.0** | `sql/02_schema/02_create_log_table_and_trigger.sql`, `sql/10_tests/01_automated_test_suite.sql` |
+| **+** | **Individual Question** (Answered by each student during discussion) | **3.0** | Section 2 Q&A above + Section 4 Live Challenge Drills below |
+
+---
+
+## 4. `+3 Marks` Individual Question: Live On-The-Spot Challenge Drills
+
+In addition to conceptual questions, instructors often ask each student to **modify a rule or run a quick live check** during the discussion (3 marks out of 15):
+
+- **Mostafa (`run_all.sql` & Concurrency `i`, `j`):**
+  - *If asked: "What if we forget `ROLLBACK` before closing a window and hit `ORA-01940`?"* → Query `v$session` as `SYSDBA` and terminate stale sessions (`ALTER SYSTEM KILL SESSION '<sid>,<serial#>' IMMEDIATE;`).
+  - *If asked: "Trace why `USER1` vs `USER2` chooses a deadlock victim."* → Explain the circular wait (`SHIPMENTS 1001` ↔ `ITEMS 101`) and why Oracle automatically aborts only the waiting statement (`ORA-00060`), requiring explicit `ROLLBACK` in **both** sessions.
+- **Yousef (`01_security_setup.sql`, `privilege_verification.sql`, `alter_user_audit.sql`):**
+  - *If asked: "Show from Data Dictionary right now who can still query `USER1.ITEMS` and whether `USER2` can pass it on."* → Query `DBA_TAB_PRIVS` / `USER_TAB_PRIVS_MADE` checking `GRANTABLE = 'YES'` (`SELECT ON USER1.ITEMS`), versus `PRIVILEGE` on `SHIPMENTS_LOG` (`0` rows for `USER2`).
+  - *If asked: "Change `USER2`'s quota to `50M` as Manager and show your current SID."* → Connect as `MANAGER_USER`, run `ALTER USER user2 QUOTA 50M ON USERS;`, then `SELECT username, sid, serial# FROM v$session WHERE sid = SYS_CONTEXT('USERENV', 'SID');`.
+- **Monzer (`01_create_tables.sql`, `02_create_log_table_and_trigger.sql`, `01_seed_reference_data.sql`):**
+  - *If asked: "Prove `TRG_SHIPMENTS_LOG` handles both `INSERT` and `UPDATE` without allowing `'DELETE'`."* → Point to `CHK_LOG_ACTION CHECK (actiontype IN ('INSERT', 'UPDATE'))` and `INSERTING` / `UPDATING` inside `TRG_SHIPMENTS_LOG`, plus `LOGID 7` (`INSERT`) & `LOGID 8` (`UPDATE`).
+  - *If asked: "Why didn't you use `ON DELETE CASCADE` on `SHIPMENTS`?"* → Financial/warehouse shipment audit trails must prevent accidental deletion of referenced items/suppliers.
+- **Ebrahim (`01_register_shipment.sql`, `01_automated_test_suite.sql`):**
+  - *If asked: "Add a max single-shipment limit of `500` units raising `-20005`."* → Add `IF p_quantity > 500 THEN RAISE_APPLICATION_ERROR(-20005, ...); END IF;` right after the `p_quantity <= 0` (`-20002`) guard.
+  - *If asked: "Why did you check `v_is_discontinued = 1` with `RAISE_APPLICATION_ERROR(-20001, ...)` after `SELECT ... INTO`?"* → Because `SELECT ... INTO` handles missing items via `NO_DATA_FOUND` (`-20003`) first, cleanly separating missing IDs from discontinued items (`-20001`).
+- **Rovan (`01_analytical_functions.sql`, `01_relational_views.sql`):**
+  - *If asked: "What happens if `fn_most_shipped_item()` finds two items tied on max quantity?"* → Explain `ORDER BY s_sum.total_qty DESC, i.itemid ASC FETCH FIRST 1 ROW ONLY` returning smallest `ItemID` deterministically, proven in `02_verify_functions.sql`.
+  - *If asked: "Query total value supplied to `Electronics` from your view."* → `SELECT total_cost FROM v_shipments_summary WHERE category = 'Electronics';`.
+- **Febronia (`01_inventory_cursor_report.sql`, `02_analytical_queries.sql`):**
+  - *If asked: "What if we classify `'CRITICAL STOCK'` when `stockquantity < 10`?"* → Keep `IF r_rec.isdiscontinued = 1` first, then insert `ELSIF r_rec.stockquantity < 10 THEN ...` before `ELSIF r_rec.stockquantity < 20`.
+  - *If asked: "Why use `LEFT JOIN` instead of `INNER JOIN` in `02_analytical_queries.sql`?"* → So suppliers with `0` shipments still appear with `0` totals (`COUNT(s.shipmentid)` + `NVL(..., 0)`), rather than vanishing silently.
